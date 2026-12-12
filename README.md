@@ -1,6 +1,6 @@
 # Voice Tutor · Android nativo
 
-Versión de prueba 0.2. Milo es un búho tutor animado con Android Canvas. Las pantallas, los controles de voz y los ejercicios usan Java y Android Views. El APK incluye [el catálogo](app/src/main/assets/courses.json), ilustraciones vectoriales, las fuentes Fraunces y Plus Jakarta Sans y sus licencias OFL. Funciona desde Android 8.1.
+Versión de prueba 0.2.1. Milo es un búho tutor animado con Android Canvas. Las pantallas, los controles de voz y los ejercicios usan Java y Android Views. El APK incluye [el catálogo](app/src/main/assets/courses.json), ilustraciones vectoriales, las fuentes Fraunces y Plus Jakarta Sans y sus licencias OFL. Funciona desde Android 8.1.
 
 ## Una primera vuelta
 
@@ -11,6 +11,14 @@ Versión de prueba 0.2. Milo es un búho tutor animado con Android Canvas. Las p
 5. Desde **Ajustes** personaliza el apodo, AMOLED, sonidos, lectura y velocidad. La opción **Eliminar mis datos** borra las preferencias, los aciertos, la aceptación y las conexiones.
 
 Hay nueve cursos en cuatro temas, 60 lecciones y 180 retos. Cada acierto nuevo en la ruta suma 10 XP. Los repasos, las prácticas y los dictados no duplican puntos. Los niveles son orientativos. Se comparan variantes de respuesta previstas, sin ejecutar código ni calificar pronunciación. Puede haber otras respuestas válidas.
+
+## Saludo y velocidad de lectura
+
+El inicio saluda por el apodo guardado con la hora local del teléfono. La mañana comienza a las 05:00, la tarde a las 12:00 y la noche a las 18:00. El saludo se actualiza al regresar y cuando cambia el reloj o la zona horaria. Para mostrarlo no se necesita acceso a la ubicación ni se envía el apodo a los proveedores.
+
+En **Ajustes → La voz de Milo**, la opción **Auto** usa 1,08× en A1, A1+ y N1, 1,12× en A2, B1 y N2 y 1,15× en niveles superiores. Las opciones fijas de 0,8×, 1× y 1,2× se mantienen en todos los niveles. **Más lento** reduce el ritmo solo para esa repetición del dictado.
+
+Al actualizar, la velocidad base anterior de 1× pasa a Auto. Se conservan las selecciones anteriores de 0,8× y 1,2×. Puedes escuchar el resultado con **Probar voz**.
 
 ## Cómo probar la voz de Milo
 

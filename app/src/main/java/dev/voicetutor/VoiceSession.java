@@ -182,7 +182,7 @@ final class VoiceSession {
                             if (recognizer == current)
                                 fail(
                                         "No pude escucharte. Revisa el dictado de Android o escribe"
-                                            + " tu respuesta.");
+                                                + " tu respuesta.");
                         }
 
                         @Override
@@ -323,7 +323,7 @@ final class VoiceSession {
                                                         + " · "
                                                         + (detail == null
                                                                 ? "Revisa la conexión y la"
-                                                                      + " respuesta del servicio."
+                                                                        + " respuesta del servicio."
                                                                 : detail));
                                 });
                     }
@@ -385,7 +385,8 @@ final class VoiceSession {
                         if (p == player) {
                             emit("speaking", "");
                             try {
-                                p.setPlaybackParams(new PlaybackParams().setSpeed(speed));
+                                p.setPlaybackParams(
+                                        new PlaybackParams().setPitch(1f).setSpeed(speed));
                             } catch (
                                     IllegalArgumentException
                                             ignored) { // Some players only support normal speed.

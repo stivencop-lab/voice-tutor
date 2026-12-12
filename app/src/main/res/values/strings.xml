@@ -1,0 +1,5 @@
+<resources>
+    <string name="good_morning">¡Buenos días, %1$s!</string>
+    <string name="good_afternoon">¡Buenas tardes, %1$s!</string>
+    <string name="good_night">¡Buenas noches, %1$s!</string>
+</resources>

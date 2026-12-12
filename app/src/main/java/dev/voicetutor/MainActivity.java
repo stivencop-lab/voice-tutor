@@ -4,6 +4,10 @@ import static dev.voicetutor.MainActivity.Page.*;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -17,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.DateFormat;
+import java.time.LocalTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -53,6 +58,14 @@ public final class MainActivity extends Ui {
     private boolean consent;
     private EditText answer;
     private TextView feedback;
+    private TextView greeting;
+    private final BroadcastReceiver timeChanges =
+            new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    updateGreeting(LocalTime.now());
+                }
+            };
     private Coach coach;
 
     @Override
@@ -105,6 +118,7 @@ public final class MainActivity extends Ui {
         if (page == CHAT) coach.keepDraft();
         answer = null;
         feedback = null;
+        greeting = null;
         coach.detach();
         if (getCurrentFocus() != null)
             getSystemService(InputMethodManager.class)
@@ -190,7 +204,7 @@ public final class MainActivity extends Ui {
     private void welcome() {
         buddy(content, MiloView.Mood.WAVE, 160, true);
         LinearLayout box = panel(content, card, 14);
-        text(box, "VOICE TUTOR    /    BETA 0.2", 11, pine, 0);
+        text(box, "VOICE TUTOR    /    BETA 0.2.1", 11, pine, 0);
         text(box, "¡Hola! Soy Milo.", 29, ink, 6);
         text(
                 box,
@@ -260,10 +274,28 @@ public final class MainActivity extends Ui {
         primary(content, "Volver", R.drawable.ic_back, this::back);
     }
 
+    void updateGreeting(LocalTime time) {
+        if (greeting == null) return;
+        int hour = time.getHour();
+        boolean night = hour < 5 || hour >= 18;
+        int message =
+                night
+                        ? R.string.good_night
+                        : hour < 12 ? R.string.good_morning : R.string.good_afternoon;
+        String welcome = getString(message, progress.name);
+        if (welcome.contentEquals(greeting.getText())) return;
+        greeting.setText(welcome);
+        greeting.setCompoundDrawablesRelative(
+                icon(night ? R.drawable.ic_moon : R.drawable.ic_sun, pine, 20), null, null, null);
+    }
+
     private void home() {
         Course c = recent();
         int u = progress.next(c);
-        text(content, "HOLA, " + progress.name.toUpperCase(new Locale("es", "CO")), 12, pine, 12);
+        greeting = text(content, "", 17, pine, 12);
+        greeting.setCompoundDrawablePadding(dp(8));
+        greeting.setGravity(Gravity.CENTER_VERTICAL);
+        updateGreeting(LocalTime.now());
         text(content, "¿Qué quieres aprender hoy?", 29, ink, 5);
         LinearLayout hero = panel(content, dark ? 0xff0d261d : FOREST, 17);
         LinearLayout top = add(hero, row(), 0);
@@ -572,7 +604,7 @@ public final class MainActivity extends Ui {
         text(
                 content,
                 "Seis retos en otro orden. Los que falles o resuelvas con pista volverán al final,"
-                    + " sin opciones. Practicar no cambia tus XP.",
+                        + " sin opciones. Practicar no cambia tus XP.",
                 15,
                 muted,
                 10);
@@ -870,31 +902,21 @@ public final class MainActivity extends Ui {
                 });
         LinearLayout voices = panel(content, card, 14);
         text(voices, "La voz de Milo", 22, ink, 0);
+        Course recent = recent();
+        Course.Level current = recent.level(progress.next(recent));
         text(
                 voices,
-                "El ritmo depende del nivel. Los ejemplos usan las voces del idioma en tu"
-                    + " teléfono.",
+                String.format(
+                        new Locale("es", "CO"),
+                        "Auto ajusta el ritmo al nivel. En %s usa %.2f×.",
+                        current.code(),
+                        current.automaticRate()),
                 14,
                 muted,
                 8);
         LinearLayout speeds = add(voices, row(), 8);
-        for (float rate : new float[] {.8f, 1f, 1.2f}) {
-            boolean selected = progress.rate == rate;
-            flex(
-                    speeds,
-                    button(
-                            rate + "×",
-                            0,
-                            selected ? pine : soft,
-                            selected ? onAccent : pine,
-                            () -> {
-                                progress.rate = rate;
-                                progress.save();
-                                show(SETTINGS);
-                                scroll.post(() -> scroll.smoothScrollTo(0, voices.getTop()));
-                            }),
-                    rate == .8f ? 0 : 6);
-        }
+        speedChoices(speeds);
+        coach.controls(voices, false);
         if (settings != null) {
             text(
                     voices,
@@ -907,9 +929,9 @@ public final class MainActivity extends Ui {
                     "Usar conexiones en línea",
                     progress.cloud,
                     v -> {
+                        progress.cloud = v;
                         coach.stop();
                         coach.reset();
-                        progress.cloud = v;
                         progress.save();
                     });
         }
@@ -924,14 +946,36 @@ public final class MainActivity extends Ui {
         text(
                 voices,
                 "Una clave de Deepgram basta para la voz. Se envía el texto al proveedor y se"
-                    + " pueden aplicar cargos.",
+                        + " pueden aplicar cargos.",
                 14,
                 muted,
                 10);
-        coach.controls(false);
         second(content, "Términos y privacidad", R.drawable.ic_shield, () -> show(TERMS));
         add(content, button("Eliminar mis datos", 0, warm, terra, this::confirmErase), 12);
-        center(content, "Voice Tutor   ·   Beta 0.2", 12, muted, 15);
+        center(content, "Voice Tutor   ·   Beta 0.2.1", 12, muted, 15);
+    }
+
+    private void speedChoices(LinearLayout speeds) {
+        speeds.removeAllViews();
+        for (Progress.VoiceRate rate : Progress.VoiceRate.values()) {
+            boolean selected = progress.rate == rate;
+            Button choice =
+                    button(
+                            rate.label,
+                            0,
+                            selected ? pine : soft,
+                            selected ? onAccent : pine,
+                            () -> {
+                                if (selected) return;
+                                coach.stop();
+                                progress.rate = rate;
+                                progress.save();
+                                speedChoices(speeds);
+                            });
+            inset(choice, 3, 9);
+            choice.setSelected(selected);
+            flex(speeds, choice, rate == Progress.VoiceRate.AUTO ? 0 : 6);
+        }
     }
 
     boolean configure(Settings next, boolean persist) {
@@ -963,7 +1007,7 @@ public final class MainActivity extends Ui {
                 .setTitle("¿Eliminar tus datos?")
                 .setMessage(
                         "Se borrarán el apodo, la aceptación, el progreso, las claves y el chat del"
-                            + " dispositivo.")
+                                + " dispositivo.")
                 .setPositiveButton(
                         "Eliminar",
                         (d, w) -> {
@@ -1015,6 +1059,22 @@ public final class MainActivity extends Ui {
 
     void requestMic() {
         requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, 1);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        IntentFilter actions = new IntentFilter(Intent.ACTION_TIME_TICK);
+        actions.addAction(Intent.ACTION_TIME_CHANGED);
+        actions.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        registerReceiver(timeChanges, actions);
+        updateGreeting(LocalTime.now());
+    }
+
+    @Override
+    protected void onPause() {
+        unregisterReceiver(timeChanges);
+        super.onPause();
     }
 
     @Override

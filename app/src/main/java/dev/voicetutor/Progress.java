@@ -19,7 +19,36 @@ final class Progress {
     private final Set<String> solved, review;
     String name, recent;
     boolean dark, auto, sounds, cloud, explore, temporary;
-    float rate;
+    VoiceRate rate;
+
+    enum VoiceRate {
+        AUTO("Auto"),
+        SLOW("0,8×"),
+        NORMAL("1×"),
+        FAST("1,2×");
+
+        final String label;
+
+        VoiceRate(String label) {
+            this.label = label;
+        }
+
+        float forLevel(Course.Level level) {
+            return switch (this) {
+                case AUTO -> level.automaticRate();
+                case SLOW -> .8f;
+                case NORMAL -> 1f;
+                case FAST -> 1.2f;
+            };
+        }
+
+        // Earlier betas saved 1 even when the user had never touched the speed control.
+        static VoiceRate legacy(float rate) {
+            if (rate == .8f) return SLOW;
+            if (rate == 1.2f) return FAST;
+            return AUTO;
+        }
+    }
 
     Progress(Context context) {
         data = context.getSharedPreferences("milo", Context.MODE_PRIVATE);
@@ -32,7 +61,11 @@ final class Progress {
         sounds = data.getBoolean("sounds", true);
         explore = data.getBoolean("explore", false);
         cloud = data.getBoolean("cloud", false);
-        rate = data.getFloat("rate", 1f);
+        rate = VoiceRate.legacy(data.getFloat("rate", 1f));
+        String saved = data.getString("voiceRate", "");
+        for (VoiceRate candidate : VoiceRate.values()) {
+            if (candidate.name().equals(saved)) rate = candidate;
+        }
     }
 
     private LocalDate today() {
@@ -82,7 +115,7 @@ final class Progress {
                 .putBoolean("sounds", sounds)
                 .putBoolean("cloud", cloud && !temporary)
                 .putBoolean("explore", explore)
-                .putFloat("rate", rate)
+                .putString("voiceRate", rate.name())
                 .putStringSet("solved", new HashSet<>(solved))
                 .putStringSet("review", new HashSet<>(review))
                 .apply();
@@ -172,7 +205,7 @@ final class Progress {
             auto = old.optBoolean("auto", true);
             sounds = old.optBoolean("sfx", true);
             explore = old.optBoolean("freeExplore");
-            rate = Math.min(1.2f, Math.max(.8f, (float) old.optDouble("rate", 1)));
+            rate = VoiceRate.legacy((float) old.optDouble("rate", 1));
             JSONObject solvedMap = old.optJSONObject("solved");
             JSONObject levels = old.optJSONObject("start");
             for (Course c : courses) {

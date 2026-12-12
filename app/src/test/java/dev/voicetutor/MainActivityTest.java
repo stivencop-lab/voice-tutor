@@ -25,6 +25,7 @@ import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.time.LocalTime;
 import java.util.function.Predicate;
 
 @RunWith(RobolectricTestRunner.class)
@@ -105,6 +106,12 @@ public class MainActivityTest {
             capture("welcome");
             enter();
             capture("home");
+            activity.updateGreeting(LocalTime.of(8, 0));
+            capture("morning");
+            activity.updateGreeting(LocalTime.of(14, 0));
+            capture("afternoon");
+            activity.updateGreeting(LocalTime.of(20, 0));
+            capture("night");
             tap("Idiomas");
             capture("languages");
             tap("Inglés de EE. UU.");
@@ -157,6 +164,93 @@ public class MainActivityTest {
             capture("practice");
             tap("Ajustes");
             capture("settings");
+        }
+    }
+
+    private void assertGreeting(int hour, int minute, String expected) {
+        activity.updateGreeting(LocalTime.of(hour, minute));
+        assertNotNull(
+                expected,
+                find(
+                        activity.root,
+                        v -> v instanceof TextView t && expected.contentEquals(t.getText())));
+    }
+
+    @Test
+    public void greetingFollowsLocalTimeAndTheSavedNickname() {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            enter();
+            assertGreeting(0, 0, "¡Buenas noches, Sofía!");
+            assertGreeting(4, 59, "¡Buenas noches, Sofía!");
+            assertGreeting(5, 0, "¡Buenos días, Sofía!");
+            assertGreeting(11, 59, "¡Buenos días, Sofía!");
+            assertGreeting(12, 0, "¡Buenas tardes, Sofía!");
+            assertGreeting(17, 59, "¡Buenas tardes, Sofía!");
+            assertGreeting(18, 0, "¡Buenas noches, Sofía!");
+            assertGreeting(23, 59, "¡Buenas noches, Sofía!");
+            tap("Ajustes");
+            field().setText("Álex");
+            tap("Actualizar apodo");
+            tap("Aprender");
+            assertGreeting(19, 0, "¡Buenas noches, Álex!");
+            assertEquals("Álex", new Progress(activity).name);
+            // Resuming after a long background period must restore the actual local greeting.
+            int hour = LocalTime.now().getHour();
+            activity.updateGreeting(LocalTime.of((hour + 12) % 24, 0));
+            ctrl.pause().resume();
+            String greeting =
+                    hour < 5 || hour >= 18
+                            ? "Buenas noches"
+                            : hour < 12 ? "Buenos días" : "Buenas tardes";
+            String expected = "¡" + greeting + ", Álex!";
+            assertNotNull(
+                    find(
+                            activity.root,
+                            v -> v instanceof TextView t && expected.contentEquals(t.getText())));
+        }
+    }
+
+    @Test
+    public void automaticPaceAndManualSpeedsSurviveReloads() {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            enter();
+            Course.Level beginner = activity.courses.get(0).level(0);
+            Course.Level advanced = activity.courses.get(0).level(10);
+            assertEquals(Progress.VoiceRate.AUTO, activity.progress.rate);
+            assertEquals(1.08f, activity.progress.rate.forLevel(beginner), .001f);
+            assertEquals(1.15f, activity.progress.rate.forLevel(advanced), .001f);
+            assertTrue(beginner.guidance().contains("paso a paso"));
+            for (Course c : activity.courses) {
+                for (Course.Level l : c.levels) {
+                    assertTrue(l.automaticRate() >= 1.08f && l.automaticRate() <= 1.15f);
+                }
+            }
+            tap("Ajustes");
+            tap("1,2×");
+            assertEquals(1.2f, new Progress(activity).rate.forLevel(beginner), .001f);
+            assertEquals(1.2f, new Progress(activity).rate.forLevel(advanced), .001f);
+            tap("1×");
+            assertEquals(1f, new Progress(activity).rate.forLevel(beginner), .001f);
+            tap("0,8×");
+            assertEquals(.8f, new Progress(activity).rate.forLevel(advanced), .001f);
+            tap("Auto");
+            assertEquals(Progress.VoiceRate.AUTO, new Progress(activity).rate);
+        }
+    }
+
+    @Test
+    public void upgradesReplaceTheFormerDefaultAndKeepManualOverrides() {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            var prefs = activity.getSharedPreferences("milo", 0);
+            prefs.edit().putFloat("rate", 1f).apply();
+            assertEquals(Progress.VoiceRate.AUTO, new Progress(activity).rate);
+            prefs.edit().putFloat("rate", .8f).apply();
+            assertEquals(Progress.VoiceRate.SLOW, new Progress(activity).rate);
+            prefs.edit().putFloat("rate", 1.2f).apply();
+            assertEquals(Progress.VoiceRate.FAST, new Progress(activity).rate);
         }
     }
 

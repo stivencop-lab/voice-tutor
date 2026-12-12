@@ -20,26 +20,26 @@ import java.util.regex.Pattern;
 
 final class Course {
     record Level(String code, String title) {
-        float pace() {
+        float automaticRate() {
             return switch (code) {
-                case "A1", "N1" -> .78f;
-                case "A1+" -> .83f;
-                case "A2", "N2" -> .9f;
-                case "B1" -> .96f;
-                case "B2" -> 1.06f;
-                default -> 1f;
+                case "A1", "A1+", "N1" -> 1.08f;
+                case "A2", "N2", "B1" -> 1.12f;
+                default -> 1.15f;
             };
         }
 
         String guidance() {
-            if (pace() < .86f)
-                return "Ve paso a paso. Define cada término nuevo con un ejemplo muy corto.";
-            if (pace() <= .91f) return "Guía con un ejemplo y deja un paso para el estudiante.";
-            if (pace() < 1f)
-                return "Simula una situación cotidiana. Pide una frase completa y corrige un"
-                           + " error.";
-            return "Plantea un caso real. Pide justificar la respuesta y ofrece una corrección"
-                       + " precisa.";
+            return switch (code) {
+                case "A1", "A1+", "N1" ->
+                        "Ve paso a paso. Define cada término nuevo con un ejemplo muy corto.";
+                case "A2", "N2" -> "Guía con un ejemplo y deja un paso para el estudiante.";
+                case "B1" ->
+                        "Simula una situación cotidiana. Pide una frase completa y corrige un"
+                            + " error.";
+                default ->
+                        "Plantea un caso real. Pide justificar la respuesta y ofrece una corrección"
+                            + " precisa.";
+            };
         }
     }
 

@@ -108,11 +108,15 @@ final class Coach {
     }
 
     private float pace() {
-        return level().pace() * ui.progress.rate;
+        return ui.progress.rate.forLevel(level());
     }
 
     void controls(boolean withMic) {
-        LinearLayout box = ui.panel(ui.content, ui.soft, 11);
+        controls(ui.content, withMic);
+    }
+
+    void controls(LinearLayout parent, boolean withMic) {
+        LinearLayout box = ui.panel(parent, ui.soft, 11);
         LinearLayout row = ui.add(box, ui.row(), 0);
         ui.buddy(row, IDLE, ui.page == CHAT ? 114 : 77, false);
         LinearLayout side = ui.flex(row, ui.column(), 8);
@@ -134,7 +138,7 @@ final class Coach {
                                     else
                                         speak(
                                                 "¡Hola! Soy Milo. Si algo se te enreda, cambiamos"
-                                                    + " de ejemplo y lo intentamos juntos.");
+                                                        + " de ejemplo y lo intentamos juntos.");
                                 }),
                         7);
         discard =
@@ -245,7 +249,7 @@ final class Coach {
     }
 
     void slower() {
-        local(ui.study.unit().example(), ui.course.lang, Math.max(.55f, pace() * .75f));
+        local(ui.study.unit().example(), ui.course.lang, pace() * .8f);
     }
 
     void local(String text, String lang) {
@@ -279,7 +283,7 @@ final class Coach {
         update(State.PLAY, "Milo te explica");
         JSONArray parts = new JSONArray();
         for (String segment : unit.info().split("(?=“)|(?<=”)")) {
-            if (!segment.trim().isEmpty())
+            if (segment.codePoints().anyMatch(Character::isLetterOrDigit))
                 parts.put(
                         new JSONArray()
                                 .put(segment)
@@ -411,7 +415,7 @@ final class Coach {
         }
         if (input.contains("sql"))
             return "SQL te permite consultar datos de tablas. Para ver nombres escribe SELECT"
-                       + " nombre FROM alumnos. ¿Qué columna usarías para ver los correos?";
+                    + " nombre FROM alumnos. ¿Qué columna usarías para ver los correos?";
         if (input.contains("present"))
             return "Di “Hi, my name is…” y añade tu nombre. ¿Cómo te presentarías en una reunión?";
         Course chosen = ui.recent();

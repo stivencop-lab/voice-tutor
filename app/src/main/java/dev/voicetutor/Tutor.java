@@ -114,7 +114,8 @@ final class Tutor {
                         .put(
                                 "style",
                                 "Habla en español latinoamericano, con la calidez y el entusiasmo"
-                                    + " de Milo, un búho tutor. Haz pausas naturales.");
+                                    + " de Milo, un búho tutor. Usa un ritmo conversacional fluido"
+                                    + " y pausas breves.");
         JSONObject part =
                 new JSONObject()
                         .put("type", "text")

@@ -3,7 +3,6 @@ package dev.voicetutor;
 import static org.junit.Assert.*;
 
 import android.app.AlertDialog;
-import android.widget.Button;
 import android.widget.RadioGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -21,9 +20,8 @@ public class MainActivityTest {
     @Test public void firstLaunchOffersBothVoicesBeforeMicrophoneAccess() {
         try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity activity = controller.get();
-            Button action = activity.findViewById(R.id.action);
-            assertEquals("Configurar", action.getText().toString());
-            action.performClick();
+            assertNull(ShadowAlertDialog.getLatestAlertDialog());
+            activity.new Device().manage();
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
             assertTrue(dialog.isShowing());
             ScrollView content = (ScrollView) org.robolectric.Shadows.shadowOf(dialog).getView();

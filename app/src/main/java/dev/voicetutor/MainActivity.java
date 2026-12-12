@@ -1,91 +1,85 @@
 package dev.voicetutor;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.media.MediaDataSource;
-import android.media.MediaPlayer;
-import android.media.MediaRecorder;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 
-import org.json.JSONException;
-import java.io.File;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
+/** Only the bundled document may use the voice bridge. Keys never enter the document. */
 public final class MainActivity extends Activity {
-    private final Handler ui = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private final List<String> history = new ArrayList<>();
-    private final Runnable timeLimit = this::send;
+    private WebView view;
+    private FrameLayout frame;
     private Vault vault;
-    private Settings settings;
-    private Button action, voice, reset, setup, learn;
-    private String lessonContext;
-    private TextView status;
-    private ScrollView scroll;
-    private LinearLayout messages;
-    private MediaRecorder recorder;
-    private File recording;
-    private MediaPlayer player;
-    private HttpsTransport request;
+    private volatile Settings settings;
+    private VoiceSession voice;
+    private java.util.function.Consumer<Boolean> afterPermission;
+    private boolean foreground;
+    boolean dark;
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.main);
         vault = new Vault(this);
-        action = findViewById(R.id.action);
-        voice = findViewById(R.id.voice);
-        reset = findViewById(R.id.reset);
-        setup = findViewById(R.id.settings);
-        learn = findViewById(R.id.learn);
-        learn.setOnClickListener(v -> startActivityForResult(new Intent(this, LearningActivity.class), 20));
-        status = findViewById(R.id.status);
-        scroll = findViewById(R.id.scroll);
-        messages = findViewById(R.id.messages);
-        setup.setOnClickListener(v -> new SettingsDialog(this).show(settings));
-        voice.setOnClickListener(v -> setup.performClick());
-        reset.setOnClickListener(v -> clearTopic());
-        action.setOnClickListener(v -> {
-            if (settings == null) setup.performClick();
-            else if (recorder != null) send();
-            else if (request != null || player != null) stop();
-            else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) record();
-            else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
-        });
         try {
             settings = vault.load();
-            idle();
         } catch (Exception e) {
-            idle();
-            status.setText(R.string.read_error);
+            Toast.makeText(this, R.string.read_error, Toast.LENGTH_LONG).show();
+        }
+        voice = new VoiceSession(this, this::emit);
+        frame = new FrameLayout(this);
+        frame.setFitsSystemWindows(true);
+        view = new WebView(this);
+        frame.addView(view);
+        setContentView(frame);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
+        }
+        WebSettings web = view.getSettings();
+        web.setAllowFileAccess(false);
+        web.setAllowContentAccess(false);
+        web.setBlockNetworkLoads(true);
+        web.setDomStorageEnabled(true);
+        web.setMediaPlaybackRequiresUserGesture(false);
+        web.setJavaScriptEnabled(true);
+        view.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return true;
+            }
+        });
+        view.addJavascriptInterface(new Device(), "LessonDevice");
+        try (InputStream stream = getAssets().open("learn.html")) {
+            ByteArrayOutputStream html = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int length;
+            while ((length = stream.read(buf)) != -1) html.write(buf, 0, length);
+            view.loadDataWithBaseURL("https://appassets.androidplatform.net/",
+                    html.toString(StandardCharsets.UTF_8.name()), "text/html", "utf-8", null);
+        } catch (IOException e) {
+            finish();
         }
     }
 
-    @Override protected void onActivityResult(int code, int result, Intent data) {
-        super.onActivityResult(code, result, data);
-        if (code != 20 || result != RESULT_OK || data == null) return;
-        String context = data.getStringExtra("lesson");
-        if (context == null || context.isEmpty()) return;
-        clearTopic();
-        lessonContext = context;
-        message(context, false);
-        idle();
+    private void emit(int token, String event, String value) {
+        if (view != null) view.evaluateJavascript("window.miloEvent && window.miloEvent(" +
+                token + "," + JSONObject.quote(event) + "," + JSONObject.quote(value) + ")", null);
     }
 
     boolean configure(Settings next) {
@@ -93,219 +87,124 @@ public final class MainActivity extends Activity {
             if (next == null) vault.clear();
             else vault.save(next);
         } catch (Exception e) {
-            status.setText(R.string.write_error);
+            Toast.makeText(this, R.string.write_error, Toast.LENGTH_LONG).show();
             return false;
         }
-        boolean newProvider = next == null || settings == null || !next.base.equals(settings.base)
-                || !next.chatKey.equals(settings.chatKey) || !next.model.equals(settings.model);
         settings = next;
-        if (newProvider && (lessonContext == null || !history.isEmpty() || next == null)) clearTopic();
-        else idle();
+        emit(0, "provider", next == null ? "" : next.voice);
         return true;
     }
 
-    private void clearTopic() {
-        history.clear();
-        lessonContext = null;
-        while (messages.getChildCount() > 2) messages.removeViewAt(2);
-        messages.getChildAt(0).setVisibility(View.VISIBLE);
-        messages.getChildAt(1).setVisibility(View.VISIBLE);
-        idle();
+    @SuppressWarnings("deprecation")
+    private void applyTheme(boolean amoled) {
+        dark = amoled;
+        frame.setBackgroundColor(dark ? Color.BLACK : Color.rgb(250, 247, 242));
+        getWindow().getDecorView().setSystemUiVisibility(dark ? 0 :
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
 
-    private void idle() {
-        setup.setEnabled(true);
-        learn.setEnabled(true);
-        reset.setEnabled(messages.getChildCount() > 2);
-        voice.setEnabled(true);
-        voice.setText(settings == null ? "Elegir voz" : "Voz · " + settings.voice);
-        action.setText(settings == null ? "Configurar" : getString(R.string.talk));
-        action.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.mic, 0, 0, 0);
-        action.setPaddingRelative(dp(24), 0, dp(50), 0);
-        status.setText(settings == null ? R.string.setup : lessonContext == null ? R.string.ready : R.string.lesson_hint);
-    }
-
-    private void busy(int button, int label) {
-        setup.setEnabled(false);
-        learn.setEnabled(false);
-        reset.setEnabled(false);
-        voice.setEnabled(false);
-        action.setCompoundDrawables(null, null, null, null);
-        action.setPadding(0, 0, 0, 0);
-        action.setText(button);
-        status.setText(label);
+    private void microphone(int token, Runnable action) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            action.run();
+        } else {
+            afterPermission = granted -> {
+                if (granted) action.run();
+                else emit(token, "error", getString(R.string.permission));
+            };
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+        }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
-        if (code != 1) return;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) record();
-        else status.setText(R.string.permission);
-    }
-
-    @SuppressWarnings("deprecation")
-    private void record() {
-        try {
-            recording = File.createTempFile("question-", ".m4a", getCacheDir());
-            recorder = new MediaRecorder();
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            recorder.setAudioSamplingRate(16000);
-            recorder.setAudioEncodingBitRate(64000);
-            recorder.setOutputFile(recording);
-            recorder.setOnErrorListener((source, what, extra) -> {
-                if (source == recorder) fail("Error de grabación. Inténtalo de nuevo.");
-            });
-            recorder.prepare();
-            recorder.start();
-            busy(R.string.send, R.string.recording);
-            ui.postDelayed(timeLimit, 60000);
-        } catch (IOException | RuntimeException e) {
-            fail("No se pudo abrir el micrófono.");
+        if (code == 1 && afterPermission != null) {
+            var pending = afterPermission;
+            afterPermission = null;
+            pending.accept(foreground && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
         }
     }
 
-    private void releaseRecorder() {
-        ui.removeCallbacks(timeLimit);
-        if (recorder != null) recorder.release();
-        recorder = null;
-        if (recording != null) recording.delete();
-        recording = null;
+    private void cancel() {
+        afterPermission = null;
+        voice.stop();
     }
 
-    private void send() {
-        if (recorder == null) return;
-        byte[] audio;
-        try {
-            recorder.stop();
-            audio = Files.readAllBytes(recording.toPath());
-        } catch (IOException | RuntimeException e) {
-            fail("No se pudo leer el audio. Graba una pregunta más larga.");
-            return;
-        } finally {
-            releaseRecorder();
+    final class Device {
+        private void dispatch(Runnable action) {
+            runOnUiThread(() -> { if (view != null && foreground) action.run(); });
         }
-        busy(R.string.cancel, R.string.transcribing);
-        request = new HttpsTransport();
-        HttpsTransport current = request;
-        Settings config = settings;
-        List<String> context = new ArrayList<>(history);
-        String lesson = lessonContext;
-        worker.execute(() -> converse(current, config, context, audio, lesson));
-    }
 
-    // Only the active turn may update the conversation, including after cancellation.
-    private void update(HttpsTransport current, Runnable change) {
-        ui.post(() -> {
-            if (request == current) change.run();
-        });
-    }
-
-    private void converse(HttpsTransport current, Settings config, List<String> context, byte[] audio, String lesson) {
-        Tutor tutor = new Tutor(config, current);
-        String stage = "Deepgram";
-        try {
-            String question = tutor.transcribe(audio);
-            update(current, () -> {
-                message(question, true);
-                status.setText(R.string.thinking);
-            });
-            stage = "IA";
-            String prompt = lesson == null ? question : "Lección actual: " + lesson + "\nPregunta del alumno: " + question;
-            String answer = tutor.answer(context, prompt);
-            stage = config.voice;
-            update(current, () -> {
-                history.add(question);
-                history.add(answer);
-                if (history.size() > 12) history.subList(0, 2).clear();
-                message(answer, false);
-                status.setText(getString(R.string.generating, config.voice));
-            });
-            byte[] wav = tutor.speak(answer);
-            update(current, () -> play(wav));
-        } catch (IOException | JSONException | RuntimeException e) {
-            String detail = e.getClass() == IOException.class ? e.getMessage() : null;
-            String error = stage + " · " + (detail == null ? "Revisa la conexión y la respuesta del servicio." : detail);
-            update(current, () -> fail(error));
+        @JavascriptInterface public String provider() {
+            Settings current = settings;
+            return current == null ? "" : current.voice;
         }
-    }
 
-    private int dp(int n) {
-        return Math.round(n * getResources().getDisplayMetrics().density);
-    }
+        @JavascriptInterface public void theme(boolean amoled) {
+            runOnUiThread(() -> { if (view != null) applyTheme(amoled); });
+        }
 
-    private void message(String text, boolean user) {
-        messages.getChildAt(0).setVisibility(View.GONE);
-        messages.getChildAt(1).setVisibility(View.GONE);
-        TextView bubble = new TextView(this);
-        bubble.setText(text);
-        bubble.setTextSize(17);
-        bubble.setLineSpacing(dp(3), 1);
-        bubble.setPadding(dp(18), dp(14), dp(18), dp(14));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(Color.parseColor(user ? "#DAF3DA" : "#FFFFFF"));
-        surface.setCornerRadius(dp(20));
-        bubble.setBackground(surface);
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-2, -2);
-        layout.gravity = user ? Gravity.END : Gravity.START;
-        layout.setMargins(user ? dp(28) : 0, dp(6), user ? 0 : dp(28), dp(6));
-        messages.addView(bubble, layout);
-        scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
-    }
+        @JavascriptInterface public void manage() {
+            dispatch(() -> new SettingsDialog(MainActivity.this).show(settings));
+        }
 
-    private void play(byte[] wav) {
-        request = null;
-        player = new MediaPlayer();
-        try {
-            player.setDataSource(new MediaDataSource() {
-                @Override public long getSize() { return wav.length; }
-                @Override public void close() {}
-                @Override public int readAt(long position, byte[] buffer, int offset, int size) {
-                    if (position < 0 || position >= wav.length) return -1;
-                    int count = Math.min(size, wav.length - (int) position);
-                    System.arraycopy(wav, (int) position, buffer, offset, count);
-                    return count;
+        @JavascriptInterface public void erase() {
+            dispatch(() -> {
+                try {
+                    vault.clear();
+                    settings = null;
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No se pudieron borrar las claves. Borra los datos desde Android.",
+                            Toast.LENGTH_LONG).show();
                 }
             });
-            player.setOnPreparedListener(p -> {
-                if (p == player) {
-                    busy(R.string.stop, R.string.playing);
-                    p.start();
-                }
-            });
-            player.setOnCompletionListener(p -> { if (p == player) stop(); });
-            player.setOnErrorListener((p, what, extra) -> {
-                if (p == player) fail("No se pudo reproducir la voz.");
-                return true;
-            });
-            player.prepareAsync();
-        } catch (RuntimeException e) {
-            fail("Formato de audio no compatible.");
+        }
+
+        @JavascriptInterface public void stop() { dispatch(MainActivity.this::cancel); }
+
+        @JavascriptInterface public void listen(String language, int id) {
+            dispatch(() -> microphone(id, () -> voice.listen(language, id)));
+        }
+
+        @JavascriptInterface public void read(String json, float speed, int id) {
+            dispatch(() -> voice.read(json, speed, id));
+        }
+
+        @JavascriptInterface public void record(int id) {
+            dispatch(() -> microphone(id, () -> voice.record(settings, id)));
+        }
+
+        @JavascriptInterface public void finishRecording() { dispatch(voice::send); }
+
+        @JavascriptInterface public void ask(String history, String text, int id) {
+            dispatch(() -> voice.ask(settings, history, text, id));
+        }
+
+        @JavascriptInterface public void speak(String text, float speed, int id) {
+            dispatch(() -> voice.speak(settings, text, speed, id));
         }
     }
 
-    private void fail(String message) {
-        stop();
-        status.setText(message);
+    @Override public void onBackPressed() {
+        view.evaluateJavascript("window.miloBack && window.miloBack()",
+                handled -> { if (!"true".equals(handled)) finish(); });
     }
 
-    private void stop() {
-        releaseRecorder();
-        if (request != null) request.cancel();
-        request = null;
-        if (player != null) player.release();
-        player = null;
-        idle();
+    @Override protected void onStart() {
+        super.onStart();
+        foreground = true;
     }
 
     @Override protected void onStop() {
+        foreground = false;
+        cancel();
         super.onStop();
-        stop();
     }
 
     @Override protected void onDestroy() {
-        worker.shutdownNow();
+        voice.close();
+        frame.removeView(view);
+        view.destroy();
+        view = null;
         super.onDestroy();
     }
 }

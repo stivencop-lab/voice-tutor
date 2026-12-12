@@ -1,0 +1,326 @@
+package dev.voicetutor;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.media.MediaDataSource;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
+import android.media.PlaybackParams;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+/** Single active turn, owned by the main thread. Only network calls run on the worker. */
+final class VoiceSession {
+    interface Events { void post(int token, String event, String value); }
+    private interface Job<T> { T run(Tutor tutor) throws IOException, JSONException; }
+    private final Activity activity;
+    private final Events events;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Runnable timeLimit = this::send;
+    private final Runnable meter = this::measure;
+    private TextToSpeech tts;
+    private boolean initialized, ready;
+    private Runnable queued;
+    private SpeechRecognizer recognizer;
+    private MediaRecorder recorder;
+    private File recording;
+    private long started;
+    private MediaPlayer player;
+    private HttpsTransport request;
+    private Settings config;
+    private int token = -1;
+
+    VoiceSession(Activity activity, Events events) {
+        this.activity = activity;
+        this.events = events;
+    }
+
+    private void begin(int id) {
+        stop();
+        token = id;
+    }
+
+    private void emit(String event, String value) {
+        if (token >= 0) events.post(token, event, value);
+    }
+
+    private void finish(String event, String value) {
+        emit(event, value);
+        stop();
+    }
+
+    private void fail(String message) { finish("error", message); }
+
+    void read(String json, float speed, int id) {
+        begin(id);
+        if (tts == null) {
+            tts = new TextToSpeech(activity, status -> ui.post(() -> {
+                initialized = true;
+                ready = status == TextToSpeech.SUCCESS;
+                Runnable pending = queued;
+                queued = null;
+                if (pending != null) pending.run();
+            }));
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String key) {}
+                @Override public void onDone(String key) { completed(key, true); }
+                @Override public void onError(String key) { completed(key, false); }
+            });
+        }
+        if (initialized) readParts(json, speed);
+        else queued = () -> readParts(json, speed);
+    }
+
+    private void completed(String id, boolean ok) {
+        ui.post(() -> {
+            if (token < 0 || id == null || !id.startsWith(token + ":")) return;
+            if (!ok) fail("Revisa las voces instaladas en Android.");
+            else if (id.endsWith(":last")) finish("end", "");
+        });
+    }
+
+    private void readParts(String json, float speed) {
+        try {
+            JSONArray parts = new JSONArray(json);
+            if (!ready || parts.length() == 0) {
+                fail("Revisa el motor de voz de Android.");
+                return;
+            }
+            tts.setSpeechRate(speed);
+            for (int i = 0; i < parts.length(); i++) {
+                JSONArray part = parts.getJSONArray(i);
+                Locale locale = Locale.forLanguageTag(part.optString(1, "es-CO"));
+                if (tts.setLanguage(locale) < 0) tts.setLanguage(Locale.getDefault());
+                String id = token + ":" + (i == parts.length() - 1 ? "last" : i);
+                if (tts.speak(part.getString(0), TextToSpeech.QUEUE_ADD, null, id) == TextToSpeech.ERROR) {
+                    fail("Revisa las voces instaladas en Android.");
+                    return;
+                }
+            }
+        } catch (JSONException | RuntimeException e) {
+            fail("No pude leer esta lección.");
+        }
+    }
+
+    void listen(String language, int id) {
+        begin(id);
+        try {
+            SpeechRecognizer current = SpeechRecognizer.createSpeechRecognizer(activity);
+            recognizer = current;
+            current.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) {
+                    if (recognizer == current) emit("listening", "");
+                }
+                @Override public void onRmsChanged(float rms) {
+                    if (recognizer == current) emit("meter", Math.max(1, Math.round(2 * rms)) + ",0");
+                }
+                @Override public void onResults(Bundle data) {
+                    if (recognizer != current) return;
+                    List<String> matches = data.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (matches == null || matches.isEmpty()) onError(SpeechRecognizer.ERROR_NO_MATCH);
+                    else finish("heard", matches.get(0));
+                }
+                @Override public void onError(int error) {
+                    if (recognizer == current) fail("No pude escucharte. Revisa el dictado de Android o escribe tu respuesta.");
+                }
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onBufferReceived(byte[] data) {}
+                @Override public void onPartialResults(Bundle data) {}
+                @Override public void onEvent(int type, Bundle data) {}
+            });
+            current.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1));
+        } catch (RuntimeException e) {
+            fail("No se pudo abrir el dictado de Android.");
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    void record(Settings settings, int id) {
+        begin(id);
+        config = settings;
+        try {
+            recording = File.createTempFile("question-", ".m4a", activity.getCacheDir());
+            recorder = new MediaRecorder();
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setAudioSamplingRate(16000);
+            recorder.setAudioEncodingBitRate(64000);
+            recorder.setOutputFile(recording);
+            recorder.setOnErrorListener((source, what, extra) -> {
+                if (source == recorder) fail("Error de grabación. Inténtalo de nuevo.");
+            });
+            recorder.prepare();
+            recorder.start();
+            started = SystemClock.elapsedRealtime();
+            emit("recording", "");
+            measure();
+            ui.postDelayed(timeLimit, 60000);
+        } catch (IOException | RuntimeException e) {
+            fail("No se pudo abrir el micrófono.");
+        }
+    }
+
+    private void releaseRecorder() {
+        ui.removeCallbacks(timeLimit);
+        ui.removeCallbacks(meter);
+        if (recorder != null) recorder.release();
+        recorder = null;
+        if (recording != null) recording.delete();
+        recording = null;
+    }
+
+    private void measure() {
+        if (recorder == null) return;
+        try {
+            long seconds = (SystemClock.elapsedRealtime() - started) / 1000;
+            int volume = (int) Math.sqrt(recorder.getMaxAmplitude() / 50.0);
+            emit("meter", Math.max(1, volume) + "," + seconds);
+            ui.postDelayed(meter, 90);
+        } catch (RuntimeException e) {
+            fail("No se pudo medir el audio.");
+        }
+    }
+
+    void send() {
+        if (recorder == null) return;
+        byte[] audio;
+        try {
+            recorder.stop();
+            audio = Files.readAllBytes(recording.toPath());
+        } catch (IOException | RuntimeException e) {
+            fail("No se pudo leer el audio. Graba una pregunta más larga.");
+            return;
+        } finally {
+            releaseRecorder();
+        }
+        emit("waiting", "");
+        submit(config, "Deepgram", tutor -> tutor.transcribe(audio), text -> finish("heard", text));
+    }
+
+    void ask(Settings settings, String json, String text, int id) {
+        begin(id);
+        submit(settings, "IA", tutor -> {
+            JSONArray array = new JSONArray(json);
+            List<String> history = new ArrayList<>();
+            for (int i = 0; i < array.length(); i++) history.add(array.getString(i));
+            return tutor.answer(history, text);
+        }, answer -> finish("reply", answer));
+    }
+
+    void speak(Settings settings, String text, float speed, int id) {
+        begin(id);
+        if (settings == null) {
+            fail("Configura las conexiones en Ajustes.");
+            return;
+        }
+        submit(settings, settings.voice, tutor -> tutor.speak(text), bytes -> play(bytes, speed));
+    }
+
+    private <T> void submit(Settings settings, String stage, Job<T> job, Consumer<T> result) {
+        if (settings == null) {
+            fail("Configura las conexiones en Ajustes.");
+            return;
+        }
+        HttpsTransport current = new HttpsTransport();
+        request = current;
+        worker.execute(() -> {
+            try {
+                T data = job.run(new Tutor(settings, current));
+                ui.post(() -> {
+                    if (request != current) return;
+                    request = null;
+                    result.accept(data);
+                });
+            } catch (IOException | JSONException | RuntimeException e) {
+                String detail = e.getClass() == IOException.class ? e.getMessage() : null;
+                ui.post(() -> {
+                    if (request == current) fail(stage + " · " +
+                            (detail == null ? "Revisa la conexión y la respuesta del servicio." : detail));
+                });
+            }
+        });
+    }
+
+    private void play(byte[] wav, float speed) {
+        player = new MediaPlayer();
+        try {
+            player.setDataSource(new MediaDataSource() {
+                @Override public long getSize() { return wav.length; }
+                @Override public void close() {}
+                @Override public int readAt(long position, byte[] buffer, int offset, int size) {
+                    if (position < 0 || position >= wav.length) return -1;
+                    int count = Math.min(size, wav.length - (int) position);
+                    System.arraycopy(wav, (int) position, buffer, offset, count);
+                    return count;
+                }
+            });
+            player.setOnPreparedListener(p -> {
+                if (p == player) {
+                    emit("speaking", "");
+                    try { p.setPlaybackParams(new PlaybackParams().setSpeed(speed)); }
+                    catch (IllegalArgumentException ignored) { // Some players only support normal speed.
+                    }
+                    p.start();
+                }
+            });
+            player.setOnCompletionListener(p -> { if (p == player) finish("end", ""); });
+            player.setOnErrorListener((p, what, extra) -> {
+                if (p == player) fail("No se pudo reproducir la voz.");
+                return true;
+            });
+            player.prepareAsync();
+        } catch (RuntimeException e) {
+            fail("Formato de audio no compatible.");
+        }
+    }
+
+    void stop() {
+        token = -1;
+        queued = null;
+        config = null;
+        releaseRecorder();
+        if (request != null) request.cancel();
+        request = null;
+        if (player != null) player.release();
+        player = null;
+        if (tts != null && ready) tts.stop();
+        SpeechRecognizer old = recognizer;
+        recognizer = null;
+        if (old != null) {
+            old.cancel();
+            old.destroy();
+        }
+    }
+
+    void close() {
+        stop();
+        if (tts != null) tts.shutdown();
+        worker.shutdownNow();
+    }
+}

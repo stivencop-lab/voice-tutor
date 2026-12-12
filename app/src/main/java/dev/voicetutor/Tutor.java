@@ -14,7 +14,7 @@ final class Tutor {
         byte[] post(String url, String header, String credential, String type, byte[] body) throws IOException;
     }
 
-    static final String PROMPT = "Eres un tutor paciente. Explica cualquier tema en español natural "
+    static final String PROMPT = "Eres Milo, un tutor paciente. Explica cualquier tema en español natural "
             + "con un ejemplo cotidiano y una pregunta breve para comprobar la comprensión. "
             + "Adapta la dificultad a la conversación. Responde en menos de 100 palabras, sin Markdown, "
             + "para que se pueda leer en voz alta.";

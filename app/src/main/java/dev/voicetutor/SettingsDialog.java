@@ -1,6 +1,7 @@
 package dev.voicetutor;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.text.InputType;
 import android.view.View;
 import android.view.WindowManager;
@@ -15,24 +16,29 @@ import android.widget.Toast;
 final class SettingsDialog {
     private final MainActivity activity;
     private final LinearLayout form;
+    private final AlertDialog.Builder builder;
+    private final Context context;
 
     SettingsDialog(MainActivity activity) {
         this.activity = activity;
-        form = new LinearLayout(activity);
+        builder = new AlertDialog.Builder(activity, activity.dark ?
+                android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+        context = builder.getContext();
+        form = new LinearLayout(context);
         form.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
         form.setPadding(pad, pad, pad, 0);
     }
 
     private void label(String text) {
-        TextView label = new TextView(activity);
+        TextView label = new TextView(context);
         label.setText(text);
         form.addView(label);
     }
 
     private EditText field(String title, String value, boolean secret) {
         label(title);
-        EditText edit = new EditText(activity);
+        EditText edit = new EditText(context);
         edit.setSingleLine();
         edit.setInputType(InputType.TYPE_CLASS_TEXT | (secret ? InputType.TYPE_TEXT_VARIATION_PASSWORD
                 : InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS));
@@ -47,9 +53,9 @@ final class SettingsDialog {
     void show(Settings saved) {
         Settings s = saved != null ? saved : new Settings("https://api.openai.com/v1", "", "", "", "", Settings.GEMINI);
         label("Voz del tutor");
-        RadioGroup voices = new RadioGroup(activity);
+        RadioGroup voices = new RadioGroup(context);
         for (String provider : new String[]{Settings.GEMINI, Settings.DEEPGRAM}) {
-            RadioButton radio = new RadioButton(activity);
+            RadioButton radio = new RadioButton(context);
             radio.setId(View.generateViewId());
             radio.setText(provider.equals(Settings.GEMINI) ? "Gemini · Aoede" : "Deepgram · Celeste");
             radio.setTag(provider);
@@ -65,9 +71,9 @@ final class SettingsDialog {
         label("Deepgram recibe tu audio. La IA recibe la conversación y el servicio de voz recibe "
                 + "la respuesta. Usa solo una URL de confianza. Las claves se cifran en este teléfono. "
                 + "Cada servicio puede aplicar cuotas y cargos.");
-        ScrollView scroll = new ScrollView(activity);
+        ScrollView scroll = new ScrollView(context);
         scroll.addView(form);
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Conexiones").setView(scroll)
+        AlertDialog dialog = builder.setTitle("Conexiones").setView(scroll)
                 .setNegativeButton("Cancelar", null)
                 .setNeutralButton("Borrar claves", (d, which) -> activity.configure(null))
                 .setPositiveButton("Guardar", null).create();

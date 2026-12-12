@@ -1,0 +1,39 @@
+Versión CO-0.2. Esta beta educativa de Voice Tutor es para prueba personal. Puedes descargarla y practicar en tu dispositivo. Las lecciones y funciones pueden cambiar durante las pruebas. Si no aceptas, puedes cerrar la aplicación. No necesitas una cuenta ni una suscripción.
+
+## Qué ofrece Milo
+
+Los niveles son orientativos. Las prácticas y los puntos no equivalen a una certificación. La IA puede equivocarse. Verifica los datos importantes. Las lecciones de finanzas son educativas y no constituyen asesoría individual.
+
+Usa los servicios con respeto a los derechos de otros. No introduzcas datos privados de terceros, información sensible ni grabaciones de otras personas. Si eres menor, revisa estos términos con tu representante y usa la práctica local bajo su supervisión. Las conexiones externas están pensadas para adultos con claves propias.
+
+## Datos en tu dispositivo
+
+El apodo personaliza la bienvenida. Las respuestas acertadas, el nivel, la racha y los ajustes permiten retomar la ruta. Guardamos localmente la versión y la fecha de tu aceptación. No hay servidor de perfiles ni publicidad. El historial de conversación está en memoria y se borra al cambiar de tema o cerrar la sesión.
+
+Las claves temporales se mantienen en memoria mientras exista la actividad. Si eliges guardarlas se cifran en el teléfono con Android Keystore. Puedes eliminarlas en Conexiones. El perfil y el progreso permanecen hasta que los borres o elimines los datos de la aplicación en Android.
+
+## Opciones de voz y servicios externos
+
+El micrófono es opcional. Puedes escribir o elegir una respuesta. El sistema de dictado y las voces del dispositivo pueden requerir Internet y procesar audio o texto fuera de Colombia, según tu configuración. El permiso de micrófono se solicita por separado al hablar. Puedes retirarlo en los ajustes del sistema.
+
+Si activas voces en línea, la narración de las lecciones también envía el texto que se va a leer. Puedes probar una clave de Deepgram solo durante la sesión de la app. En modo API, Deepgram recibe las grabaciones que envíes para transcribirlas. El proveedor de IA que elijas recibe la consulta, hasta seis intercambios previos y el contexto de la lección vinculada. Gemini o Deepgram recibe el texto que vaya a leer. El apodo no se añade a las solicitudes. No se crea una huella de voz. Al cancelar se detiene la actividad local, sin retirar datos ya enviados.
+
+Los proveedores pueden conservar o tratar datos en otros países conforme a sus propias políticas. Revisa condiciones, autorizaciones, ubicación, tarifas y cuotas antes de activar las conexiones. Voice Tutor no cobra por esta beta. Los servicios externos pueden generar cargos directos en tus cuentas.
+
+## Tus derechos y controles
+
+Puedes conocer, actualizar, rectificar y pedir la supresión de tus datos, solicitar prueba de autorización, conocer el uso dado a tus datos y revocar tu autorización cuando proceda. En Ajustes puedes consultar la aceptación, cambiar el apodo y borrar tus datos locales. Para datos ya enviados, acude también al canal de privacidad de cada proveedor.
+
+El proyecto público es stivencop-lab/voice-tutor en GitHub. No publiques información personal en reportes de errores. Esta edición no ofrece custodia central de datos ni un canal privado de atención. Antes de un despliegue que recolecte datos de terceros deberán identificarse el responsable, sus datos de contacto y el procedimiento de consultas y reclamos.
+
+Si corresponde, puedes presentar queja ante la Superintendencia de Industria y Comercio después de agotar la consulta o el reclamo ante el responsable o encargado. Nada en este texto limita los derechos irrenunciables del consumidor.
+
+## Consultas y reclamos en Colombia
+
+Una consulta de datos personales debe dirigirse al responsable o encargado que trata los datos. El plazo general es de diez días hábiles desde la recepción. Para un reclamo, identifica al titular, describe los hechos e incluye una dirección de respuesta y los soportes pertinentes. El plazo general es de quince días hábiles desde el día siguiente a la recepción del reclamo completo.
+
+Si hace falta más tiempo, deben informarte los motivos y la nueva fecha. La ampliación máxima es de cinco días hábiles para consultas y ocho para reclamos, según los artículos 14 y 15 de la Ley 1581 de 2012.
+
+## Marco de referencia
+
+Constitución Política de Colombia, artículo 15. Ley 1581 de 2012 y Decreto 1074 de 2015 sobre protección de datos. Ley 1480 de 2011 sobre protección al consumidor y Ley 527 de 1999 sobre mensajes de datos. Las modificaciones sustanciales requerirán nueva aceptación.

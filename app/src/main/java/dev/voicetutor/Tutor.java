@@ -11,13 +11,17 @@ import java.util.List;
 
 final class Tutor {
     interface Transport {
-        byte[] post(String url, String header, String credential, String type, byte[] body) throws IOException;
+        byte[] post(String url, String header, String credential, String type, byte[] body)
+                throws IOException;
     }
 
-    static final String PROMPT = "Eres Milo, un tutor paciente. Explica cualquier tema en español natural "
-            + "con un ejemplo cotidiano y una pregunta breve para comprobar la comprensión. "
-            + "Adapta la dificultad a la conversación. Responde en menos de 100 palabras, sin Markdown, "
-            + "para que se pueda leer en voz alta.";
+    static final String PROMPT =
+            "Eres Milo, un búho tutor curioso y cálido. Habla de tú en español latinoamericano. Si"
+                + " hay un reto, empieza con una pista sin revelar la solución. Cuando el"
+                + " estudiante lo intente, señala un acierto y corrige el error concreto. Explica"
+                + " con un ejemplo cotidiano y una pregunta breve para comprobar la comprensión."
+                + " Adapta la dificultad a la conversación. Responde en menos de 100 palabras, sin"
+                + " Markdown, para que se pueda leer en voz alta.";
     private static final String JSON = "application/json";
     private final Settings settings;
     private final Transport http;
@@ -36,10 +40,22 @@ final class Tutor {
     }
 
     String transcribe(byte[] audio) throws IOException, JSONException {
-        byte[] result = http.post("https://api.deepgram.com/v1/listen?model=nova-3&language=es&smart_format=true",
-                "Authorization", "Token " + settings.deepgramKey, "audio/mp4", audio);
-        String text = parse(result).getJSONObject("results").getJSONArray("channels").getJSONObject(0)
-                .getJSONArray("alternatives").getJSONObject(0).getString("transcript").trim();
+        byte[] result =
+                http.post(
+                        "https://api.deepgram.com/v1/listen?model=nova-3&language=es&smart_format=true",
+                        "Authorization",
+                        "Token " + settings.deepgramKey,
+                        "audio/mp4",
+                        audio);
+        String text =
+                parse(result)
+                        .getJSONObject("results")
+                        .getJSONArray("channels")
+                        .getJSONObject(0)
+                        .getJSONArray("alternatives")
+                        .getJSONObject(0)
+                        .getString("transcript")
+                        .trim();
         if (text.isEmpty()) throw new IOException("No se oyó la pregunta. Inténtalo otra vez.");
         return text;
     }
@@ -52,43 +68,91 @@ final class Tutor {
     String answer(List<String> history, String question) throws IOException, JSONException {
         JSONArray messages = new JSONArray().put(message("system", PROMPT));
         for (int i = 0; i < history.size(); i += 2) {
-            messages.put(message("user", history.get(i))).put(message("assistant", history.get(i + 1)));
+            messages.put(message("user", history.get(i)))
+                    .put(message("assistant", history.get(i + 1)));
         }
         messages.put(message("user", question));
         JSONObject body = new JSONObject().put("model", settings.model).put("messages", messages);
-        byte[] result = http.post(settings.base + "/chat/completions", "Authorization",
-                "Bearer " + settings.chatKey, JSON, encode(body));
-        Object value = parse(result).getJSONArray("choices").getJSONObject(0).getJSONObject("message").get("content");
-        if (!(value instanceof String text) || text.trim().isEmpty()) throw new IOException("La IA no devolvió texto.");
+        byte[] result =
+                http.post(
+                        settings.base + "/chat/completions",
+                        "Authorization",
+                        "Bearer " + settings.chatKey,
+                        JSON,
+                        encode(body));
+        Object value =
+                parse(result)
+                        .getJSONArray("choices")
+                        .getJSONObject(0)
+                        .getJSONObject("message")
+                        .get("content");
+        if (!(value instanceof String text) || text.trim().isEmpty())
+            throw new IOException("La IA no devolvió texto.");
         return text.trim();
     }
 
     byte[] speak(String answer) throws IOException, JSONException {
-        if (answer.length() > 1800) throw new IOException("Respuesta demasiado larga para leer. Pide un resumen.");
-        if (settings.voice.equals(Settings.DEEPGRAM)) {
-            return http.post("https://api.deepgram.com/v1/speak?model=aura-2-celeste-es&encoding=linear16&container=wav&sample_rate=24000",
-                    "Authorization", "Token " + settings.deepgramKey, JSON, encode(new JSONObject().put("text", answer)));
+        if (answer.length() > 1800)
+            throw new IOException("Respuesta demasiado larga para leer. Pide un resumen.");
+        if (settings.voice.equals(Settings.DEEPGRAM) || settings.voice.equals(Settings.MILO)) {
+            String model =
+                    settings.voice.equals(Settings.MILO)
+                            ? "aura-2-luciano-es"
+                            : "aura-2-celeste-es";
+            return http.post(
+                    "https://api.deepgram.com/v1/speak?model="
+                            + model
+                            + "&encoding=linear16&container=wav&sample_rate=24000",
+                    "Authorization",
+                    "Token " + settings.deepgramKey,
+                    JSON,
+                    encode(new JSONObject().put("text", answer)));
         }
-        JSONObject style = new JSONObject().put("type", "speech_metadata")
-                .put("style", "Habla en español latinoamericano, con calidez y pausas naturales, como una profesora.");
-        JSONObject part = new JSONObject().put("type", "text").put("text", answer)
-                .put("annotations", new JSONArray().put(style));
-        JSONObject input = new JSONObject().put("type", "user_input").put("content", new JSONArray().put(part));
+        JSONObject style =
+                new JSONObject()
+                        .put("type", "speech_metadata")
+                        .put(
+                                "style",
+                                "Habla en español latinoamericano, con la calidez y el entusiasmo"
+                                    + " de Milo, un búho tutor. Haz pausas naturales.");
+        JSONObject part =
+                new JSONObject()
+                        .put("type", "text")
+                        .put("text", answer)
+                        .put("annotations", new JSONArray().put(style));
+        JSONObject input =
+                new JSONObject()
+                        .put("type", "user_input")
+                        .put("content", new JSONArray().put(part));
         JSONObject voice = new JSONObject().put("voice", "Aoede");
-        JSONObject body = new JSONObject().put("model", "gemini-3.8-flash-tts")
-                .put("input", new JSONArray().put(input))
-                .put("store", false)
-                .put("response_format", new JSONObject().put("type", "audio").put("mime_type", "audio/wav"))
-                .put("generation_config", new JSONObject().put("speech_config", new JSONArray().put(voice)));
-        JSONArray steps = parse(http.post("https://generativelanguage.googleapis.com/v1beta/interactions",
-                "x-goog-api-key", settings.geminiKey, JSON, encode(body))).getJSONArray("steps");
+        JSONObject body =
+                new JSONObject()
+                        .put("model", "gemini-3.8-flash-tts")
+                        .put("input", new JSONArray().put(input))
+                        .put("store", false)
+                        .put(
+                                "response_format",
+                                new JSONObject().put("type", "audio").put("mime_type", "audio/wav"))
+                        .put(
+                                "generation_config",
+                                new JSONObject().put("speech_config", new JSONArray().put(voice)));
+        JSONArray steps =
+                parse(
+                                http.post(
+                                        "https://generativelanguage.googleapis.com/v1beta/interactions",
+                                        "x-goog-api-key",
+                                        settings.geminiKey,
+                                        JSON,
+                                        encode(body)))
+                        .getJSONArray("steps");
         for (int i = steps.length() - 1; i >= 0; i--) {
             JSONObject step = steps.getJSONObject(i);
             if (!"model_output".equals(step.optString("type"))) continue;
             JSONArray parts = step.getJSONArray("content");
             for (int j = 0; j < parts.length(); j++) {
                 JSONObject item = parts.getJSONObject(j);
-                if ("audio".equals(item.optString("type"))) return Base64.getDecoder().decode(item.getString("data"));
+                if ("audio".equals(item.optString("type")))
+                    return Base64.getDecoder().decode(item.getString("data"));
             }
         }
         throw new IOException("Gemini no generó audio.");

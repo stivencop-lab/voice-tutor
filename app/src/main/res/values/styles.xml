@@ -1,4 +1,6 @@
 <resources>
+    <string name="session_only">Solo esta sesión · olvidar al cerrar la actividad</string>
+    <string name="recording">Grabando · %1$s / 60 s</string>
     <string name="app_name">Voice Tutor</string>
     <string name="read_error">No se pudieron leer las claves. Configúralas de nuevo.</string>
     <string name="write_error">No se pudieron cifrar las claves en este dispositivo.</string>

@@ -1,0 +1,2844 @@
+[
+  {
+    "name": "Inglés de EE. UU.",
+    "cat": "Idiomas",
+    "lang": "en-US",
+    "tag": "EN",
+    "desc": "Viajes, conversaciones y trabajo.",
+    "levels": [
+      {
+        "code": "A1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "A1+",
+        "name": "Vida diaria"
+      },
+      {
+        "code": "A2",
+        "name": "Viajes y ciudad"
+      },
+      {
+        "code": "B1",
+        "name": "Conversación fluida"
+      },
+      {
+        "code": "B1+",
+        "name": "Trabajo y reuniones"
+      },
+      {
+        "code": "B2",
+        "name": "Expresión avanzada"
+      }
+    ],
+    "units": [
+      {
+        "title": "Saludos y cortesía",
+        "info": "Por la mañana saluda con “Good morning”. Al despedirte antes de dormir usa “Good night”. Para agradecer di “Thank you”.",
+        "vocab": [
+          "Good morning",
+          "Good night",
+          "Thank you",
+          "Excuse me"
+        ],
+        "example": "Good morning! Thank you for your help.",
+        "tasks": [
+          {
+            "prompt": "¿Qué dices al llegar por la mañana?",
+            "answers": [
+              "Good morning"
+            ],
+            "options": [
+              "Goodbye",
+              "Good night",
+              "Good morning"
+            ]
+          },
+          {
+            "prompt": "¿Qué dices antes de ir a dormir?",
+            "answers": [
+              "Good night",
+              "goodnight"
+            ],
+            "options": [
+              "Good afternoon",
+              "Good night",
+              "Good morning"
+            ]
+          },
+          {
+            "prompt": "Son las 8 a. m. Saluda a Sara y dale las gracias en inglés.",
+            "answers": [
+              "Good morning Sara thank you",
+              "Good morning Sara thanks"
+            ],
+            "hint": "Usa el saludo de la mañana y después dos palabras de agradecimiento."
+          }
+        ]
+      },
+      {
+        "title": "Presentaciones y To Be",
+        "info": "Para presentarte usa “My name is” o “I am”. Para preguntar el nombre de alguien empieza con “What is your name?”.",
+        "vocab": [
+          "My name is",
+          "I am from",
+          "What is your name?",
+          "Nice to meet you"
+        ],
+        "example": "Hi, my name is Clara. Nice to meet you!",
+        "tasks": [
+          {
+            "prompt": "Completa «My name ___ Ana».",
+            "answers": [
+              "is"
+            ],
+            "options": [
+              "are",
+              "am",
+              "is"
+            ]
+          },
+          {
+            "prompt": "Completa «___ is your name?»",
+            "answers": [
+              "What"
+            ],
+            "options": [
+              "When",
+              "Where",
+              "What"
+            ]
+          },
+          {
+            "prompt": "Preséntate como Alex y dile a tu interlocutor que es un gusto conocerlo.",
+            "answers": [
+              "My name is Alex nice to meet you",
+              "I'm Alex nice to meet you",
+              "I am Alex nice to meet you",
+              "Hi my name is Alex nice to meet you"
+            ],
+            "hint": "Primero va tu nombre. Cierra con la fórmula que comienza por Nice."
+          }
+        ]
+      },
+      {
+        "title": "En el café y pedidos",
+        "info": "“I would like” es la forma amable de pedir algo. Añade “please” al final y pregunta el precio con “How much is it?”.",
+        "vocab": [
+          "I would like",
+          "Please",
+          "A cup of coffee",
+          "How much is it?"
+        ],
+        "example": "I would like a green tea, please.",
+        "tasks": [
+          {
+            "prompt": "Completa «I ___ like a coffee, please».",
+            "answers": [
+              "would"
+            ],
+            "options": [
+              "have",
+              "would",
+              "will"
+            ]
+          },
+          {
+            "prompt": "¿Cómo preguntas el precio?",
+            "answers": [
+              "How much is it",
+              "How much is it?"
+            ],
+            "options": [
+              "How many is it?",
+              "How much is it?",
+              "Where is it?"
+            ]
+          },
+          {
+            "prompt": "Pide un café con leche y añade «por favor». Empieza por I would.",
+            "answers": [
+              "I would like a coffee with milk please",
+              "I would like coffee with milk please",
+              "I'd like a coffee with milk please"
+            ],
+            "hint": "Piensa en el verbo que sigue a would. Usa with para añadir la leche."
+          }
+        ]
+      },
+      {
+        "title": "Rutinas y horas del día",
+        "info": "Para hábitos diarios usa el presente simple: “I wake up at seven”. Con “he/she” añade -s al verbo: “She works”.",
+        "vocab": [
+          "Wake up",
+          "Have breakfast",
+          "Every day",
+          "At seven o’clock"
+        ],
+        "example": "I wake up at seven and have breakfast.",
+        "tasks": [
+          {
+            "prompt": "Completa «She ___ in a hospital».",
+            "answers": [
+              "works"
+            ],
+            "options": [
+              "work",
+              "works",
+              "working"
+            ]
+          },
+          {
+            "prompt": "¿Qué preposición va antes de una hora: «___ 8:00»?",
+            "answers": [
+              "at"
+            ],
+            "options": [
+              "in",
+              "on",
+              "at"
+            ]
+          },
+          {
+            "prompt": "Traduce «Ella trabaja a las ocho». Escribe la hora con letras.",
+            "answers": [
+              "She works at eight",
+              "She works at eight o'clock",
+              "She works at 8"
+            ],
+            "hint": "Hay dos trampas aquí. Revisa el verbo y la preposición de hora."
+          }
+        ]
+      },
+      {
+        "title": "Cómo llegar y direcciones",
+        "info": "Usa “Where is” para ubicar un sitio. Para indicar giro a la izquierda di “turn left”, y recto “go straight”.",
+        "vocab": [
+          "Where is",
+          "Turn left",
+          "Turn right",
+          "Go straight"
+        ],
+        "example": "Go straight and turn left at the corner.",
+        "tasks": [
+          {
+            "prompt": "Completa «___ is the train station?»",
+            "answers": [
+              "Where"
+            ],
+            "options": [
+              "Who",
+              "How",
+              "Where"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «gira a la izquierda»?",
+            "answers": [
+              "Turn left"
+            ],
+            "options": [
+              "Turn right",
+              "Turn left",
+              "Go back"
+            ]
+          },
+          {
+            "prompt": "Da estas instrucciones en orden. Sigue recto y gira a la derecha.",
+            "answers": [
+              "Go straight and turn right",
+              "Go straight then turn right",
+              "Go straight ahead and turn right"
+            ],
+            "hint": "Conecta las dos indicaciones con and."
+          }
+        ]
+      },
+      {
+        "title": "Aeropuerto y hotel",
+        "info": "En el aeropuerto muestra tu “boarding pass” en la puerta (“gate”). En el hotel pide tu reserva con “I have a reservation”.",
+        "vocab": [
+          "Boarding pass",
+          "Departure gate",
+          "I have a reservation",
+          "Check-in"
+        ],
+        "example": "Hello, I have a reservation under Sofia.",
+        "tasks": [
+          {
+            "prompt": "¿Cómo se dice «tarjeta de embarque»?",
+            "answers": [
+              "Boarding pass"
+            ],
+            "options": [
+              "Boarding pass",
+              "Room key",
+              "Luggage tag"
+            ]
+          },
+          {
+            "prompt": "Completa «I have a ___ for two nights».",
+            "answers": [
+              "reservation"
+            ],
+            "options": [
+              "destination",
+              "reservation",
+              "vacation"
+            ]
+          },
+          {
+            "prompt": "En recepción, di «Tengo una reserva para tres noches».",
+            "answers": [
+              "I have a reservation for three nights",
+              "I have a reservation for 3 nights",
+              "I've got a reservation for three nights"
+            ],
+            "hint": "Usa for para la duración y recuerda el plural."
+          }
+        ]
+      },
+      {
+        "title": "Anécdotas de viaje",
+        "info": "“Yesterday” significa ayer. El pasado de “go” es irregular: “went”. Para preguntar en pasado usa el auxiliar “Did”.",
+        "vocab": [
+          "Yesterday",
+          "Went",
+          "Did you enjoy",
+          "Last week"
+        ],
+        "example": "I went to Lisbon last week and loved it.",
+        "tasks": [
+          {
+            "prompt": "Completa «I ___ to Rome yesterday».",
+            "answers": [
+              "went"
+            ],
+            "options": [
+              "go",
+              "going",
+              "went"
+            ]
+          },
+          {
+            "prompt": "Hablas de ayer. Completa «___ you visit the museum?»",
+            "answers": [
+              "Did"
+            ],
+            "options": [
+              "Do",
+              "Did",
+              "Were"
+            ]
+          },
+          {
+            "prompt": "Un amigo te dice «I went to Miami». Pregúntale en inglés si fue a Miami ayer. Usa go.",
+            "answers": [
+              "Did you go to Miami yesterday",
+              "Yesterday did you go to Miami"
+            ],
+            "hint": "El auxiliar lleva el pasado. Mantén el verbo principal en infinitivo sin to."
+          }
+        ]
+      },
+      {
+        "title": "Planes y promesas",
+        "info": "Usa “be going to” para planes ya decididos: “I am going to study”. Usa “will” para decisiones espontáneas o promesas.",
+        "vocab": [
+          "Going to",
+          "Next month",
+          "I will call you",
+          "Looking forward"
+        ],
+        "example": "We are going to fly to Madrid next month.",
+        "tasks": [
+          {
+            "prompt": "Completa «We ___ going to travel in July».",
+            "answers": [
+              "are"
+            ],
+            "options": [
+              "am",
+              "is",
+              "are"
+            ]
+          },
+          {
+            "prompt": "Prometes ayudar ahora. Completa «I ___ help you».",
+            "answers": [
+              "will"
+            ],
+            "options": [
+              "will",
+              "am",
+              "did"
+            ]
+          },
+          {
+            "prompt": "Traduce el plan «Vamos a visitar París en julio». Usa going to.",
+            "answers": [
+              "We are going to visit Paris in July",
+              "We're going to visit Paris in July"
+            ],
+            "hint": "Necesitas el verbo be antes de going. Los meses llevan in."
+          }
+        ]
+      },
+      {
+        "title": "Entrevista laboral",
+        "info": "Para hablar de experiencia usa Present Perfect: “I have worked”. Destaca logros con verbos como “led” (lideré) o “improved” (mejoré).",
+        "vocab": [
+          "I have worked",
+          "Strengths",
+          "Team player",
+          "Problem solving"
+        ],
+        "example": "I have worked in product design for four years.",
+        "tasks": [
+          {
+            "prompt": "Completa «I ___ worked here for three years».",
+            "answers": [
+              "have"
+            ],
+            "options": [
+              "am",
+              "have",
+              "was"
+            ]
+          },
+          {
+            "prompt": "¿Qué significa «strengths» en una entrevista?",
+            "answers": [
+              "fortalezas",
+              "puntos fuertes"
+            ],
+            "options": [
+              "Fortalezas",
+              "Horarios",
+              "Vacaciones"
+            ]
+          },
+          {
+            "prompt": "En una entrevista, di «He trabajado aquí durante tres años». Sigues en el cargo.",
+            "answers": [
+              "I have worked here for three years",
+              "I've worked here for three years",
+              "I have worked here for 3 years",
+              "I have been working here for three years"
+            ],
+            "hint": "Conecta el pasado con el presente. La duración se introduce con for."
+          }
+        ]
+      },
+      {
+        "title": "Correos y reuniones",
+        "info": "En reuniones profesionales usa “Could we schedule a call?” para agendar y “Let’s follow up” para dar seguimiento.",
+        "vocab": [
+          "Schedule a meeting",
+          "Follow up",
+          "Deadline",
+          "Attached file"
+        ],
+        "example": "Could we schedule a quick call to follow up?",
+        "tasks": [
+          {
+            "prompt": "¿Qué palabra significa «fecha límite»?",
+            "answers": [
+              "Deadline"
+            ],
+            "options": [
+              "Outline",
+              "Deadline",
+              "Headline"
+            ]
+          },
+          {
+            "prompt": "Completa «Please find the report ___» (adjunto).",
+            "answers": [
+              "attached"
+            ],
+            "options": [
+              "attached",
+              "attended",
+              "attracted"
+            ]
+          },
+          {
+            "prompt": "Pide por correo «¿Podríamos programar una reunión mañana?». Empieza por Could we y usa schedule.",
+            "answers": [
+              "Could we schedule a meeting tomorrow"
+            ],
+            "hint": "Después de un modal va el verbo base. Necesitas un artículo antes de meeting."
+          }
+        ]
+      },
+      {
+        "title": "Phrasal Verbs esenciales",
+        "info": "Los phrasal verbs combinan verbo + partícula con nuevo sentido: “figure out” (descubrir/resolver), “put off” (posponer), “bring up” (mencionar).",
+        "vocab": [
+          "Figure out",
+          "Put off",
+          "Bring up",
+          "Run out of"
+        ],
+        "example": "Don’t put off the decision; we can figure it out today.",
+        "tasks": [
+          {
+            "prompt": "¿Qué phrasal verb significa «posponer»?",
+            "answers": [
+              "put off"
+            ],
+            "options": [
+              "put off",
+              "turn on",
+              "give in"
+            ]
+          },
+          {
+            "prompt": "Completa «We need to ___ out a solution».",
+            "answers": [
+              "figure"
+            ],
+            "options": [
+              "figure",
+              "make",
+              "do"
+            ]
+          },
+          {
+            "prompt": "Tu equipo dice «We need to postpone the meeting». Reescribe la frase con un phrasal verb.",
+            "answers": [
+              "We need to put off the meeting",
+              "We need to put the meeting off"
+            ],
+            "hint": "El verbo es put. La partícula también se usa para apagar algo."
+          }
+        ]
+      },
+      {
+        "title": "Condicionales e Idioms",
+        "info": "El segundo condicional expresa hipótesis: “If I had time, I would travel”. “Break the ice” significa romper el hielo en una charla.",
+        "vocab": [
+          "If I were you",
+          "Break the ice",
+          "On the same page",
+          "Piece of cake"
+        ],
+        "example": "If I were you, I would take the opportunity.",
+        "tasks": [
+          {
+            "prompt": "Completa «If I ___ you, I would accept».",
+            "answers": [
+              "were"
+            ],
+            "options": [
+              "am",
+              "were",
+              "be"
+            ]
+          },
+          {
+            "prompt": "¿Qué significa «on the same page»?",
+            "answers": [
+              "de acuerdo",
+              "en sintonía",
+              "estar de acuerdo"
+            ],
+            "options": [
+              "Estar de acuerdo",
+              "Leer un libro",
+              "Llegar tarde"
+            ]
+          },
+          {
+            "prompt": "Aconseja «Si yo fuera tú, aplazaría la reunión». Usa un phrasal verb.",
+            "answers": [
+              "If I were you I would put off the meeting",
+              "If I were you I'd put off the meeting",
+              "If I were you I would put the meeting off",
+              "If I were you I'd put the meeting off"
+            ],
+            "hint": "Una hipótesis irreal usa were. La consecuencia empieza por I would."
+          }
+        ]
+      }
+    ],
+    "id": "en"
+  },
+  {
+    "name": "Alemán",
+    "cat": "Idiomas",
+    "lang": "de-DE",
+    "tag": "DE",
+    "desc": "Saludos, casos básicos y viajes por Alemania.",
+    "levels": [
+      {
+        "code": "A1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "A1+",
+        "name": "En práctica"
+      },
+      {
+        "code": "A2",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "Saludos",
+        "info": "“Guten Morgen” es buenos días. Para despedirte informalmente usa “Tschüss”.",
+        "vocab": [
+          "Guten Morgen",
+          "Hallo",
+          "Tschüss",
+          "Danke"
+        ],
+        "example": "Guten Morgen! Wie geht es dir?",
+        "tasks": [
+          {
+            "prompt": "¿Cómo saludas por la mañana?",
+            "answers": [
+              "Guten Morgen"
+            ],
+            "options": [
+              "Gute Nacht",
+              "Tschüss",
+              "Guten Morgen"
+            ]
+          },
+          {
+            "prompt": "¿Cómo te despides entre amigos?",
+            "answers": [
+              "Tschüss",
+              "tschuess"
+            ],
+            "options": [
+              "Tschüss",
+              "Danke",
+              "Hallo"
+            ]
+          },
+          {
+            "prompt": "Saluda a Mia por la mañana y pregúntale cómo está con trato informal.",
+            "answers": [
+              "Guten Morgen Mia wie geht es dir",
+              "Guten Morgen Mia wie geht's dir"
+            ],
+            "hint": "Morgen es la mañana. Cierra con el pronombre informal en dativo."
+          }
+        ]
+      },
+      {
+        "title": "Tu nombre",
+        "info": "“Ich heiße” significa me llamo. Para preguntar el nombre di “Wie heißt du?”.",
+        "vocab": [
+          "Ich heiße",
+          "Wie heißt du?",
+          "Freut mich"
+        ],
+        "example": "Hallo, ich heiße Lukas.",
+        "tasks": [
+          {
+            "prompt": "Completa «Ich ___ Mia».",
+            "answers": [
+              "heiße",
+              "heisse"
+            ],
+            "options": [
+              "heißt",
+              "heißen",
+              "heiße"
+            ]
+          },
+          {
+            "prompt": "Completa «___ heißt du?»",
+            "answers": [
+              "Wie"
+            ],
+            "options": [
+              "Wie",
+              "Was",
+              "Wo"
+            ]
+          },
+          {
+            "prompt": "Di «Me llamo Leo» y pregunta «¿Cómo te llamas?».",
+            "answers": [
+              "Ich heiße Leo wie heißt du",
+              "Ich heisse Leo wie heisst du"
+            ],
+            "hint": "Cambia la terminación del verbo al pasar de ich a du."
+          }
+        ]
+      },
+      {
+        "title": "Una bebida",
+        "info": "“Wasser” es agua y “Milch” es leche. Añade “bitte” para pedir con cortesía.",
+        "vocab": [
+          "Wasser",
+          "Kaffee",
+          "Bitte",
+          "Danke"
+        ],
+        "example": "Ein Wasser, bitte!",
+        "tasks": [
+          {
+            "prompt": "¿Cómo pides agua?",
+            "answers": [
+              "Wasser"
+            ],
+            "options": [
+              "Tee",
+              "Wasser",
+              "Milch"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «por favor»?",
+            "answers": [
+              "Bitte"
+            ],
+            "options": [
+              "Danke",
+              "Hallo",
+              "Bitte"
+            ]
+          },
+          {
+            "prompt": "Pide un café y un agua en alemán, con «por favor» al final.",
+            "answers": [
+              "Einen Kaffee und ein Wasser bitte",
+              "Ich möchte einen Kaffee und ein Wasser bitte"
+            ],
+            "hint": "Kaffee es masculino, Wasser es neutro. Pide en acusativo."
+          }
+        ]
+      },
+      {
+        "title": "Orientación",
+        "info": "“Wo” pregunta por un lugar. “Links” es izquierda y “rechts” es derecha.",
+        "vocab": [
+          "Wo ist",
+          "Bahnhof",
+          "Links",
+          "Rechts"
+        ],
+        "example": "Wo ist der Bahnhof? Gehen Sie links.",
+        "tasks": [
+          {
+            "prompt": "Completa «___ ist der Bahnhof?»",
+            "answers": [
+              "Wo"
+            ],
+            "options": [
+              "Wie",
+              "Wo",
+              "Wann"
+            ]
+          },
+          {
+            "prompt": "¿Qué palabra indica izquierda?",
+            "answers": [
+              "Links"
+            ],
+            "options": [
+              "Rechts",
+              "Geradeaus",
+              "Links"
+            ]
+          },
+          {
+            "prompt": "Pregunta dónde está la estación de tren.",
+            "answers": [
+              "Wo ist der Bahnhof"
+            ],
+            "hint": "Pregunta por lugar, verbo y artículo masculino."
+          }
+        ]
+      },
+      {
+        "title": "En el mercado",
+        "info": "“Apfel” es masculino: como objeto directo “ein” cambia a “einen”. El neutro “Brot” mantiene “ein”.",
+        "vocab": [
+          "Einen Apfel",
+          "Ein Brot",
+          "Ich kaufe"
+        ],
+        "example": "Ich kaufe einen Apfel und ein Brot.",
+        "tasks": [
+          {
+            "prompt": "Completa «Ich kaufe ___ Apfel».",
+            "answers": [
+              "einen"
+            ],
+            "options": [
+              "eine",
+              "einen",
+              "ein"
+            ]
+          },
+          {
+            "prompt": "Completa «Ich kaufe ___ Brot».",
+            "answers": [
+              "ein"
+            ],
+            "options": [
+              "einen",
+              "eine",
+              "ein"
+            ]
+          },
+          {
+            "prompt": "Di «Compro una manzana y un pan».",
+            "answers": [
+              "Ich kaufe einen Apfel und ein Brot"
+            ],
+            "hint": "Apfel es masculino, Brot es neutro."
+          }
+        ]
+      },
+      {
+        "title": "Contar un viaje",
+        "info": "Para desplazamientos en pasado usa “sein” (“ich bin”) + participio “gefahren”.",
+        "vocab": [
+          "Ich bin",
+          "Nach Berlin",
+          "Gefahren"
+        ],
+        "example": "Ich bin gestern nach Berlin gefahren.",
+        "tasks": [
+          {
+            "prompt": "Completa «Ich ___ nach Berlin gefahren».",
+            "answers": [
+              "bin"
+            ],
+            "options": [
+              "bist",
+              "bin",
+              "habe"
+            ]
+          },
+          {
+            "prompt": "Completa «Ich bin nach Bonn ___».",
+            "answers": [
+              "gefahren"
+            ],
+            "options": [
+              "fahre",
+              "fahren",
+              "gefahren"
+            ]
+          },
+          {
+            "prompt": "Di «Ayer viajé a Bonn». Empieza por Gestern.",
+            "answers": [
+              "Gestern bin ich nach Bonn gefahren"
+            ],
+            "hint": "El auxiliar va en segunda posición. El participio cierra la oración."
+          }
+        ]
+      }
+    ],
+    "id": "de"
+  },
+  {
+    "name": "Japonés",
+    "cat": "Idiomas",
+    "lang": "ja-JP",
+    "tag": "日",
+    "desc": "Expresiones cotidianas, cortesía y estructura básica.",
+    "levels": [
+      {
+        "code": "N1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "N2",
+        "name": "En práctica"
+      },
+      {
+        "code": "N3",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "Saludos",
+        "info": "Durante el día di こんにちは (konnichiwa). Por la noche al llegar usa こんばんは (konbanwa).",
+        "vocab": [
+          "こんにちは",
+          "こんばんは",
+          "おはよう"
+        ],
+        "example": "こんにちは。げんきですか。",
+        "tasks": [
+          {
+            "prompt": "¿Cómo saludas durante el día?",
+            "answers": [
+              "こんにちは",
+              "konnichiwa"
+            ],
+            "options": [
+              "こんばんは",
+              "こんにちは",
+              "さようなら"
+            ]
+          },
+          {
+            "prompt": "¿Cómo saludas por la noche?",
+            "answers": [
+              "こんばんは",
+              "konbanwa"
+            ],
+            "options": [
+              "おはよう",
+              "こんにちは",
+              "こんばんは"
+            ]
+          },
+          {
+            "prompt": "Es de día. Saluda y pregunta «¿Cómo estás?» en japonés.",
+            "answers": [
+              "こんにちはげんきですか",
+              "konnichiwa genki desu ka",
+              "こんにちは元気ですか",
+              "こんにちはお元気ですか",
+              "konnichiwa ogenki desu ka"
+            ],
+            "hint": "Usa konnichiwa y termina la pregunta con ka."
+          }
+        ]
+      },
+      {
+        "title": "Cortesía",
+        "info": "Para dar las gracias di ありがとう (arigatou). Para decir disculpe usa すみません (sumimasen).",
+        "vocab": [
+          "ありがとう",
+          "すみません",
+          "はい"
+        ],
+        "example": "すみません、ありがとう。",
+        "tasks": [
+          {
+            "prompt": "¿Cómo das las gracias?",
+            "answers": [
+              "ありがとう",
+              "arigatou",
+              "arigato"
+            ],
+            "options": [
+              "ありがとう",
+              "すみません",
+              "はい"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «disculpe»?",
+            "answers": [
+              "すみません",
+              "sumimasen"
+            ],
+            "options": [
+              "ありがとう",
+              "いいえ",
+              "すみません"
+            ]
+          },
+          {
+            "prompt": "Llama la atención del mesero con «disculpe» y luego dale las gracias.",
+            "answers": [
+              "すみませんありがとう",
+              "sumimasen arigatou",
+              "sumimasen arigato",
+              "すみませんありがとうございます"
+            ],
+            "hint": "Primero sumimasen y después la expresión de gratitud."
+          }
+        ]
+      },
+      {
+        "title": "Contar",
+        "info": "Uno es いち (ichi), dos es に (ni) y tres es さん (san).",
+        "vocab": [
+          "いち (1)",
+          "に (2)",
+          "さん (3)"
+        ],
+        "example": "いち、に、さん。",
+        "tasks": [
+          {
+            "prompt": "¿Cómo dices dos?",
+            "answers": [
+              "に",
+              "ni",
+              "2"
+            ],
+            "options": [
+              "いち",
+              "に",
+              "さん"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices tres?",
+            "answers": [
+              "さん",
+              "san",
+              "3"
+            ],
+            "options": [
+              "いち",
+              "さん",
+              "に"
+            ]
+          },
+          {
+            "prompt": "Cuenta hacia atrás desde tres hasta uno. Escribe palabras.",
+            "answers": [
+              "さんにいち",
+              "san ni ichi",
+              "三二一"
+            ],
+            "hint": "El número del medio se pronuncia ni."
+          }
+        ]
+      },
+      {
+        "title": "Restaurante",
+        "info": "Agua es みず (mizu). Para pedir algo usa el objeto + を + ください (kudasai).",
+        "vocab": [
+          "みず",
+          "ください",
+          "おちゃ"
+        ],
+        "example": "みずをください。",
+        "tasks": [
+          {
+            "prompt": "¿Cómo dices «agua»?",
+            "answers": [
+              "みず",
+              "mizu"
+            ],
+            "options": [
+              "みず",
+              "おちゃ",
+              "パン"
+            ]
+          },
+          {
+            "prompt": "Completa «みずを ___».",
+            "answers": [
+              "ください",
+              "kudasai"
+            ],
+            "options": [
+              "ください",
+              "みず",
+              "はい"
+            ]
+          },
+          {
+            "prompt": "Pide té en lugar de agua. Té se dice おちゃ (ocha).",
+            "answers": [
+              "おちゃをください",
+              "ocha wo kudasai",
+              "ocha o kudasai",
+              "お茶をください"
+            ],
+            "hint": "Pon el objeto antes de la partícula を y termina con la fórmula de petición."
+          }
+        ]
+      },
+      {
+        "title": "Pedir direcciones",
+        "info": "どこ (doko) significa dónde. Estación es えき (eki).",
+        "vocab": [
+          "どこ",
+          "えき",
+          "ですか"
+        ],
+        "example": "えきはどこですか。",
+        "tasks": [
+          {
+            "prompt": "Completa «えきは ___ ですか».",
+            "answers": [
+              "どこ",
+              "doko"
+            ],
+            "options": [
+              "どこ",
+              "だれ",
+              "いつ"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «estación»?",
+            "answers": [
+              "えき",
+              "eki"
+            ],
+            "options": [
+              "えき",
+              "みず",
+              "いえ"
+            ]
+          },
+          {
+            "prompt": "Pregunta dónde está la estación en una oración completa.",
+            "answers": [
+              "えきはどこですか",
+              "eki wa doko desu ka",
+              "駅はどこですか"
+            ],
+            "hint": "Empieza con eki, marca el tema y cierra con desu ka."
+          }
+        ]
+      },
+      {
+        "title": "Hablar del ayer",
+        "info": "El pasado formal cambia ます a ました (mashita). Ayer es きのう (kinou).",
+        "vocab": [
+          "ました",
+          "きのう",
+          "たべました"
+        ],
+        "example": "きのう、パンをたべました。",
+        "tasks": [
+          {
+            "prompt": "Completa «Comí» con «たべ___».",
+            "answers": [
+              "ました",
+              "mashita"
+            ],
+            "options": [
+              "ます",
+              "ません",
+              "ました"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «ayer»?",
+            "answers": [
+              "きのう",
+              "kinou"
+            ],
+            "options": [
+              "きょう",
+              "きのう",
+              "あした"
+            ]
+          },
+          {
+            "prompt": "Di «Ayer comí pan» con el verbo en pasado cortés.",
+            "answers": [
+              "きのうパンをたべました",
+              "kinou pan wo tabemashita",
+              "kinou pan o tabemashita",
+              "昨日パンを食べました"
+            ],
+            "hint": "Ordena tiempo, objeto y verbo. Acaba con mashita."
+          }
+        ]
+      }
+    ],
+    "id": "ja"
+  },
+  {
+    "name": "Francés",
+    "cat": "Idiomas",
+    "lang": "fr-FR",
+    "tag": "FR",
+    "desc": "Conversación cotidiana, panadería y viajes por Francia.",
+    "levels": [
+      {
+        "code": "A1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "A1+",
+        "name": "En práctica"
+      },
+      {
+        "code": "A2",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "Saludos",
+        "info": "Durante el día saluda con “Bonjour”. Por la tarde-noche usa “Bonsoir” y para agradecer di “Merci”.",
+        "vocab": [
+          "Bonjour",
+          "Bonsoir",
+          "Merci",
+          "Au revoir"
+        ],
+        "example": "Bonjour ! Comment ça va ?",
+        "tasks": [
+          {
+            "prompt": "¿Cómo saludas durante el día en francés?",
+            "answers": [
+              "Bonjour"
+            ],
+            "options": [
+              "Bonsoir",
+              "Bonjour",
+              "Merci"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «gracias»?",
+            "answers": [
+              "Merci"
+            ],
+            "options": [
+              "Merci",
+              "Salut",
+              "Pardon"
+            ]
+          },
+          {
+            "prompt": "Saluda a Luc en francés y pregúntale cómo está con «ça».",
+            "answers": [
+              "Bonjour Luc comment ça va",
+              "Bonjour Luc ça va"
+            ],
+            "hint": "Después del nombre, formula una pregunta de tres palabras."
+          }
+        ]
+      },
+      {
+        "title": "Presentación",
+        "info": "Usa “Je m’appelle” para decir tu nombre y “J’habite à” para indicar tu ciudad.",
+        "vocab": [
+          "Je m’appelle",
+          "J’habite à",
+          "Enchanté"
+        ],
+        "example": "Bonjour, je m’appelle Camille.",
+        "tasks": [
+          {
+            "prompt": "Completa «Je ___ Paul».",
+            "answers": [
+              "m'appelle",
+              "m’appelle"
+            ],
+            "options": [
+              "m'appelle",
+              "suis",
+              "vais"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «Encantado»?",
+            "answers": [
+              "Enchanté",
+              "Enchante"
+            ],
+            "options": [
+              "Enchanté",
+              "Merci",
+              "Bonjour"
+            ]
+          },
+          {
+            "prompt": "Di «Me llamo Louis, encantado».",
+            "answers": [
+              "Je m'appelle Louis enchanté"
+            ],
+            "hint": "Recuerda la elisión delante de una vocal."
+          }
+        ]
+      },
+      {
+        "title": "Boulangerie",
+        "info": "Para pedir con cortesía usa “Je voudrais” (quisiera) seguido de “s’il vous plaît”.",
+        "vocab": [
+          "Je voudrais",
+          "Un croissant",
+          "S'il vous plaît"
+        ],
+        "example": "Je voudrais un croissant, s'il vous plaît.",
+        "tasks": [
+          {
+            "prompt": "Completa «Je ___ une baguette».",
+            "answers": [
+              "voudrais"
+            ],
+            "options": [
+              "voudrais",
+              "suis",
+              "mange"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «por favor» formalmente?",
+            "answers": [
+              "S'il vous plaît",
+              "Sil vous plait"
+            ],
+            "options": [
+              "Merci beaucoup",
+              "S'il vous plaît",
+              "Au revoir"
+            ]
+          },
+          {
+            "prompt": "Pide educadamente un cruasán con «Je voudrais» y «por favor».",
+            "answers": [
+              "Je voudrais un croissant s'il vous plaît"
+            ],
+            "hint": "Elige el artículo masculino y la fórmula de cortesía formal."
+          }
+        ]
+      },
+      {
+        "title": "En la ciudad",
+        "info": "“Où est” significa dónde está. “À gauche” es a la izquierda y “à droite” a la derecha.",
+        "vocab": [
+          "Où est",
+          "À gauche",
+          "À droite",
+          "Le métro"
+        ],
+        "example": "Où est la station de métro ?",
+        "tasks": [
+          {
+            "prompt": "Completa «___ est le musée ?»",
+            "answers": [
+              "Où",
+              "Ou"
+            ],
+            "options": [
+              "Qui",
+              "Où",
+              "Quand"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «a la derecha»?",
+            "answers": [
+              "À droite",
+              "A droite"
+            ],
+            "options": [
+              "À gauche",
+              "À droite",
+              "Tout droit"
+            ]
+          },
+          {
+            "prompt": "Pregunta «¿Dónde está la estación de metro?» en francés.",
+            "answers": [
+              "Où est la station de métro"
+            ],
+            "hint": "La estación lleva artículo femenino."
+          }
+        ]
+      },
+      {
+        "title": "Passé composé",
+        "info": "El pasado más usado combina “j’ai” + participio. Por ejemplo: “J’ai visité Paris”.",
+        "vocab": [
+          "J'ai visité",
+          "J'ai mangé",
+          "Hier"
+        ],
+        "example": "Hier, j'ai visité le Louvre.",
+        "tasks": [
+          {
+            "prompt": "Completa «J’ai ___ le musée».",
+            "answers": [
+              "visité",
+              "visite"
+            ],
+            "options": [
+              "visiter",
+              "visité",
+              "visite"
+            ]
+          },
+          {
+            "prompt": "¿Cómo se dice «ayer» en francés?",
+            "answers": [
+              "Hier"
+            ],
+            "options": [
+              "Demain",
+              "Hier",
+              "Aujourd’hui"
+            ]
+          },
+          {
+            "prompt": "Traduce «Ayer visité París». Empieza por Hier.",
+            "answers": [
+              "Hier j'ai visité Paris"
+            ],
+            "hint": "Usa avoir en presente y el participio terminado en é."
+          }
+        ]
+      },
+      {
+        "title": "Planes próximos",
+        "info": "El futuro próximo usa “aller” + infinitivo: “Je vais voyager” (voy a viajar).",
+        "vocab": [
+          "Je vais",
+          "Voyager",
+          "Demain"
+        ],
+        "example": "Demain, je vais prendre le train.",
+        "tasks": [
+          {
+            "prompt": "Completa «Je ___ étudier demain».",
+            "answers": [
+              "vais"
+            ],
+            "options": [
+              "suis",
+              "ai",
+              "vais"
+            ]
+          },
+          {
+            "prompt": "¿Cómo se dice «mañana»?",
+            "answers": [
+              "Demain"
+            ],
+            "options": [
+              "Hier",
+              "Demain",
+              "Soir"
+            ]
+          },
+          {
+            "prompt": "Di «Mañana voy a visitar el Louvre».",
+            "answers": [
+              "Demain je vais visiter le Louvre"
+            ],
+            "hint": "Conjuga aller y deja el segundo verbo en infinitivo."
+          }
+        ]
+      }
+    ],
+    "id": "fr"
+  },
+  {
+    "name": "Portugués",
+    "cat": "Idiomas",
+    "lang": "pt-BR",
+    "tag": "PT",
+    "desc": "Portugués brasileño natural para viajes y trabajo.",
+    "levels": [
+      {
+        "code": "A1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "A1+",
+        "name": "En práctica"
+      },
+      {
+        "code": "A2",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "Saudações",
+        "info": "“Bom dia” es buenos días y “Tudo bem?” significa ¿todo bien?. Para agradecer di “Obrigado” o “Obrigada”.",
+        "vocab": [
+          "Bom dia",
+          "Tudo bem?",
+          "Obrigado",
+          "Tchau"
+        ],
+        "example": "Olá, bom dia! Tudo bem?",
+        "tasks": [
+          {
+            "prompt": "¿Cómo preguntas «¿Todo bien?»?",
+            "answers": [
+              "Tudo bem",
+              "Tudo bem?"
+            ],
+            "options": [
+              "Boa noite",
+              "Tudo bem?",
+              "Por favor"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «buenos días»?",
+            "answers": [
+              "Bom dia"
+            ],
+            "options": [
+              "Bom dia",
+              "Boa tarde",
+              "Tchau"
+            ]
+          },
+          {
+            "prompt": "Saluda a Ana por la mañana y pregúntale si todo está bien en portugués.",
+            "answers": [
+              "Bom dia Ana tudo bem"
+            ],
+            "hint": "Completa el saludo con una pregunta de dos palabras."
+          }
+        ]
+      },
+      {
+        "title": "Apresentação",
+        "info": "Usa “Meu nome é” para presentarte y “Prazer em conhecer” para decir mucho gusto.",
+        "vocab": [
+          "Meu nome é",
+          "Eu sou de",
+          "Prazer"
+        ],
+        "example": "Meu nome é Lucas, prazer!",
+        "tasks": [
+          {
+            "prompt": "Completa «Meu ___ é Sofia».",
+            "answers": [
+              "nome"
+            ],
+            "options": [
+              "nome",
+              "ano",
+              "dia"
+            ]
+          },
+          {
+            "prompt": "¿Qué significa «Prazer»?",
+            "answers": [
+              "mucho gusto",
+              "placer"
+            ],
+            "options": [
+              "Mucho gusto",
+              "Hasta luego",
+              "Perdón"
+            ]
+          },
+          {
+            "prompt": "Di «Mi nombre es Lucas, mucho gusto».",
+            "answers": [
+              "Meu nome é Lucas prazer"
+            ],
+            "hint": "Empieza con el posesivo meu y termina con una sola palabra de cortesía."
+          }
+        ]
+      },
+      {
+        "title": "Restaurante",
+        "info": "Para pedir usa “Eu gostaria de” o “Quero”. La cuenta se pide con “A conta, por favor”.",
+        "vocab": [
+          "Eu gostaria de",
+          "Água",
+          "A conta, por favor"
+        ],
+        "example": "Eu gostaria de um suco, por favor.",
+        "tasks": [
+          {
+            "prompt": "¿Cómo pides «la cuenta»?",
+            "answers": [
+              "A conta"
+            ],
+            "options": [
+              "O menu",
+              "A conta",
+              "A mesa"
+            ]
+          },
+          {
+            "prompt": "Completa «Eu ___ de um café».",
+            "answers": [
+              "gostaria"
+            ],
+            "options": [
+              "gostaria",
+              "tenho",
+              "estou"
+            ]
+          },
+          {
+            "prompt": "Pide un café diciendo «Me gustaría un café, por favor».",
+            "answers": [
+              "Eu gostaria de um café por favor",
+              "Gostaria de um café por favor"
+            ],
+            "hint": "Después de gostaria necesitas de."
+          }
+        ]
+      },
+      {
+        "title": "Direções",
+        "info": "“Onde fica” pregunta dónde queda un lugar. “Esquerda” es izquierda y “direita” derecha.",
+        "vocab": [
+          "Onde fica",
+          "Esquerda",
+          "Direita"
+        ],
+        "example": "Onde fica a praia mais próxima?",
+        "tasks": [
+          {
+            "prompt": "Completa «___ fica o hotel?»",
+            "answers": [
+              "Onde"
+            ],
+            "options": [
+              "Como",
+              "Onde",
+              "Quando"
+            ]
+          },
+          {
+            "prompt": "¿Cómo dices «izquierda»?",
+            "answers": [
+              "Esquerda"
+            ],
+            "options": [
+              "Direita",
+              "Frente",
+              "Esquerda"
+            ]
+          },
+          {
+            "prompt": "Pregunta «¿Dónde queda la playa más cercana?» en portugués.",
+            "answers": [
+              "Onde fica a praia mais próxima"
+            ],
+            "hint": "Usa fica para la ubicación y termina con mais próxima."
+          }
+        ]
+      },
+      {
+        "title": "Viagem",
+        "info": "En pasado simple, “eu fui” es yo fui y “eu viajei” es yo viajé.",
+        "vocab": [
+          "Eu fui",
+          "Viajei",
+          "Ontem"
+        ],
+        "example": "Ontem eu fui ao centro.",
+        "tasks": [
+          {
+            "prompt": "¿Qué significa «Ontem»?",
+            "answers": [
+              "ayer"
+            ],
+            "options": [
+              "Hoy",
+              "Ayer",
+              "Mañana"
+            ]
+          },
+          {
+            "prompt": "Completa «Eu ___ para o Rio».",
+            "answers": [
+              "fui"
+            ],
+            "options": [
+              "vou",
+              "fui",
+              "era"
+            ]
+          },
+          {
+            "prompt": "Traduce «Ayer fui al centro».",
+            "answers": [
+              "Ontem eu fui ao centro",
+              "Ontem fui ao centro"
+            ],
+            "hint": "Necesitas el pasado de ir y la contracción de a con o."
+          }
+        ]
+      },
+      {
+        "title": "Trabalho",
+        "info": "En el trabajo usa “reunião” (reunión), “prazo” (plazo) y “equipe” (equipo).",
+        "vocab": [
+          "Reunião",
+          "Prazo",
+          "Equipe"
+        ],
+        "example": "Temos uma reunião com a equipe às dez.",
+        "tasks": [
+          {
+            "prompt": "¿Cómo se dice «equipo» en portugués?",
+            "answers": [
+              "Equipe"
+            ],
+            "options": [
+              "Equipe",
+              "Escritório",
+              "Prazo"
+            ]
+          },
+          {
+            "prompt": "¿Qué significa «prazo»?",
+            "answers": [
+              "plazo",
+              "fecha límite"
+            ],
+            "options": [
+              "Plazo",
+              "Sueldo",
+              "Cargo"
+            ]
+          },
+          {
+            "prompt": "Di «Tenemos una reunión con el equipo a las diez».",
+            "answers": [
+              "Temos uma reunião com a equipe às dez",
+              "Nós temos uma reunião com a equipe às dez"
+            ],
+            "hint": "Reunião lleva artículo femenino. Recuerda la contracción de la hora."
+          }
+        ]
+      }
+    ],
+    "id": "pt"
+  },
+  {
+    "name": "SQL",
+    "cat": "Tecnología",
+    "lang": "es-ES",
+    "tag": "SQL",
+    "desc": "Consulta, filtra, agrupa y une bases de datos reales.",
+    "levels": [
+      {
+        "code": "N1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "N2",
+        "name": "En práctica"
+      },
+      {
+        "code": "N3",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "SELECT y FROM",
+        "info": "SELECT elige las columnas a mostrar y FROM indica la tabla de origen.",
+        "vocab": [
+          "SELECT",
+          "FROM",
+          "SELECT *"
+        ],
+        "example": "SELECT nombre FROM alumnos;",
+        "tasks": [
+          {
+            "prompt": "Completa ___ nombre FROM alumnos",
+            "answers": [
+              "SELECT"
+            ],
+            "options": [
+              "SELECT",
+              "WHERE",
+              "ORDER BY"
+            ]
+          },
+          {
+            "prompt": "Completa SELECT nombre ___ alumnos",
+            "answers": [
+              "FROM"
+            ],
+            "options": [
+              "GROUP BY",
+              "SELECT",
+              "FROM"
+            ]
+          },
+          {
+            "prompt": "Escribe la consulta completa para obtener únicamente la columna email de la tabla clientes.",
+            "answers": [
+              "SELECT email FROM clientes"
+            ],
+            "hint": "Primero la columna y después la fuente de los datos."
+          }
+        ]
+      },
+      {
+        "title": "Filtrar con WHERE",
+        "info": "WHERE filtra filas según una condición lógica, usando operadores como =, > o >=.",
+        "vocab": [
+          "WHERE",
+          ">=",
+          "AND / OR"
+        ],
+        "example": "SELECT * FROM alumnos WHERE edad >= 18;",
+        "tasks": [
+          {
+            "prompt": "Completa SELECT * FROM alumnos ___ edad >= 18",
+            "answers": [
+              "WHERE"
+            ],
+            "options": [
+              "FROM",
+              "ORDER BY",
+              "WHERE"
+            ]
+          },
+          {
+            "prompt": "Para incluir también a quienes tienen 18, ¿qué operador usas?",
+            "answers": [
+              ">=",
+              "mayor o igual"
+            ],
+            "options": [
+              ">=",
+              ">",
+              "="
+            ]
+          },
+          {
+            "prompt": "Escribe una consulta que devuelva todos los campos de productos con precio menor o igual a 50.",
+            "answers": [
+              "SELECT * FROM productos WHERE precio <= 50",
+              "SELECT * FROM productos WHERE 50 >= precio"
+            ],
+            "hint": "El límite incluye 50. El operador combina dos símbolos."
+          }
+        ]
+      },
+      {
+        "title": "Ordenar resultados",
+        "info": "ORDER BY ordena las filas. ASC va de menor a mayor y DESC de mayor a menor.",
+        "vocab": [
+          "ORDER BY",
+          "DESC",
+          "ASC",
+          "LIMIT"
+        ],
+        "example": "SELECT nombre FROM alumnos ORDER BY nota DESC;",
+        "tasks": [
+          {
+            "prompt": "¿Qué cláusula ordena por nota?",
+            "answers": [
+              "ORDER BY"
+            ],
+            "options": [
+              "WHERE",
+              "ORDER BY",
+              "GROUP BY"
+            ]
+          },
+          {
+            "prompt": "Para ver primero la mayor nota: ORDER BY nota ___",
+            "answers": [
+              "DESC"
+            ],
+            "options": [
+              "DESC",
+              "ASC",
+              "LIMIT"
+            ]
+          },
+          {
+            "prompt": "Devuelve solo nombre de alumnos, de mayor a menor nota.",
+            "answers": [
+              "SELECT nombre FROM alumnos ORDER BY nota DESC"
+            ],
+            "hint": "Ordena por nota aunque solo muestres nombre."
+          }
+        ]
+      },
+      {
+        "title": "Agregaciones",
+        "info": "COUNT cuenta filas, AVG calcula el promedio y SUM suma valores numéricos.",
+        "vocab": [
+          "COUNT(*)",
+          "AVG()",
+          "SUM()"
+        ],
+        "example": "SELECT AVG(nota) FROM alumnos;",
+        "tasks": [
+          {
+            "prompt": "Completa SELECT ___(*) FROM alumnos para contar filas.",
+            "answers": [
+              "COUNT"
+            ],
+            "options": [
+              "COUNT",
+              "SUM",
+              "AVG"
+            ]
+          },
+          {
+            "prompt": "¿Qué función calcula la nota media?",
+            "answers": [
+              "AVG"
+            ],
+            "options": [
+              "SUM",
+              "AVG",
+              "COUNT"
+            ]
+          },
+          {
+            "prompt": "Calcula la media de precio en productos con una sola consulta.",
+            "answers": [
+              "SELECT AVG(precio) FROM productos"
+            ],
+            "hint": "La función recibe el nombre de la columna entre paréntesis."
+          }
+        ]
+      },
+      {
+        "title": "GROUP BY y HAVING",
+        "info": "GROUP BY agrupa filas por categoría. HAVING filtra los grupos ya agregados.",
+        "vocab": [
+          "GROUP BY",
+          "HAVING"
+        ],
+        "example": "SELECT curso, COUNT(*) FROM alumnos GROUP BY curso HAVING COUNT(*) > 5;",
+        "tasks": [
+          {
+            "prompt": "Completa SELECT curso, COUNT(*) FROM alumnos ___ curso",
+            "answers": [
+              "GROUP BY"
+            ],
+            "options": [
+              "WHERE",
+              "ORDER BY",
+              "GROUP BY"
+            ]
+          },
+          {
+            "prompt": "¿Qué cláusula filtra grupos con COUNT(*) > 5?",
+            "answers": [
+              "HAVING"
+            ],
+            "options": [
+              "FROM",
+              "WHERE",
+              "HAVING"
+            ]
+          },
+          {
+            "prompt": "Devuelve curso y COUNT(*) de alumnos, solo para cursos con al menos 6 alumnos.",
+            "answers": [
+              "SELECT curso, COUNT(*) FROM alumnos GROUP BY curso HAVING COUNT(*) >= 6",
+              "SELECT curso, COUNT(*) FROM alumnos GROUP BY curso HAVING COUNT(*) > 5"
+            ],
+            "hint": "Primero agrupa. Después filtra grupos completos, no filas sueltas."
+          }
+        ]
+      },
+      {
+        "title": "Unir tablas (JOIN)",
+        "info": "LEFT JOIN conserva todas las filas de la tabla izquierda. ON define la condición de unión.",
+        "vocab": [
+          "LEFT JOIN",
+          "INNER JOIN",
+          "ON"
+        ],
+        "example": "SELECT a.nombre, c.titulo FROM alumnos a LEFT JOIN cursos c ON a.curso_id = c.id;",
+        "tasks": [
+          {
+            "prompt": "¿Qué unión conserva alumnos sin curso asignado si alumnos está a la izquierda?",
+            "answers": [
+              "LEFT JOIN"
+            ],
+            "options": [
+              "LEFT JOIN",
+              "CROSS JOIN",
+              "INNER JOIN"
+            ]
+          },
+          {
+            "prompt": "Completa JOIN cursos c ___ a.curso_id = c.id",
+            "answers": [
+              "ON"
+            ],
+            "options": [
+              "WHERE",
+              "BY",
+              "ON"
+            ]
+          },
+          {
+            "prompt": "Muestra a.nombre y c.titulo de alumnos a y cursos c. Conserva alumnos sin curso. Relaciona a.curso_id con c.id.",
+            "answers": [
+              "SELECT a.nombre, c.titulo FROM alumnos a LEFT JOIN cursos c ON a.curso_id = c.id",
+              "SELECT a.nombre, c.titulo FROM alumnos a LEFT JOIN cursos c ON c.id = a.curso_id",
+              "SELECT a.nombre, c.titulo FROM alumnos AS a LEFT JOIN cursos AS c ON a.curso_id = c.id"
+            ],
+            "hint": "Conserva la tabla izquierda y escribe la relación tras ON."
+          }
+        ]
+      }
+    ],
+    "id": "sql"
+  },
+  {
+    "name": "Python",
+    "cat": "Tecnología",
+    "lang": "es-ES",
+    "tag": "PY",
+    "desc": "Lógica, estructuras de datos y funciones modernas.",
+    "levels": [
+      {
+        "code": "N1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "N2",
+        "name": "Control de flujo"
+      },
+      {
+        "code": "N3",
+        "name": "Funciones"
+      }
+    ],
+    "units": [
+      {
+        "title": "Variables y tipos",
+        "info": "En Python asignas con = sin declarar tipo. Los textos son str, los enteros int y los decimales float.",
+        "vocab": [
+          "int",
+          "str",
+          "print()",
+          "type()"
+        ],
+        "example": "nombre = \"Milo\" y edad = 3.",
+        "tasks": [
+          {
+            "prompt": "¿Qué función muestra texto en pantalla en Python?",
+            "answers": [
+              "print",
+              "print()"
+            ],
+            "options": [
+              "echo()",
+              "print()",
+              "show()"
+            ]
+          },
+          {
+            "prompt": "¿Qué tipo de dato es \"Hola\"?",
+            "answers": [
+              "str",
+              "string"
+            ],
+            "options": [
+              "int",
+              "str",
+              "bool"
+            ]
+          },
+          {
+            "prompt": "En Python, asigna el texto Milo a la variable tutor. Escribe una línea.",
+            "answers": [
+              "tutor = \"Milo\"",
+              "tutor = 'Milo'"
+            ],
+            "hint": "Un texto necesita comillas. La asignación usa un solo signo igual."
+          }
+        ]
+      },
+      {
+        "title": "Listas y diccionarios",
+        "info": "Las listas usan corchetes [] y se indexan desde 0. Los diccionarios usan llaves {} con pares clave: valor.",
+        "vocab": [
+          "[1, 2, 3]",
+          "len()",
+          "{\"a\": 1}",
+          ".append()"
+        ],
+        "example": "frutas = [\"pera\", \"uva\"]; frutas.append(\"kiwi\").",
+        "tasks": [
+          {
+            "prompt": "¿Qué índice tiene el primer elemento de una lista?",
+            "answers": [
+              "0",
+              "cero"
+            ],
+            "options": [
+              "0",
+              "1",
+              "-1"
+            ]
+          },
+          {
+            "prompt": "¿Qué método agrega un elemento al final de una lista?",
+            "answers": [
+              "append",
+              ".append()"
+            ],
+            "options": [
+              "push",
+              "append",
+              "add"
+            ]
+          },
+          {
+            "prompt": "Escribe una instrucción para agregar el número 7 al final de la lista notas.",
+            "answers": [
+              "notas.append(7)"
+            ],
+            "hint": "Invoca el método sobre la propia lista y pasa el número sin comillas."
+          }
+        ]
+      },
+      {
+        "title": "Condicionales if/else",
+        "info": "Usa if para evaluar una condición, elif para alternativas y else para el resto. Recuerda los dos puntos (:).",
+        "vocab": [
+          "if",
+          "elif",
+          "else",
+          "=="
+        ],
+        "example": "if edad >= 18: print(\"Mayor\").",
+        "tasks": [
+          {
+            "prompt": "¿Qué palabra clave evalúa una segunda condición tras if?",
+            "answers": [
+              "elif"
+            ],
+            "options": [
+              "elseif",
+              "elif",
+              "other"
+            ]
+          },
+          {
+            "prompt": "¿Qué operador compara igualdad en Python?",
+            "answers": [
+              "=="
+            ],
+            "options": [
+              "=",
+              "==",
+              "==="
+            ]
+          },
+          {
+            "prompt": "Escribe solo la cabecera if que verifica si puntos es igual a 10. Incluye los dos puntos.",
+            "answers": [
+              "if puntos == 10:"
+            ],
+            "hint": "Comparar y asignar requieren operadores distintos."
+          }
+        ]
+      },
+      {
+        "title": "Bucles for",
+        "info": "El bucle for recorre secuencias. range(5) genera los números del 0 al 4.",
+        "vocab": [
+          "for x in",
+          "range()",
+          "break"
+        ],
+        "example": "for i in range(3): print(i).",
+        "tasks": [
+          {
+            "prompt": "¿Cuántos números genera range(4)?",
+            "answers": [
+              "4",
+              "cuatro"
+            ],
+            "options": [
+              "3",
+              "4",
+              "5"
+            ]
+          },
+          {
+            "prompt": "Completa «___ item in lista:»",
+            "answers": [
+              "for"
+            ],
+            "options": [
+              "for",
+              "each",
+              "loop"
+            ]
+          },
+          {
+            "prompt": "Escribe la cabecera de un bucle con i que recorra los números del 0 al 4. Incluye los dos puntos.",
+            "answers": [
+              "for i in range(5):",
+              "for i in range(0,5):"
+            ],
+            "hint": "El límite superior de range queda fuera."
+          }
+        ]
+      },
+      {
+        "title": "Funciones def",
+        "info": "Define una función con def nombre(): y devuelve un resultado usando return.",
+        "vocab": [
+          "def",
+          "return",
+          "parámetros"
+        ],
+        "example": "def doble(n): return n * 2.",
+        "tasks": [
+          {
+            "prompt": "¿Qué palabra clave define una función en Python?",
+            "answers": [
+              "def"
+            ],
+            "options": [
+              "func",
+              "def",
+              "fn"
+            ]
+          },
+          {
+            "prompt": "¿Qué palabra devuelve un valor desde una función?",
+            "answers": [
+              "return"
+            ],
+            "options": [
+              "give",
+              "return",
+              "yield"
+            ]
+          },
+          {
+            "prompt": "Define triple(n) en una línea y devuelve tres veces n.",
+            "answers": [
+              "def triple(n): return n * 3",
+              "def triple(n): return 3 * n"
+            ],
+            "hint": "Usa return después de los dos puntos."
+          }
+        ]
+      },
+      {
+        "title": "List Comprehensions",
+        "info": "Permiten crear listas en una sola línea: [x * 2 for x in nums]. Son concisas y legibles.",
+        "vocab": [
+          "[x for x in ...]",
+          "if filtro"
+        ],
+        "example": "pares = [x for x in range(10) if x % 2 == 0].",
+        "tasks": [
+          {
+            "prompt": "¿Qué devuelve [x*2 for x in [1, 2]]?",
+            "answers": [
+              "[2, 4]",
+              "2, 4"
+            ],
+            "options": [
+              "[1, 2]",
+              "[2, 4]",
+              "[2, 2]"
+            ]
+          },
+          {
+            "prompt": "¿Qué símbolos envuelven una list comprehension?",
+            "answers": [
+              "[]",
+              "corchetes"
+            ],
+            "options": [
+              "()",
+              "{}",
+              "[]"
+            ]
+          },
+          {
+            "prompt": "Genera una lista con el cuadrado de cada x en nums usando comprensión de listas.",
+            "answers": [
+              "[x ** 2 for x in nums]",
+              "[x * x for x in nums]"
+            ],
+            "hint": "Pon la transformación antes del bucle y encierra todo entre corchetes."
+          }
+        ]
+      }
+    ],
+    "id": "py"
+  },
+  {
+    "name": "Matemáticas",
+    "cat": "Matemáticas",
+    "lang": "es-ES",
+    "tag": "±",
+    "desc": "Fracciones, porcentajes, geometría y álgebra clara.",
+    "levels": [
+      {
+        "code": "N1",
+        "name": "Fundamentos"
+      },
+      {
+        "code": "N2",
+        "name": "En práctica"
+      },
+      {
+        "code": "N3",
+        "name": "Desafío"
+      }
+    ],
+    "units": [
+      {
+        "title": "Fracciones",
+        "info": "En 3/4, el 4 es el denominador (partes totales). Para sumar con igual denominador suma solo los numeradores.",
+        "vocab": [
+          "Numerador",
+          "Denominador",
+          "3/4"
+        ],
+        "example": "Un cuarto más dos cuartos son tres cuartos.",
+        "tasks": [
+          {
+            "prompt": "¿Cuál es el denominador de 3/4?",
+            "answers": [
+              "4",
+              "cuatro"
+            ],
+            "options": [
+              "7",
+              "4",
+              "3"
+            ]
+          },
+          {
+            "prompt": "¿Cuánto es 1/4 + 2/4?",
+            "answers": [
+              "3/4",
+              "tres cuartos"
+            ],
+            "options": [
+              "3/8",
+              "3/4",
+              "2/4"
+            ]
+          },
+          {
+            "prompt": "Usas 2/5 de una botella y luego 1/5. ¿Qué fracción queda? Simplifica.",
+            "answers": [
+              "2/5",
+              "dos quintos"
+            ],
+            "hint": "Resta lo gastado a cinco quintos."
+          }
+        ]
+      },
+      {
+        "title": "Porcentajes",
+        "info": "El 10 % es dividir entre 10. Para el 20 %, duplica el 10 %.",
+        "vocab": [
+          "10 % = ÷10",
+          "20 % = ×2"
+        ],
+        "example": "El 10 % de 80 es 8; el 20 % es 16.",
+        "tasks": [
+          {
+            "prompt": "¿Cuánto es el 10 % de 80?",
+            "answers": [
+              "8",
+              "ocho"
+            ],
+            "options": [
+              "10",
+              "4",
+              "8"
+            ]
+          },
+          {
+            "prompt": "¿Y el 20 % de 80?",
+            "answers": [
+              "16",
+              "dieciséis",
+              "dieciseis"
+            ],
+            "options": [
+              "20",
+              "16",
+              "8"
+            ]
+          },
+          {
+            "prompt": "Una chaqueta de 250 tiene 12 % de descuento. ¿Cuál es el precio final?",
+            "answers": [
+              "220",
+              "doscientos veinte"
+            ],
+            "hint": "Calcula cuánto ahorras y réstalo al precio inicial."
+          }
+        ]
+      },
+      {
+        "title": "Proporciones",
+        "info": "Si 3 libros cuestan 12 €, divide 12 entre 3 para hallar el precio unitario (4 €) y multiplica por la cantidad.",
+        "vocab": [
+          "Valor unitario",
+          "Regla de tres"
+        ],
+        "example": "Si 1 libro cuesta 4 euros, 5 cuestan 20.",
+        "tasks": [
+          {
+            "prompt": "Si 3 libros cuestan 12 €, ¿cuánto cuesta 1 libro?",
+            "answers": [
+              "4",
+              "cuatro"
+            ],
+            "options": [
+              "3",
+              "4",
+              "6"
+            ]
+          },
+          {
+            "prompt": "Tres libros cuestan 12. ¿Cuánto cuestan cinco libros?",
+            "answers": [
+              "20",
+              "veinte"
+            ],
+            "options": [
+              "24",
+              "20",
+              "16"
+            ]
+          },
+          {
+            "prompt": "Si 6 libretas cuestan 42, ¿cuánto cuestan 9 a igual precio unitario?",
+            "answers": [
+              "63",
+              "sesenta y tres"
+            ],
+            "hint": "Calcula primero el precio de una libreta."
+          }
+        ]
+      },
+      {
+        "title": "Áreas",
+        "info": "Área del rectángulo = base × altura. Un triángulo con igual base y altura mide exactamente la mitad.",
+        "vocab": [
+          "b × h",
+          "(b × h) / 2"
+        ],
+        "example": "Base 6 por altura 4 da 24; el triángulo da 12.",
+        "tasks": [
+          {
+            "prompt": "Rectángulo de base 6 y altura 4. ¿Cuál es su área?",
+            "answers": [
+              "24",
+              "veinticuatro"
+            ],
+            "options": [
+              "24",
+              "12",
+              "10"
+            ]
+          },
+          {
+            "prompt": "Triángulo de base 6 y altura 4. ¿Cuál es el área?",
+            "answers": [
+              "12",
+              "doce"
+            ],
+            "options": [
+              "12",
+              "6",
+              "24"
+            ]
+          },
+          {
+            "prompt": "Un terreno triangular tiene 15 m de base y 8 m de altura. Escribe el área en metros cuadrados, solo el número.",
+            "answers": [
+              "60",
+              "sesenta"
+            ],
+            "hint": "Compara el triángulo con el rectángulo de igual base y altura."
+          }
+        ]
+      },
+      {
+        "title": "Ecuaciones",
+        "info": "Para despejar x, haz la operación inversa en ambos lados.",
+        "vocab": [
+          "Despejar x",
+          "Operación inversa"
+        ],
+        "example": "Si x + 3 = 10, resta 3 y obtienes x = 7.",
+        "tasks": [
+          {
+            "prompt": "Si x + 3 = 10, ¿cuánto vale x?",
+            "answers": [
+              "7",
+              "siete"
+            ],
+            "options": [
+              "13",
+              "7",
+              "5"
+            ]
+          },
+          {
+            "prompt": "Si 2x = 18, ¿cuánto vale x?",
+            "answers": [
+              "9",
+              "nueve"
+            ],
+            "options": [
+              "36",
+              "16",
+              "9"
+            ]
+          },
+          {
+            "prompt": "Resuelve 5x − 9 = 26. ¿Cuánto vale x?",
+            "answers": [
+              "7",
+              "siete"
+            ],
+            "hint": "Suma nueve a ambos lados antes de dividir."
+          }
+        ]
+      },
+      {
+        "title": "Dos operaciones",
+        "info": "En 2x + 4 = 14, primero resta 4 a ambos lados (2x = 10) y luego divide entre 2.",
+        "vocab": [
+          "2x + 4 = 14",
+          "Paso a paso"
+        ],
+        "example": "Resta 4 para obtener 10, luego divide entre 2: x vale 5.",
+        "tasks": [
+          {
+            "prompt": "En 2x + 4 = 14, ¿cuánto vale 2x?",
+            "answers": [
+              "10",
+              "diez"
+            ],
+            "options": [
+              "5",
+              "18",
+              "10"
+            ]
+          },
+          {
+            "prompt": "Si 2x + 4 = 14, ¿cuánto vale x?",
+            "answers": [
+              "5",
+              "cinco"
+            ],
+            "options": [
+              "7",
+              "10",
+              "5"
+            ]
+          },
+          {
+            "prompt": "Un taxi cobra 6 de base y 4 por km. Si pagas 38, ¿cuántos km recorriste?",
+            "answers": [
+              "8",
+              "ocho"
+            ],
+            "hint": "Resta la tarifa fija antes de despejar la distancia."
+          }
+        ]
+      }
+    ],
+    "id": "math"
+  },
+  {
+    "name": "Finanzas Personales",
+    "cat": "Finanzas",
+    "lang": "es-ES",
+    "tag": "$",
+    "desc": "Presupuesto, ahorro, interés compuesto e inversión sensata.",
+    "levels": [
+      {
+        "code": "N1",
+        "name": "Base financiera"
+      },
+      {
+        "code": "N2",
+        "name": "Crecimiento"
+      },
+      {
+        "code": "N3",
+        "name": "Estrategia"
+      }
+    ],
+    "units": [
+      {
+        "title": "Regla 50/30/20",
+        "info": "Destina 50 % a necesidades básicas, 30 % a deseos y 20 % a ahorro o pago de deudas.",
+        "vocab": [
+          "50 % Necesidades",
+          "30 % Deseos",
+          "20 % Ahorro"
+        ],
+        "example": "Con un ingreso de 1000, ahorras 200 cada mes.",
+        "tasks": [
+          {
+            "prompt": "Según la regla 50/30/20, ¿qué porcentaje va al ahorro?",
+            "answers": [
+              "20",
+              "20%",
+              "20 %"
+            ],
+            "options": [
+              "50 %",
+              "30 %",
+              "20 %"
+            ]
+          },
+          {
+            "prompt": "¿A qué categoría pertenece el alquiler o la comida básica?",
+            "answers": [
+              "necesidades",
+              "50%"
+            ],
+            "options": [
+              "Necesidades",
+              "Deseos",
+              "Ahorro"
+            ]
+          },
+          {
+            "prompt": "Ganas 1600 y ya ahorraste 120. Según la regla 50/30/20, ¿cuánto te falta para la meta de ahorro?",
+            "answers": [
+              "200",
+              "doscientos"
+            ],
+            "hint": "Calcula primero el 20 % del ingreso y descuenta el ahorro actual."
+          }
+        ]
+      },
+      {
+        "title": "Fondo de emergencia",
+        "info": "Un fondo de emergencia cubre entre 3 y 6 meses de gastos esenciales en una cuenta líquida y segura.",
+        "vocab": [
+          "3 a 6 meses",
+          "Liquidez",
+          "Imprevistos"
+        ],
+        "example": "Si tus gastos básicos son 800, tu meta inicial es 2400.",
+        "tasks": [
+          {
+            "prompt": "¿Cuántos meses de gastos básicos se recomienda cubrir?",
+            "answers": [
+              "3 a 6",
+              "3 a 6 meses"
+            ],
+            "options": [
+              "1 mes",
+              "3 a 6 meses",
+              "24 meses"
+            ]
+          },
+          {
+            "prompt": "¿Cómo debe ser el acceso al dinero de este fondo?",
+            "answers": [
+              "Líquido e inmediato",
+              "líquido",
+              "inmediato",
+              "rápido"
+            ],
+            "options": [
+              "Bloqueado 5 años",
+              "Líquido e inmediato",
+              "En cripto volátil"
+            ]
+          },
+          {
+            "prompt": "Gastas 950 al mes y tienes 1700 reservados. ¿Cuánto falta para un fondo de cuatro meses?",
+            "answers": [
+              "2100",
+              "dos mil cien"
+            ],
+            "hint": "Multiplica los gastos por los meses y resta el saldo actual."
+          }
+        ]
+      },
+      {
+        "title": "Inflación",
+        "info": "La inflación es la subida general de precios que reduce el poder adquisitivo del dinero guardado sin rendimiento.",
+        "vocab": [
+          "Poder adquisitivo",
+          "IPC",
+          "Rendimiento real"
+        ],
+        "example": "Si la inflación es 4 % anual, tu dinero compra menos cada año.",
+        "tasks": [
+          {
+            "prompt": "¿Qué efecto tiene la inflación sobre el efectivo inmóvil?",
+            "answers": [
+              "Reduce su poder adquisitivo",
+              "pierde valor",
+              "reduce poder adquisitivo"
+            ],
+            "options": [
+              "Aumenta su valor",
+              "Reduce su poder adquisitivo",
+              "No tiene efecto"
+            ]
+          },
+          {
+            "prompt": "Si tu inversión rinde 7 % y la inflación es 3 %, ¿cuál es el rendimiento real aproximado?",
+            "answers": [
+              "4",
+              "4%",
+              "4 %"
+            ],
+            "options": [
+              "10 %",
+              "4 %",
+              "3 %"
+            ]
+          },
+          {
+            "prompt": "Si tu inversión rinde 4 % y la inflación es 7 %, ¿cuál es la rentabilidad real aproximada? Incluye el signo.",
+            "answers": [
+              "-3",
+              "-3%",
+              "menos tres"
+            ],
+            "hint": "Resta la inflación al rendimiento. Puede quedar por debajo de cero."
+          }
+        ]
+      },
+      {
+        "title": "Interés compuesto",
+        "info": "El interés compuesto genera ganancias sobre tus ganancias anteriores. El tiempo es su mayor aliado.",
+        "vocab": [
+          "Capitalización",
+          "Tiempo",
+          "Exponencial"
+        ],
+        "example": "Invertir temprano permite que el interés compuesto se multiplique.",
+        "tasks": [
+          {
+            "prompt": "¿Sobre qué se calcula el interés compuesto?",
+            "answers": [
+              "Capital más intereses acumulados",
+              "capital más intereses",
+              "intereses anteriores"
+            ],
+            "options": [
+              "Solo capital inicial",
+              "Capital más intereses acumulados",
+              "Solo impuestos"
+            ]
+          },
+          {
+            "prompt": "¿Cuál es el factor más poderoso del interés compuesto?",
+            "answers": [
+              "tiempo",
+              "el tiempo"
+            ],
+            "options": [
+              "El tiempo",
+              "La suerte",
+              "Gastar más"
+            ]
+          },
+          {
+            "prompt": "Inviertes 1000 al 10 % anual y reinviertes las ganancias. ¿Qué saldo tienes al final de dos años?",
+            "answers": [
+              "1210",
+              "mil doscientos diez"
+            ],
+            "hint": "El segundo año genera intereses sobre el saldo del primero."
+          }
+        ]
+      },
+      {
+        "title": "Deuda buena vs mala",
+        "info": "La deuda mala tiene intereses altos para consumo (tarjetas). La deuda buena financia activos o educación con retorno.",
+        "vocab": [
+          "Tasa de interés",
+          "CAT / APR",
+          "Consumo"
+        ],
+        "example": "Pagar el total de la tarjeta cada mes evita intereses altos.",
+        "tasks": [
+          {
+            "prompt": "¿Cuál suele tener la tasa de interés más costosa?",
+            "answers": [
+              "tarjeta de crédito",
+              "tarjetas"
+            ],
+            "options": [
+              "Tarjeta de crédito",
+              "Beca educativa",
+              "Cuenta de ahorro"
+            ]
+          },
+          {
+            "prompt": "¿Qué método paga primero la deuda con mayor tasa de interés?",
+            "answers": [
+              "avalancha",
+              "método avalancha"
+            ],
+            "options": [
+              "Avalancha",
+              "Sorteo",
+              "Inflación"
+            ]
+          },
+          {
+            "prompt": "Tarjeta al 24 %, préstamo al 11 % y crédito al 19 %. Con el método avalancha, ¿a cuál destinas el pago extra?",
+            "answers": [
+              "tarjeta",
+              "tarjeta de crédito",
+              "la tarjeta",
+              "24%"
+            ],
+            "hint": "Compara las tasas de interés, independientemente del tamaño de la deuda."
+          }
+        ]
+      },
+      {
+        "title": "Diversificación",
+        "info": "Diversificar significa repartir tu inversión en distintos activos o sectores para reducir el riesgo total.",
+        "vocab": [
+          "Riesgo",
+          "Fondos indexados",
+          "Portafolio"
+        ],
+        "example": "No pongas todos los huevos en la misma canasta.",
+        "tasks": [
+          {
+            "prompt": "¿Cuál es el objetivo principal de diversificar?",
+            "answers": [
+              "reducir el riesgo",
+              "reducir riesgo"
+            ],
+            "options": [
+              "Garantizar riqueza rápida",
+              "Reducir el riesgo",
+              "Pagar más comisiones"
+            ]
+          },
+          {
+            "prompt": "¿Qué instrumento agrupa cientos de empresas en una sola compra?",
+            "answers": [
+              "Fondo indexado / ETF",
+              "fondo indexado",
+              "etf"
+            ],
+            "options": [
+              "Fondo indexado / ETF",
+              "Boleto de lotería",
+              "Cuenta corriente"
+            ]
+          },
+          {
+            "prompt": "Tienes 1000 repartidos en cinco activos por igual. Uno pierde el 50 % y los demás no cambian. ¿Cuánto pierdes en total? Escribe el importe.",
+            "answers": [
+              "100",
+              "cien"
+            ],
+            "hint": "Calcula la mitad de la participación de un solo activo."
+          }
+        ]
+      }
+    ],
+    "id": "fin"
+  }
+]

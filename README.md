@@ -2,6 +2,17 @@
 
 Prototipo de tutor por voz en español. Pulsa **Hablar**, pregunta por cualquier tema y pulsa **Enviar**. La app muestra la transcripción y la explicación, y lee la respuesta con la voz elegida. Puedes continuar con otra pregunta o pulsar **Nuevo tema** para borrar el contexto local.
 
+## Rutas de aprendizaje
+
+En Android, pulsa **Explorar rutas de aprendizaje**. Puedes practicar sin configurar claves. Elige **Idiomas** (inglés, alemán o japonés), **SQL** o **Matemáticas**. Cada mapa tiene tres niveles de dos lecciones y cada lección propone dos retos. El primer reto ofrece opciones y el segundo permite mostrarlas si necesitas ayuda.
+
+- Pulsa el micrófono y di la respuesta en el idioma de la ruta (en español para SQL y Matemáticas). También puedes escribir o tocar una opción. La corrección compara tu respuesta con las variantes previstas y ofrece pistas. No evalúa pronunciación ni ejecuta consultas SQL.
+- Cada acierto nuevo suma 10 XP. El progreso se guarda en el almacenamiento local de la vista web. Repasar una lección no suma puntos duplicados. Borrar los datos de la app elimina el progreso.
+- Las rutas usan la síntesis y el dictado del sistema. La disponibilidad de idiomas y el procesamiento en línea dependen de los servicios instalados. En **Ajustes** puedes regular la velocidad o desactivar la narración automática.
+- En una lección, **Preguntar al tutor sobre esta lección** abre un nuevo tema en la conversación de Android. Al enviar una pregunta, el proveedor de chat recibe también la explicación y el reto. Este modo utiliza las claves configuradas abajo.
+
+El archivo autónomo [learn.html](app/src/main/assets/learn.html) también se puede descargar y abrir en un navegador moderno. La demo web usa las voces del navegador y preguntas de ejemplo en **Conversar**. El acceso al dictado puede requerir HTTPS, permiso de micrófono y un navegador compatible. El progreso del navegador es independiente del de la app.
+
 ## Ejecutar
 
 Necesitas Android Studio con JDK 17, Android SDK 35 y Build Tools 35.0.0. Abre la raíz del proyecto y ejecuta el módulo `app` en un dispositivo con micrófono, Internet y Android 8.1 (API 27) o posterior. También puedes compilar con el wrapper incluido.
@@ -27,9 +38,13 @@ Esta versión es para uso personal con claves propias. Las claves se cifran con 
 
 El audio se graba temporalmente en la caché privada y se elimina al terminar la grabación. Deepgram recibe el audio, el proveedor de chat recibe la pregunta y hasta seis intercambios anteriores, y el servicio de voz elegido recibe el texto de la respuesta. La conversación se mantiene en memoria mientras exista la actividad. Las políticas de conservación de los proveedores se aplican por separado.
 
-El tutor pide explicaciones cortas. Si la voz falla o la respuesta supera 1800 caracteres, el texto queda visible. El prototipo usa turnos de voz y aún no incluye un catálogo de lecciones.
+El tutor pide explicaciones cortas. Si la voz falla o la respuesta supera 1800 caracteres, el texto queda visible. La conversación libre funciona por turnos.
 
 ## Prueba manual
+
+- Entra sin claves en **Idiomas → Inglés → Saludos**. Comprueba que el resto de las lecciones está bloqueado. Responde «Good morning» y luego «Good night». Verifica que se suman 20 XP y se desbloquea **Presentaciones**.
+- Vuelve a entrar y repasa **Saludos**. Verifica que sigues con 20 XP. Al cambiar a SQL, comprueba que el progreso empieza en cero y que puedes pedir pistas.
+- Desde el primer reto de SQL, pulsa **Preguntar al tutor sobre esta lección** y comprueba que se muestra la explicación de SELECT antes de grabar la pregunta.
 
 - Elige Deepgram sin clave de Gemini. Pregunta «¿Por qué el cielo es azul?» y comprueba la transcripción, el texto y la voz de Celeste.
 - Cambia a Gemini con su clave y pregunta «¿Y por qué se ve naranja al atardecer?». Comprueba que conserva el contexto y que habla Aoede.

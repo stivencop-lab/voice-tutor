@@ -1,0 +1,2207 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Voice Tutor · Demo interactiva</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #142f29;
+      --green: #006653;
+      --paper: #f6f6f0;
+      --lime: #daf8a1;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #d9e6d9;
+      font:
+        16px Roboto,
+        system-ui,
+        sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--green);
+    }
+    button {
+      border: 0;
+      background: none;
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--green);
+      border-radius: 16px;
+      transition: 0.16s;
+      touch-action: manipulation;
+    }
+    button:enabled:hover {
+      background: #0066530d;
+    }
+    button:active {
+      transform: scale(0.975);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #ca813c;
+      outline-offset: 2px;
+    }
+    svg {
+      vertical-align: middle;
+    }
+    #scene {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      z-index: -1;
+    }
+    main {
+      width: min(406px, 96vw);
+      height: min(856px, 95vh);
+      height: min(856px, 95dvh);
+      min-height: 530px;
+      border: 8px solid #162622;
+      box-shadow:
+        0 0 0 2px #61716b,
+        0 0 0 3px #25362e,
+        0 24px 55px #163e3455,
+        0 6px 10px #14372935;
+      background: var(--paper);
+      border-radius: 48px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+    .system,
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .system {
+      height: 36px;
+      padding: 5px 28px 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .system:before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 13px;
+      background: #14201d;
+      border-radius: 50%;
+    }
+    header {
+      padding: 6px 17px;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.65px;
+    }
+    header svg {
+      margin-right: 10px;
+    }
+    header button {
+      padding: 0 8px;
+    }
+    #scroll {
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 22px;
+      overscroll-behavior: contain;
+    }
+    #welcome,
+    #examples {
+      margin: auto 0;
+    }
+    h1 {
+      font-size: clamp(31px, 4.5vh, 37px);
+      line-height: 1.11;
+      letter-spacing: -1.5px;
+      margin: 0 0 17px;
+      font-weight: 730;
+    }
+    p {
+      margin: 0;
+      color: #49625d;
+      line-height: 1.52;
+      font-size: 17px;
+    }
+    #sample {
+      display: inline;
+      padding: 0;
+      font: inherit;
+      min-height: 0;
+      text-align: left;
+      font-weight: 550;
+      letter-spacing: -0.2px;
+      text-decoration: underline;
+      text-decoration-color: #a2c6b5;
+      text-underline-offset: 4px;
+    }
+    .wave {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 65px;
+      gap: 3px;
+      margin: 0 0 25px;
+      mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+    }
+    .wave i {
+      background: var(--green);
+      width: 3px;
+      flex: 1;
+      max-width: 4px;
+      border-radius: 8px;
+      transform-origin: center;
+    }
+    .live i {
+      animation: pulse 0.72s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from {
+        transform: scaleY(0.22);
+      }
+      to {
+        transform: scaleY(1.17);
+      }
+    }
+    footer {
+      text-align: center;
+      padding: 0 22px;
+    }
+    #status {
+      font-size: 14px;
+      color: #36554d;
+      padding: 12px 0;
+      min-height: 44px;
+    }
+    .primary {
+      width: 100%;
+      border-radius: 50px;
+      background: var(--green);
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+      height: 63px;
+      position: relative;
+    }
+    .primary:enabled:hover {
+      background: #005145;
+    }
+    #mic {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--lime);
+    }
+    nav {
+      justify-content: space-evenly;
+      padding: 6px 0 7px;
+    }
+    .bar {
+      background: var(--ink);
+      width: 110px;
+      height: 4px;
+      border-radius: 9px;
+      margin: 0 auto 9px;
+    }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.6px;
+      margin: 0 0 12px;
+    }
+    #examples small,
+    dialog p {
+      font-size: 14px;
+      color: #49625d;
+    }
+    #examples button {
+      width: 100%;
+      margin: 9px 0 0;
+      background: white;
+      display: block;
+      text-align: left;
+      padding: 13px 15px;
+      border: 1px solid #dfe6df;
+      color: var(--ink);
+    }
+    #examples button[aria-pressed="true"],
+    .choice:has(:checked) {
+      background: #e3f4dd;
+      border-color: var(--green);
+    }
+    #examples .wave {
+      height: 44px;
+      margin-bottom: 16px;
+    }
+    #chat:empty {
+      display: none;
+    }
+    #chat {
+      margin: auto 0;
+      display: grid;
+      gap: 13px;
+    }
+    .bubble {
+      background: white;
+      border-radius: 20px 20px 20px 5px;
+      padding: 14px 17px;
+      max-width: 94%;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    .me {
+      margin-left: auto;
+      background: #daf3da;
+      border-radius: 20px 20px 5px 20px;
+    }
+    .replay {
+      font-size: 13px;
+      padding: 0 5px;
+      margin-bottom: -9px;
+      display: block;
+    }
+    #shade {
+      position: absolute;
+      inset: 0;
+      background: #10272075;
+      z-index: 3;
+    }
+    dialog {
+      position: absolute;
+      inset: 0;
+      max-width: none;
+      width: calc(100% - 32px);
+      max-height: 92%;
+      background: var(--paper);
+      color: inherit;
+      border: 0;
+      border-radius: 25px;
+      padding: 21px;
+      margin: auto;
+      overflow: auto;
+      box-shadow: 0 14px 42px #173c2c29;
+    }
+    dialog h2 {
+      margin: 0;
+    }
+    dialog h3 {
+      margin: 15px 0 9px;
+      font-size: 15px;
+    }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      background: white;
+      border-radius: 13px;
+      margin: 7px 0;
+      border: 1px solid #dde5de;
+      cursor: pointer;
+    }
+    .choice span {
+      font-size: 14px;
+      color: #49625d;
+      margin-left: auto;
+    }
+    label.field {
+      display: block;
+      font-size: 13px;
+      margin: 12px 0;
+      color: #49625d;
+    }
+    .field input {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #a6bab0;
+      background: transparent;
+      padding: 6px 0;
+      color: var(--ink);
+      font-size: 15px;
+      opacity: 1;
+    }
+    dialog .primary {
+      margin-top: 15px;
+      height: 48px;
+      font-size: 16px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 520px) {
+      main {
+        width: 100%;
+        height: 100dvh;
+        min-height: 430px;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      }
+      .system,
+      .bar,
+      #scene {
+        display: none;
+      }
+      header {
+        padding-top: 14px;
+      }
+    }
+    @media (max-height: 670px) {
+      .wave {
+        margin-bottom: 13px;
+        height: 42px;
+      }
+      .primary {
+        height: 52px;
+      }
+      nav {
+        padding: 0;
+      }
+      #examples .wave {
+        display: none;
+      }
+      h1 {
+        font-size: 31px;
+      }
+      #status {
+        padding: 7px 0;
+        min-height: 32px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    :root {
+      --line: #dce5dc;
+      --muted: #516b60;
+    }
+    header {
+      padding: 5px 21px;
+      flex-shrink: 0;
+    }
+    header button {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+    }
+    #learn {
+      overflow: auto;
+      scrollbar-width: thin;
+      flex: 1;
+      padding: 10px 21px 20px;
+    }
+    #learn h1 {
+      font-size: 31px;
+      line-height: 1.12;
+      margin: 8px 0 18px;
+    }
+    #learn h2 {
+      font-size: 22px;
+      line-height: 1.23;
+    }
+    #learn p {
+      font-size: 15px;
+    }
+    #learn button {
+      line-height: 1.28;
+    }
+    #learn .primary {
+      height: 51px;
+      font-size: 16px;
+      margin-top: 12px;
+    }
+    #learn .primary:disabled {
+      opacity: 0.6;
+    }
+    #tabs {
+      justify-content: space-around;
+      padding: 5px 8px;
+      border-top: 1px solid var(--line);
+      background: #fcfcf8;
+    }
+    #tabs button {
+      flex: 1;
+      font-size: 12px;
+      color: #617269;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+    }
+    #tabs button.active {
+      background: #dff0df;
+      color: var(--green);
+    }
+    #tabs svg {
+      width: 22px;
+      height: 22px;
+    }
+    #tabs + .bar {
+      margin: 7px auto;
+    }
+    #learn small,
+    .muted {
+      font-size: 13px;
+      font-weight: 450;
+      color: var(--muted);
+    }
+    .hero {
+      background: #124d43;
+      color: white;
+      border-radius: 24px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 19px;
+      margin: 0 0 20px;
+      text-align: left;
+      width: 100%;
+    }
+    #learn .hero:enabled:hover {
+      background: #17594d;
+    }
+    .hero b {
+      display: block;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+      margin: 7px 0;
+      max-width: 78%;
+    }
+    #learn .hero small {
+      color: #d4e7df;
+      display: block;
+    }
+    .hero strong {
+      background: var(--lime);
+      color: #154033;
+      border-radius: 24px;
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      padding: 9px 16px;
+      font-size: 14px;
+      margin-top: 14px;
+    }
+    .hero > svg {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      z-index: -1;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      color: var(--green);
+      letter-spacing: 1.5px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .hero .eyebrow {
+      color: var(--lime);
+    }
+    .card,
+    .pick {
+      padding: 13px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      gap: 13px;
+      width: 100%;
+      background: #fff;
+      color: var(--ink);
+    }
+    .card span:nth-child(2) {
+      flex: 1;
+    }
+    .card b {
+      display: block;
+      font-size: 17px;
+      letter-spacing: -0.25px;
+      margin-bottom: 4px;
+    }
+    .card svg {
+      color: #6e8177;
+    }
+    .tile {
+      width: 57px;
+      height: 57px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: #e4efdb;
+      color: #155849;
+      font-weight: 750;
+      font-size: 19px;
+    }
+    .sql {
+      background: #e4e8fc;
+      color: #554389;
+    }
+    .math {
+      background: #ffecd6;
+      color: #a45629;
+    }
+    .tile svg {
+      width: 45px;
+      height: 45px;
+    }
+    .back {
+      padding: 0;
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    #learn .eyebrow + h1 {
+      margin-top: 7px;
+    }
+    .block {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      margin: 10px 0;
+    }
+    .track {
+      height: 8px;
+      border-radius: 8px;
+      background: #e0e9df;
+      overflow: hidden;
+      margin: 10px 0 0;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      background: #188260;
+      border-radius: 8px;
+    }
+    .stage {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0 5px;
+    }
+    .stage:after {
+      content: "";
+      height: 1px;
+      background: #cedbcf;
+      flex: 1;
+    }
+    .trail {
+      position: relative;
+    }
+    .trail:before {
+      content: "";
+      position: absolute;
+      left: 38px;
+      top: 29px;
+      width: 34px;
+      height: 77px;
+      border: 3px dashed #acbfb3;
+      border-left: none;
+      transform: skew(30deg);
+      border-radius: 20px;
+    }
+    .node {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      text-align: left;
+      padding: 7px;
+      color: var(--ink);
+      position: relative;
+    }
+    .node:nth-child(2) {
+      padding-left: 54px;
+    }
+    .node b {
+      width: 51px;
+      height: 51px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 4px #003d31;
+      font-size: 18px;
+      border: 3px solid #f6f6f0;
+      outline: 2px solid #75bba7;
+      flex: none;
+    }
+    .node.done b {
+      background: #c8f289;
+      color: #174333;
+      outline: 0;
+      box-shadow: 0 4px #8bbb58;
+    }
+    .node:disabled {
+      opacity: 1;
+      color: #62766a;
+    }
+    .node:disabled b {
+      background: #e2e9df;
+      outline: none;
+      color: #607267;
+      box-shadow: 0 4px #ccd5cb;
+    }
+    .node small {
+      display: block;
+      margin-top: 3px;
+    }
+    #learn .lesson {
+      background: #e5f2dd;
+      border-radius: 20px;
+      padding: 17px;
+      margin: 8px 0 17px;
+    }
+    #learn .lesson p {
+      color: #1b4439;
+      font-size: 16px;
+      margin: 8px 0;
+    }
+    #learn .audio {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      padding: 0 7px;
+    }
+    .pair {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .pair input {
+      width: 0;
+      flex: 1;
+      border: 1px solid #becdc2;
+      background: white;
+      border-radius: 17px;
+      padding: 14px 12px;
+    }
+    .round {
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      background: #d9eddc;
+      flex: none;
+    }
+    .round.listening,
+    .round.listening:enabled:hover {
+      color: white;
+      background: #af4431;
+    }
+    .pick {
+      padding: 12px 14px;
+      min-height: 49px;
+      margin-top: 7px;
+      border-radius: 15px;
+      font-weight: 550;
+    }
+    .pick i {
+      color: var(--green);
+      font-size: 12px;
+      font-style: normal;
+      background: #eef5eb;
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+    .pick:disabled {
+      opacity: 0.75;
+    }
+    #learn .good {
+      background: #e1f5c9;
+      border-color: #91be70;
+    }
+    #learn .bad {
+      background: #ffead9;
+      border-color: #deae7e;
+    }
+    #learn .note {
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 9px 0;
+      border-radius: 15px;
+      padding: 13px;
+      color: #254637;
+    }
+    #learn .note:empty,
+    #notice:empty {
+      display: none;
+    }
+    #notice {
+      text-align: center;
+      background: #fff0d7;
+      color: #6e481c;
+      font-size: 13px;
+      padding: 7px 14px;
+    }
+    #learn .result {
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .result .medal {
+      margin: 24px auto;
+      width: 94px;
+      height: 94px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dbf7a5;
+      color: #145e4a;
+      box-shadow: 0 6px #b0d974;
+    }
+    .result .medal svg {
+      width: 51px;
+      height: 51px;
+    }
+    .full {
+      width: 100%;
+      margin-top: 8px;
+    }
+    #prefs {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      line-height: 2;
+      font-size: 15px;
+    }
+    select {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 7px;
+      background: white;
+      color: inherit;
+      font: inherit;
+    }
+    #prefs input {
+      width: 20px;
+      height: 20px;
+    }
+    #learn .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stats b {
+      display: block;
+      font-size: 27px;
+      color: var(--green);
+    }
+    @media (max-width: 520px) {
+      #learn {
+        padding-top: 4px;
+      }
+      #tabs {
+        padding-bottom: 9px;
+      }
+    }
+    @media (max-height: 700px) {
+      #learn {
+        padding-top: 0;
+      }
+      #learn h1 {
+        font-size: 27px;
+        margin: 2px 0 13px;
+      }
+      .hero {
+        padding: 15px;
+        margin-bottom: 13px;
+      }
+      .card {
+        padding: 10px;
+      }
+      .tile {
+        height: 48px;
+        width: 48px;
+      }
+    }
+    body.device main {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .device .system,
+    .device .bar,
+    .device #scene,
+    .device #prefs ~ *,
+    .device dialog > form > p {
+      display: none;
+    }
+    .device #prefs ~ .primary {
+      display: block;
+    }
+    .device #learn {
+      width: 100%;
+      max-width: 580px;
+      margin: auto;
+    }
+    #learn .ask {
+      font-size: 14px;
+      width: 100%;
+      margin: 6px auto;
+    }
+  </style>
+  <svg id="scene" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#c8ddd8" />
+        <stop offset=".59" stop-color="#fff1ce" />
+        <stop offset="1" stop-color="#7ba59c" />
+      </linearGradient>
+      <linearGradient id="water" x2="0" y2="1">
+        <stop stop-color="#c3d9c5" />
+        <stop offset="1" stop-color="#74aaa1" />
+      </linearGradient>
+      <filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch" /></filter>
+      <path id="fir" d="M0 0l-6 21 3-1-7 15 5-1-8 15 6-1-9 16h32L7 48l6 1-8-15 5 1-7-15 3 1Z" />
+    </defs>
+    <rect width="1440" height="960" fill="url(#sky)" />
+    <circle cx="1085" cy="305" r="89" fill="#fff9d9" />
+    <path fill="#bbcfc1" d="M0 328Q110 381 208 395T420 463Q675 566 980 456T1440 315V650H0Z" />
+    <path fill="#94b4a6" d="M0 409Q37 390 245 461T694 554Q839 573 1140 462T1440 428V645H0Z" />
+    <path fill="#65968a" d="M0 422C195 497 215 537 531 581H853C1189 522 1291 439 1440 459V645H0Z" />
+    <path fill="url(#water)" d="M0 576H1440V960H0Z" />
+    <g id="ripples" stroke="#fffce0" stroke-linecap="round"></g>
+    <path d="M0 481Q116 555 443 597L0 619ZM1440 496Q1337 517 975 600L1440 630Z" fill="#406f64" />
+    <g id="trees"></g>
+    <path d="M0 620L465 811Q720 931 975 811L1440 620V960H0Z" fill="#214f46" />
+    <g stroke="#4e7368" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <path d="M262 308q12-4 20 6 6-14 18-15M316 261q7-2 13 4 3-8 10-10M196 325q8 0 13 5 6-8 13-7" />
+    </g>
+    <rect width="100%" height="100%" filter="url(#grain)" opacity=".095" style="mix-blend-mode: multiply" />
+  </svg>
+  <main>
+    <div class="system" aria-hidden="true">
+      9:41<svg width="53" height="15" viewBox="0 0 53 15" fill="currentColor">
+        <path d="M0 13h14V2zM18 5q8-7 16 0l-8 9z" />
+        <rect x="38" y="3" width="14" height="10" rx="2" />
+        <path d="M52 6h2v4h-2z" />
+      </svg>
+    </div>
+    <header>
+      <div>
+        <svg width="36" height="36" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="24" fill="#006653" />
+          <path
+            stroke="#daf8a1"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            d="M12 22v4M18 16v16M24 11v26M30 18v12M36 22v4"
+          /></svg
+        >Voice Tutor
+      </div>
+      <button id="settings">Ajustes</button>
+    </header>
+    <section id="learn"></section>
+    <section id="scroll" hidden>
+      <div id="welcome">
+        <div class="wave" aria-hidden="true"></div>
+        <h1>¿Qué quieres<br />aprender hoy?</h1>
+        <p>
+          Prueba con <button id="sample">«¿Por qué el cielo es azul?»</button> y luego pregunta lo que te dé
+          curiosidad.
+        </p>
+      </div>
+      <div id="chat" aria-live="polite"></div>
+      <div id="examples" hidden>
+        <div class="wave live" aria-hidden="true"></div>
+        <h2>Te escucho…</h2>
+        <small>Demo sin micrófono. Elige una pregunta y toca Enviar.</small>
+        <div id="options"></div>
+      </div>
+    </section>
+    <footer hidden>
+      <div id="status" role="status">Toca para preguntar</div>
+      <button class="primary" id="action">
+        <svg id="mic" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="9" y="2" width="6" height="12" rx="3" />
+          <path
+            d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+          /></svg
+        ><span id="actionText">Hablar</span>
+      </button>
+      <nav><button id="voice">Voz · Gemini</button><button id="reset" disabled>Nuevo tema</button></nav>
+    </footer>
+    <div id="notice" role="status"></div>
+    <nav id="tabs"></nav>
+    <div class="bar"></div>
+    <div id="shade" hidden>
+      <dialog aria-labelledby="title">
+        <form id="form">
+          <div class="row">
+            <h2 id="title">Conexiones</h2>
+            <button type="button" id="close">Cerrar</button>
+          </div>
+          <p>
+            Demo con voces del navegador y claves ficticias. El servicio de dictado de tu navegador puede
+            procesar el audio en línea.
+          </p>
+          <div id="prefs">
+            <label class="row">Explicar en voz alta <input id="auto" type="checkbox" checked /></label>
+            <label class="row"
+              >Velocidad
+              <select id="speed">
+                <option value=".8">Pausada</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.2">Rápida</option>
+              </select></label
+            >
+          </div>
+          <h3>Voz del tutor</h3>
+          <label class="choice"
+            ><input type="radio" name="provider" value="Gemini" checked />Gemini<span>Aoede</span></label
+          >
+          <label class="choice"
+            ><input type="radio" name="provider" value="Deepgram" />Deepgram<span>Celeste</span></label
+          >
+          <label class="field"
+            >Clave de Deepgram · micrófono y voz<input disabled value="••••••••••••"
+          /></label>
+          <label class="field" id="gem"
+            >Clave de Gemini · solo para su voz<input disabled value="••••••••••••"
+          /></label>
+          <label class="field"
+            >URL base de la IA compatible con OpenAI<input disabled value="https://api.openai.com/v1"
+          /></label>
+          <label class="field">ID del modelo de chat<input disabled value="modelo-demo" /></label>
+          <label class="field">Clave de la IA<input disabled value="••••••••••••" /></label>
+          <button class="primary">Guardar</button>
+        </form>
+      </dialog>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let seed = 114;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    for (let i = 0; i < 165; i++) {
+      const x = rand() * 1440,
+        y = 591 + rand() * 290;
+      $("ripples").insertAdjacentHTML(
+        "beforeend",
+        '<path opacity=".35" d="M' + x + " " + y + "h" + (5 + rand() * 65) + '"/>',
+      );
+    }
+    for (let i = 0; i < 310; i++) {
+      const d = rand() * 460,
+        x = i % 2 ? d : 1440 - d,
+        y = 640 + d * 0.41;
+      const s = (0.6 + rand() * 3.3) * (1 - d / 540);
+      $("trees").insertAdjacentHTML(
+        "beforeend",
+        '<use href="#fir" fill="#214f46" transform="translate(' +
+          x +
+          " " +
+          (y - 61 * s) +
+          ") scale(" +
+          s +
+          ')"/>',
+      );
+    }
+    document.querySelectorAll(".wave").forEach((w) => {
+      for (let i = 0; i < 57; i++) {
+        let bar = document.createElement("i");
+        bar.style.height =
+          6 +
+          90 *
+            Math.exp(-Math.pow((i - 28) / 18, 2)) *
+            (0.18 + 0.82 * Math.pow(Math.cos(i * 0.34), 2)) *
+            (0.55 + 0.5 * rand()) +
+          "%";
+        bar.style.opacity = 0.38 + 0.62 * Math.sin((i * Math.PI) / 57);
+        bar.style.animationDelay = -rand() + "s";
+        w.append(bar);
+      }
+    });
+    const topics = [
+      [
+        "¿Por qué el cielo es azul?",
+        "La luz del Sol contiene muchos colores. Las moléculas del aire dispersan más la luz azul que la roja. Por eso nos llega luz azul desde todas las direcciones. ¿Y qué crees que cambia al atardecer?",
+      ],
+      [
+        "¿Por qué flotan los barcos?",
+        "Un barco desplaza agua y el agua lo empuja hacia arriba. Su casco hueco le permite desplazar suficiente agua para sostener su peso. ¿Qué pasaría si lo llenáramos de agua?",
+      ],
+      [
+        "¿Cómo late el corazón?",
+        "Un grupo de células genera pequeños impulsos eléctricos. Cada impulso coordina una contracción que empuja la sangre. ¿Has notado que el corazón se acelera cuando corres?",
+      ],
+    ];
+    const follow = [
+      [
+        "¿Y por qué el atardecer es naranja?",
+        "Cuando el Sol está bajo, su luz recorre más aire. Gran parte del azul se dispersa antes de llegar a tus ojos y en la luz directa predominan los tonos rojos y naranjas.",
+      ],
+      [
+        "¿Y si el barco se llena de agua?",
+        "El agua ocupa el espacio del aire y aumenta el peso del barco. Si el empuje ya no compensa ese peso, el barco se hunde.",
+      ],
+      [
+        "¿Por qué se acelera al correr?",
+        "Al correr, tus músculos consumen más oxígeno. El corazón bombea más veces por minuto para llevarles la sangre que necesitan.",
+      ],
+    ];
+    let provider = "Gemini",
+      state = "idle",
+      selected = topics[0],
+      last = -1,
+      timer,
+      serial = 0;
+    function show(next, label) {
+      state = next;
+      $("welcome").hidden = !!$("chat").children.length || next === "listen";
+      $("examples").hidden = next !== "listen";
+      $("chat").hidden = next === "listen";
+      $("mic").hidden = next !== "idle";
+      $("status").textContent = label;
+      $("actionText").textContent = { idle: "Hablar", listen: "Enviar", wait: "Cancelar", play: "Detener" }[
+        next
+      ];
+      $("voice").disabled = $("settings").disabled = next !== "idle";
+      $("reset").disabled = next === "idle" && !$("chat").children.length;
+      $("reset").textContent = next === "listen" ? "Cancelar" : "Nuevo tema";
+      document.querySelectorAll(".replay").forEach((b) => (b.disabled = next !== "idle"));
+      $("scroll").scrollTop = next === "listen" ? 0 : $("scroll").scrollHeight;
+    }
+    function stop(label = "Toca para preguntar") {
+      serial++;
+      clearTimeout(timer);
+      window.speechSynthesis?.cancel();
+      show("idle", label);
+    }
+    function listen() {
+      const items = [...topics];
+      if (last >= 0) items.splice(0, items.length, follow[last], ...topics.filter((_, i) => i !== last));
+      $("options").replaceChildren();
+      items.forEach((pair) => {
+        const b = document.createElement("button");
+        b.textContent = pair[0];
+        b.onclick = () => {
+          selected = pair;
+          for (const other of $("options").children) other.setAttribute("aria-pressed", String(other === b));
+        };
+        $("options").append(b);
+      });
+      $("options").firstChild.click();
+      show("listen", "Pregunta de ejemplo");
+    }
+    function speak(text) {
+      const token = ++serial;
+      const unavailable = () => {
+        if (token === serial) stop("Audio no disponible · Lee la respuesta");
+      };
+      if (!window.speechSynthesis) return unavailable();
+      show("play", "Voz del navegador · Demo de " + provider);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("es"));
+      u.rate = store.rate * (provider === "Gemini" ? 0.96 : 1.04);
+      u.pitch = provider === "Gemini" ? 1.03 : 0.93;
+      if (voices.length) u.voice = voices[provider === "Deepgram" ? 1 : 0] || voices[0];
+      u.onend = () => {
+        if (token === serial) stop();
+      };
+      u.onerror = unavailable;
+      timer = setTimeout(unavailable, 35000);
+      speechSynthesis.speak(u);
+    }
+    function bubble(text, user) {
+      const el = document.createElement("div");
+      el.className = "bubble" + (user ? " me" : "");
+      el.textContent = text;
+      if (!user) {
+        const b = document.createElement("button");
+        b.className = "replay";
+        b.textContent = "▷  Escuchar de nuevo";
+        b.onclick = () => speak(text);
+        el.append(b);
+      }
+      $("chat").append(el);
+    }
+    function send() {
+      const [q, a] = selected;
+      last = topics.indexOf(selected);
+      show("wait", "Deepgram está transcribiendo…");
+      timer = setTimeout(() => {
+        bubble(q, true);
+        show("wait", "Preparando la explicación…");
+        timer = setTimeout(() => {
+          bubble(a, false);
+          speak(a);
+        }, 800);
+      }, 550);
+    }
+    $("action").onclick = () => (state === "idle" ? listen() : state === "listen" ? send() : stop());
+    $("sample").onclick = () => {
+      selected = topics[0];
+      send();
+    };
+    $("reset").onclick = () => {
+      if (state !== "listen") {
+        last = -1;
+        $("chat").replaceChildren();
+      }
+      stop();
+    };
+    const dialog = document.querySelector("dialog"),
+      form = $("form");
+    function updateFields() {
+      $("gem").hidden = form.elements.provider.value !== "Gemini";
+    }
+    form.onchange = updateFields;
+    let origin;
+    $("settings").onclick = $("voice").onclick = (e) => {
+      halt();
+      stop();
+      origin = e.currentTarget;
+      $("auto").checked = store.auto;
+      $("speed").value = store.rate;
+      form.elements.provider.value = provider;
+      updateFields();
+      $("shade").hidden = false;
+      dialog.show();
+      dialog.scrollTop = 0;
+      for (const v of document.querySelectorAll("header,section,footer,#tabs")) v.inert = true;
+      $("close").focus();
+    };
+    function closePanel() {
+      dialog.close();
+      $("shade").hidden = true;
+      for (const v of document.querySelectorAll("header,section,footer,#tabs")) v.inert = false;
+      origin.focus();
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      store.auto = $("auto").checked;
+      store.rate = Number($("speed").value);
+      store.voice = provider = form.elements.provider.value;
+      save();
+      $("voice").textContent = "Voz · " + provider;
+      closePanel();
+    };
+    $("close").onclick = closePanel;
+    $("shade").onclick = (e) => {
+      if (e.target === $("shade")) closePanel();
+    };
+    document.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        if (dialog.open) closePanel();
+        else if (page === "chat") stop();
+        else goBack();
+      }
+    };
+    window.onpagehide = () => {
+      halt();
+      stop();
+    };
+    // Cada lección contiene título, explicación, dos retos y sus soluciones.
+    // La primera opción es la solución. Las variantes después de | se admiten al dictar.
+    const courses = {
+      en: ["Inglés", "en-US", "EN", "Conversaciones del día a día"],
+      de: ["Alemán", "de-DE", "DE", "Primeros pasos en alemán"],
+      ja: ["Japonés", "ja-JP", "日", "Expresiones y escritura"],
+      sql: ["SQL", "es-ES", "SQL", "Consulta y analiza datos"],
+      math: ["Matemáticas", "es-ES", "±", "De las fracciones al álgebra"],
+    };
+    const units = {
+      en: [
+        [
+          "Saludos",
+          "Por la mañana saluda con “Good morning”. Por la noche, al despedirte, di “Good night”.",
+          "¿Qué dices al llegar por la mañana?",
+          "Good morning",
+          "Good night",
+          "Goodbye",
+          "¿Qué dices antes de dormir?",
+          "Good night|goodnight",
+          "Good morning",
+          "Good afternoon",
+        ],
+        [
+          "Presentaciones",
+          "Para presentarte, usa “My name is” seguido de tu nombre. Para preguntar el de alguien, empieza con “What”.",
+          "Completa «My name ___ Ana».",
+          "is",
+          "are",
+          "am",
+          "Completa «___ is your name?»",
+          "What",
+          "When",
+          "Where",
+        ],
+        [
+          "En el café",
+          "“I would like” es una forma amable de pedir algo. Añade “please” para decir por favor.",
+          "Completa «I ___ like a tea».",
+          "would|wood",
+          "have",
+          "will",
+          "¿Cómo dices «por favor»?",
+          "Please",
+          "Thanks",
+          "Sorry",
+        ],
+        [
+          "Cómo llegar",
+          "Usa “where” para preguntar por un lugar. Para girar a la izquierda, di “turn left”.",
+          "Completa «___ is the station?»",
+          "Where",
+          "Who",
+          "How",
+          "¿Cómo dices «gira a la izquierda»?",
+          "Turn left",
+          "Turn right",
+          "Go straight",
+        ],
+        [
+          "Un viaje pasado",
+          "“Yesterday” significa ayer. El pasado de “go” es irregular. Se dice “went”, incluso con “she”.",
+          "Completa «I ___ to Rome yesterday».",
+          "went",
+          "go",
+          "going",
+          "¿Cómo dices «ayer»?",
+          "Yesterday",
+          "Tomorrow",
+          "Today",
+        ],
+        [
+          "Planes de viaje",
+          "La estructura “be going to” expresa un plan. Con “I” usa “am” y con “we” usa “are”.",
+          "Completa «I ___ going to travel».",
+          "am",
+          "are",
+          "is",
+          "Completa «We ___ going to fly».",
+          "are",
+          "am",
+          "is",
+        ],
+      ],
+      de: [
+        [
+          "Saludos",
+          "“Guten Morgen” significa buenos días por la mañana. Para despedirte informalmente usa “Tschüss”.",
+          "¿Cómo saludas por la mañana?",
+          "Guten Morgen",
+          "Gute Nacht",
+          "Tschüss",
+          "¿Cómo te despides entre amigos?",
+          "Tschüss|tschuess|tschüs",
+          "Hallo",
+          "Danke",
+        ],
+        [
+          "Tu nombre",
+          "“Ich heiße” significa me llamo. Para preguntar el nombre de otra persona, di “Wie heißt du?”.",
+          "Completa «Ich ___ Mia».",
+          "heiße|heisse",
+          "heißt",
+          "heißen",
+          "Completa «___ heißt du?»",
+          "Wie",
+          "Wo",
+          "Was",
+        ],
+        [
+          "Una bebida",
+          "“Wasser” es agua, “Milch” es leche. Para pedirlo con cortesía, añade “bitte”.",
+          "¿Cómo pides agua?",
+          "Wasser",
+          "Milch",
+          "Tee",
+          "¿Cómo dices «por favor»?",
+          "Bitte",
+          "Danke",
+          "Hallo",
+        ],
+        [
+          "Orientación",
+          "“Wo” pregunta por un lugar. “Links” indica izquierda y “rechts” indica derecha.",
+          "Completa «___ ist der Bahnhof?»",
+          "Wo",
+          "Wann",
+          "Wie",
+          "¿Qué palabra indica izquierda?",
+          "Links",
+          "Rechts",
+          "Geradeaus",
+        ],
+        [
+          "En el mercado",
+          "“Apfel” es masculino. Como objeto directo, el artículo “ein” cambia a “einen”. Para el neutro “Brot” se mantiene “ein”.",
+          "Completa «Ich kaufe ___ Apfel».",
+          "einen",
+          "ein",
+          "eine",
+          "Completa «Ich kaufe ___ Brot».",
+          "ein",
+          "einen",
+          "eine",
+        ],
+        [
+          "Contar un viaje",
+          "Para hablar de un desplazamiento pasado usa el auxiliar “sein”. Con “ich” va “bin”. El participio de “fahren” es “gefahren”.",
+          "Completa «Ich ___ nach Berlin gefahren».",
+          "bin",
+          "habe",
+          "bist",
+          "Completa «Ich bin nach Bonn ___».",
+          "gefahren",
+          "fahren",
+          "fahre",
+        ],
+      ],
+      ja: [
+        [
+          "Saludos",
+          "Durante el día puedes decir こんにちは, konnichiwa. Por la noche al llegar usa こんばんは, konbanwa.",
+          "¿Cómo saludas durante el día?",
+          "こんにちは|konnichiwa|konnichiha|今日は",
+          "こんばんは",
+          "さようなら",
+          "¿Cómo saludas por la noche?",
+          "こんばんは|konbanwa|今晩は",
+          "こんにちは",
+          "おはよう",
+        ],
+        [
+          "Cortesía",
+          "Para dar las gracias di ありがとう, arigatou. Para llamar la atención con educación usa すみません, sumimasen.",
+          "¿Cómo das las gracias?",
+          "ありがとう|arigato|arigatou|有難う",
+          "すみません",
+          "はい",
+          "¿Cómo dices «disculpe»?",
+          "すみません|sumimasen",
+          "いいえ",
+          "ありがとう",
+        ],
+        [
+          "Contar",
+          "El uno se dice いち, ichi. El dos se dice に, ni. El tres se dice さん, san.",
+          "¿Cómo dices dos?",
+          "に|ni|二|2",
+          "いち",
+          "さん",
+          "¿Cómo dices tres?",
+          "さん|san|三|3",
+          "に",
+          "いち",
+        ],
+        [
+          "Restaurante",
+          "Agua se dice みず, mizu. Para pedir algo usa el nombre, la partícula を y ください, kudasai.",
+          "¿Cómo dices «agua»?",
+          "みず|mizu|水",
+          "パン",
+          "おちゃ",
+          "Completa «みずを ___».",
+          "ください|kudasai|下さい",
+          "はい",
+          "みず",
+        ],
+        [
+          "Pedir direcciones",
+          "“どこ”, doko, pregunta por un lugar. Estación se dice えき, eki. Para preguntar dónde está la estación di えきはどこですか.",
+          "Completa «えきは ___ ですか».",
+          "どこ|doko|何処",
+          "だれ",
+          "いつ",
+          "¿Cómo dices «estación»?",
+          "えき|eki|駅",
+          "いえ",
+          "みず",
+        ],
+        [
+          "Hablar del ayer",
+          "En japonés formal, el final ます cambia a ました, mashita, para indicar pasado. Ayer se dice きのう, kinou.",
+          "Completa «Ayer comí» con «たべ___».",
+          "ました|mashita",
+          "ます",
+          "ません",
+          "¿Cómo dices «ayer»?",
+          "きのう|kinou|kino|昨日",
+          "あした",
+          "きょう",
+        ],
+      ],
+      sql: [
+        [
+          "Leer una tabla",
+          "Una tabla tiene filas y columnas. SELECT elige columnas y FROM indica la tabla. Por ejemplo, SELECT nombre FROM alumnos.",
+          "Completa ___ nombre FROM alumnos",
+          "SELECT|selec",
+          "WHERE",
+          "ORDER BY",
+          "Completa SELECT nombre ___ alumnos",
+          "FROM|fromm",
+          "GROUP BY",
+          "SELECT",
+        ],
+        [
+          "Filtrar filas",
+          "WHERE filtra filas. Para elegir mayores de edad combina edad con el operador mayor o igual que y el número 18.",
+          "Completa SELECT * FROM alumnos ___ edad >= 18",
+          "WHERE|wer|güer",
+          "FROM",
+          "ORDER BY",
+          "Incluye también a quienes tienen 18. ¿Qué operador usas?",
+          ">=|mayor o igual|mayor o igual que",
+          ">",
+          "=",
+        ],
+        [
+          "Ordenar",
+          "ORDER BY ordena el resultado. ASC va de menor a mayor. DESC invierte el orden, por lo que aparece primero la nota más alta.",
+          "¿Qué cláusula ordena por nota?",
+          "ORDER BY|order bai",
+          "WHERE",
+          "GROUP BY",
+          "Completa para ver primero la mayor nota. ORDER BY nota ___",
+          "DESC|descendente",
+          "ASC",
+          "LIMIT",
+        ],
+        [
+          "Resumir datos",
+          "COUNT cuenta filas, AVG calcula el promedio y SUM suma valores. Puedes usar estas funciones dentro de SELECT.",
+          "Completa SELECT ___(*) FROM alumnos para contar filas.",
+          "COUNT|caunt|contar",
+          "AVG",
+          "SUM",
+          "¿Qué función calcula la nota media?",
+          "AVG|promedio|a ve ge",
+          "SUM",
+          "COUNT",
+        ],
+        [
+          "Crear grupos",
+          "GROUP BY reúne filas con la misma categoría. WHERE filtra filas antes de agrupar y HAVING filtra los grupos resultantes.",
+          "Completa SELECT curso, COUNT(*) FROM alumnos ___ curso",
+          "GROUP BY|grup bai",
+          "ORDER BY",
+          "WHERE",
+          "¿Qué cláusula filtra grupos con COUNT(*) > 5?",
+          "HAVING|javing",
+          "WHERE",
+          "FROM",
+        ],
+        [
+          "Unir tablas",
+          "INNER JOIN conserva solo las coincidencias. LEFT JOIN conserva todas las filas de la izquierda, incluso si no tienen pareja. ON define la condición de unión.",
+          "¿Qué unión conserva a los alumnos sin curso asignado si alumnos está a la izquierda?",
+          "LEFT JOIN|left yoin",
+          "INNER JOIN",
+          "CROSS JOIN",
+          "Completa JOIN cursos c ___ a.curso_id = c.id",
+          "ON",
+          "WHERE",
+          "BY",
+        ],
+      ],
+      math: [
+        [
+          "Fracciones",
+          "En tres cuartos, el cuatro indica las partes iguales del total y el tres indica cuántas tomas. Para sumar fracciones con el mismo denominador, suma solo los numeradores.",
+          "¿Cuál es el denominador de 3/4?",
+          "4|cuatro",
+          "3",
+          "7",
+          "¿Cuánto es 1/4 + 2/4?",
+          "3/4|tres cuartos",
+          "3/8",
+          "2/4",
+        ],
+        [
+          "Porcentajes",
+          "El diez por ciento es la décima parte. Divide entre diez. Para obtener el veinte por ciento duplica ese resultado.",
+          "¿Cuánto es el 10 % de 80?",
+          "8|ocho",
+          "10",
+          "4",
+          "¿Y el 20 % de 80?",
+          "16|dieciséis|dieciseis",
+          "8",
+          "20",
+        ],
+        [
+          "Proporciones",
+          "Si tres libros cuestan doce euros, divide doce entre tres para obtener el precio de un libro. Luego multiplica ese precio por la cantidad que quieras.",
+          "¿Cuánto cuesta un libro?",
+          "4|cuatro",
+          "3",
+          "6",
+          "¿Cuánto cuestan cinco libros?",
+          "20|veinte",
+          "16",
+          "24",
+        ],
+        [
+          "Áreas",
+          "Multiplica base por altura para hallar el área de un rectángulo. Un triángulo con esa misma base y altura ocupa la mitad.",
+          "Rectángulo de base 6 y altura 4. ¿Cuál es su área?",
+          "24|veinticuatro",
+          "10",
+          "12",
+          "¿Y el triángulo con esas mismas medidas?",
+          "12|doce",
+          "24",
+          "6",
+        ],
+        [
+          "Ecuaciones",
+          "Para aislar la incógnita, deshaz la operación en ambos lados. Si sumas tres, resta tres. Si multiplicas por dos, divide entre dos.",
+          "Si x + 3 = 10, ¿cuánto vale x?",
+          "7|siete",
+          "13",
+          "5",
+          "Si 2x = 18, ¿cuánto vale x?",
+          "9|nueve",
+          "16",
+          "36",
+        ],
+        [
+          "Dos operaciones",
+          "Para resolver dos veces x más cuatro igual a catorce, primero resta cuatro a ambos lados. Después divide el resultado entre dos.",
+          "En 2x + 4 = 14, ¿cuánto vale 2x?",
+          "10|diez",
+          "18",
+          "5",
+          "¿Cuánto vale x?",
+          "5|cinco",
+          "10",
+          "7",
+        ],
+      ],
+    };
+    const device = window.LessonDevice;
+    if (device) {
+      document.body.classList.add("device");
+      $("title").textContent = "Voz del dispositivo";
+    }
+    function deviceSpeechFinished(token, ok) {
+      if (token !== run) return;
+      halt();
+      if (!ok) $("notice").textContent = "Revisa los idiomas de voz instalados en Android.";
+    }
+    function deviceAnswer(token, heard) {
+      if (token !== run || page !== "quiz" || won) return;
+      halt();
+      $("notice").textContent = heard ? "" : "Sin dictado. Puedes escribir o elegir una opción.";
+      if (heard) check(heard);
+    }
+    function tutorChat() {
+      const context =
+        page === "quiz"
+          ? courses[course][0] +
+            " · " +
+            lessonData().title +
+            ". " +
+            lessonData().info +
+            " Reto: " +
+            lessonData().question
+          : "";
+      halt();
+      device.chat(context);
+    }
+    const icons = {
+      home: "M3 10 12 3l9 7v10H3z M9 20v-7h6v7",
+      chat: "M5 4h14a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 3v-3H3V6a2 2 0 012-2 M8 10v2m4-4v6m4-4v2",
+      stats: "M4 20V11m8 9V4m8 16V7",
+      right: "M9 6l6 6-6 6",
+      back: "M15 6l-6 6 6 6",
+      ok: "M5 12l5 5L20 7",
+      lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+      audio: "M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14",
+      mic: "M9 5a3 3 0 016 0v6a3 3 0 01-6 0z M5 11a7 7 0 0014 0M12 18v3",
+      star: "M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z",
+      send: "M3 11 21 3l-8 18-2-8zM11 13 21 3",
+      stop: "M6 6h12v12H6z",
+    };
+    function icon(id) {
+      return (
+        '<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="' +
+        icons[id] +
+        '"/></svg>'
+      );
+    }
+    const art = {
+      lang: '<path d="M19 17h30q5 0 5 5v17q0 5-5 5h-4v8l-10-8H19z" fill="#87bb74"/><path d="M8 6h28q5 0 5 5v17q0 5-5 5H21l-9 8v-8H8q-5 0-5-5V11q0-5 5-5" fill="#16604e"/><text x="11" y="26" font-size="17" fill="#f5ffdc">Aa</text>',
+      sql: '<path d="M8 14v28a20 8 0 0040 0V14" fill="#6b60ab"/><ellipse cx="28" cy="14" rx="20" ry="8" fill="#a59bdf"/><path d="M8 23a20 8 0 0040 0M8 33a20 8 0 0040 0" fill="none" stroke="#e1dffc" stroke-width="2.5"/>',
+      math: '<rect x="8" y="4" rx="7" width="40" height="48" fill="#cf7847"/><rect x="14" y="10" width="28" height="11" rx="3" fill="#ffedc9"/><path d="M15 30h10m-5-5v10m10-5h10m-25 9 8 8m0-8-8 8m15-6h10m-10 5h10" fill="none" stroke="#fff6db" stroke-width="2.5" stroke-linecap="round"/>',
+    };
+    const landscape =
+      '<svg viewBox="0 0 350 166" preserveAspectRatio="none" aria-hidden="true"><circle fill="#fce49b" cx="288" cy="49" r="24"/><path fill="#548d76" d="M95 166L225 82l23 12 62-33 40 16v89"/><path fill="#326e60" d="M130 166l98-59 57 5 65-31v85"/><path fill="#8ebd83" d="M125 166q100-38 225-53v53"/><path fill="#cbe697" d="M155 166q167-25 126-35t69-16q-88 12-57 15t-58 36"/><path fill="#174f42" d="M325 64l-13 34h5l-11 23h38l-10-23h4zM302 86l-8 22h4l-8 16h24l-7-16h3zM257 95l-10 25h18zM350 126l-90 40h90"/><path stroke="#c6ebbc" fill="none" stroke-width="2" d="M210 39q6-2 10 4 2-6 8-6m-4-12q5-1 8 4 3-6 8-5"/></svg>';
+    const view = $("learn"),
+      levels = ["Fundamentos", "En práctica", "Desafío"];
+    const keys = Object.keys(courses),
+      languages = keys.slice(0, 3);
+    let page = "home",
+      course = "en",
+      lesson = 0,
+      stage = 0,
+      won = false,
+      record = null,
+      reading = false,
+      run = 0,
+      canStore = true;
+    const store = { count: {}, recent: "en", auto: true, rate: 1, voice: "Gemini" };
+    try {
+      const raw = JSON.parse(localStorage.getItem("vt:learn:1") || "{}");
+      for (const k of keys)
+        store.count[k] = Number.isInteger(raw.count?.[k]) ? Math.min(12, Math.max(0, raw.count[k])) : 0;
+      if (keys.includes(raw.recent)) store.recent = raw.recent;
+      if (raw.auto === false) store.auto = false;
+      if ([0.8, 1, 1.2].includes(raw.rate)) store.rate = raw.rate;
+      if (raw.voice === "Deepgram") store.voice = raw.voice;
+    } catch {
+      canStore = false;
+    }
+    const count = (k) => store.count[k] || 0,
+      total = () => keys.reduce((n, k) => n + count(k), 0);
+    function save() {
+      try {
+        localStorage.setItem("vt:learn:1", JSON.stringify(store));
+      } catch {
+        canStore = false;
+      }
+    }
+    provider = store.voice;
+    $("voice").textContent = "Voz · " + provider;
+    const tabNames = { home: "Aprender", chat: "Conversar", stats: "Progreso" };
+    $("tabs").innerHTML = Object.entries(tabNames)
+      .map(([k, v]) => '<button data-go="' + k + '">' + icon(k) + v + "</button>")
+      .join("");
+    function tile(k) {
+      const glyph = art[k]
+        ? '<svg viewBox="0 0 56 56" aria-hidden="true">' + art[k] + "</svg>"
+        : courses[k][2];
+      return '<span class="tile ' + k + '">' + glyph + "</span>";
+    }
+    function track(n) {
+      return '<div class="track"><i style="width:' + (n / 12) * 100 + '%"></i></div>';
+    }
+    function card(k, detail) {
+      const lang = k === "lang",
+        n = count(k);
+      return (
+        '<button class="card" data-go="' +
+        (lang ? "languages" : "map") +
+        '" data-course="' +
+        k +
+        '">' +
+        tile(k) +
+        "<span><b>" +
+        (lang ? "Idiomas" : courses[k][0]) +
+        "</b><small>" +
+        (lang
+          ? "Inglés, alemán y japonés"
+          : detail
+            ? n + " de 12 retos · " + n * 10 + " XP"
+            : courses[k][3]) +
+        "</small>" +
+        (detail ? track(n) : "") +
+        "</span>" +
+        icon("right") +
+        "</button>"
+      );
+    }
+    function back(dest, title) {
+      return '<button class="back" data-go="' + dest + '">' + icon("back") + title + "</button>";
+    }
+    function routeMap() {
+      const n = count(course);
+      let html = back(
+        languages.includes(course) ? "languages" : "home",
+        languages.includes(course) ? "Idiomas" : "Aprender",
+      );
+      html +=
+        '<div class="row"><h1>' +
+        courses[course][0] +
+        "</h1><b>" +
+        n * 10 +
+        ' XP</b></div><div class="row"><small>' +
+        n +
+        " de 12 retos</small><small>" +
+        Math.round((n / 12) * 100) +
+        " %</small></div>" +
+        track(n);
+      for (let level = 0; level < 3; level++) {
+        html +=
+          '<div class="stage eyebrow">Nivel ' +
+          (level + 1) +
+          " · " +
+          levels[level] +
+          '</div><div class="trail">';
+        for (let i = level * 2; i < level * 2 + 2; i++) {
+          const done = n >= i * 2 + 2,
+            locked = n < i * 2;
+          html +=
+            '<button data-lesson="' +
+            i +
+            '" class="node ' +
+            (done ? "done" : "") +
+            '" ' +
+            (locked ? "disabled" : "") +
+            "><b>" +
+            (done ? icon("ok") : locked ? icon("lock") : i + 1) +
+            "</b><span>" +
+            units[course][i][0] +
+            "<small>" +
+            (done
+              ? "Completada · Repasar"
+              : locked
+                ? "Bloqueada"
+                : n % 2
+                  ? "Continuar · 1 de 2"
+                  : "Empezar · 2 retos") +
+            "</small></span></button>";
+        }
+        html += "</div>";
+      }
+      return html;
+    }
+    function go(dest, k) {
+      halt();
+      stop();
+      $("notice").textContent = "";
+      page = dest;
+      if (keys.includes(k)) course = k;
+      const chat = page === "chat";
+      view.hidden = chat;
+      $("scroll").hidden = !chat;
+      document.querySelector("footer").hidden = !chat;
+      for (const b of $("tabs").children)
+        b.classList.toggle("active", b.dataset.go === (tabNames[page] ? page : "home"));
+      if (chat) {
+        view.innerHTML = "";
+        show("idle", "Conversación de ejemplo");
+        return;
+      }
+      let html = "";
+      if (page === "home") {
+        const k = store.recent,
+          n = count(k);
+        html =
+          '<h1>¿Qué quieres<br>aprender hoy?</h1><button class="hero" data-go="resume" data-course="' +
+          k +
+          '">' +
+          landscape +
+          '<span class="eyebrow">' +
+          (n === 12 ? "Ruta completada" : n ? "Sigue aprendiendo" : "Primera lección") +
+          "</span><b>" +
+          courses[k][0] +
+          " · " +
+          units[k][n === 12 ? 0 : Math.floor(n / 2)][0] +
+          "</b><small>Nivel " +
+          (n === 12 ? 1 : 1 + Math.floor(n / 4)) +
+          " · 2 retos</small><strong>" +
+          (n === 12 ? "Repasar" : n ? "Continuar" : "Comenzar") +
+          ' →</strong></button><div class="row"><h2>Explora temas</h2><small>' +
+          total() * 10 +
+          " XP</small></div>" +
+          card("lang") +
+          card("sql") +
+          card("math");
+      } else if (page === "languages") {
+        html =
+          back("home", "Aprender") +
+          "<h1>¿Qué idioma quieres aprender?</h1><p>Practica por voz, escribe o elige la respuesta. Cada idioma tiene su propio mapa.</p>" +
+          languages.map((k) => card(k, true)).join("");
+      } else if (page === "map") html = routeMap();
+      else if (page === "stats") {
+        html =
+          '<h1>Tu progreso</h1><div class="stats"><div class="block"><b>' +
+          total() * 10 +
+          ' XP</b><small>Experiencia</small></div><div class="block"><b>' +
+          total() +
+          " / 60</b><small>Retos superados</small></div></div><p>" +
+          (canStore
+            ? "Guardado en este dispositivo."
+            : "El almacenamiento está bloqueado. El avance durará esta sesión.") +
+          " Cada reto nuevo suma 10 XP.</p>" +
+          keys.map((k) => card(k, true)).join("");
+      }
+      view.innerHTML = html;
+      view.scrollTop = 0;
+      if (page === "map" && count(course) >= 4)
+        view.querySelector(".node:not(:disabled):not(.done)")?.scrollIntoView({ block: "nearest" });
+    }
+    function goBack() {
+      if (["quiz", "result"].includes(page)) go("map");
+      else if (page === "map" && languages.includes(course)) go("languages");
+      else go("home");
+    }
+    function halt() {
+      run++;
+      reading = false;
+      if (device) device.stop();
+      if (record) {
+        const old = record;
+        record = null;
+        old.abort();
+      }
+      window.speechSynthesis?.cancel();
+      $("notice").textContent = "";
+      if ($("listenBtn")) {
+        $("listenBtn").classList.remove("listening");
+        $("listenBtn").innerHTML = icon("mic");
+      }
+      if ($("say")) $("say").innerHTML = icon("audio") + " Escuchar";
+    }
+    function speech(parts, manual = false) {
+      halt();
+      if (!manual && !store.auto) return;
+      const token = run,
+        engine = window.speechSynthesis;
+      const fail = () => {
+        if (token === run) {
+          halt();
+          $("notice").textContent = "Audio no disponible. Puedes seguir leyendo.";
+        }
+      };
+      if (device) {
+        reading = true;
+        if ($("say")) $("say").innerHTML = icon("stop") + " Detener";
+        device.read(JSON.stringify(parts), store.rate, token);
+        return;
+      }
+      if (!engine) return fail();
+      reading = true;
+      if ($("say")) $("say").innerHTML = icon("stop") + " Detener";
+      function next() {
+        if (token !== run) return;
+        if (!parts.length) {
+          halt();
+          return;
+        }
+        const [text, lang = "es-ES"] = parts.shift();
+        const voice = new SpeechSynthesisUtterance(text);
+        voice.lang = lang;
+        voice.rate = store.rate;
+        voice.pitch = provider === "Gemini" ? 1.03 : 0.93;
+        const list = engine.getVoices().filter((v) => v.lang.startsWith(lang.slice(0, 2)));
+        if (list.length) voice.voice = list[provider === "Deepgram" ? 1 : 0] || list[0];
+        voice.onend = next;
+        voice.onerror = fail;
+        engine.speak(voice);
+      }
+      next();
+    }
+    function lessonData() {
+      const row = units[course][lesson],
+        i = 2 + 4 * stage;
+      return {
+        title: row[0],
+        info: row[1],
+        question: row[i],
+        answers: row[i + 1].split("|"),
+        options: [row[i + 1].split("|")[0], row[i + 2], row[i + 3]],
+      };
+    }
+    let lastLessonRead = false;
+    function narrate(manual) {
+      const d = lessonData(),
+        lang = courses[course][1];
+      const parts = [];
+      if (!stage || manual || !lastLessonRead) {
+        lastLessonRead = true;
+        for (const chunk of d.info.split(/(“[^”]+”)/)) {
+          if (/[a-zA-ZÀ-žぁ-ん]/.test(chunk))
+            parts.push([chunk.replace(/[“”]/g, ""), chunk.startsWith("“") ? lang : "es-ES"]);
+        }
+      }
+      parts.push([d.question.replace(/___/g, " espacio en blanco ")]);
+      if (!stage) for (const b of view.querySelectorAll(".pick")) parts.push([b.dataset.value, lang]);
+      speech(parts, manual);
+    }
+    function startLesson(i, q) {
+      if (i < 0 || i > 5 || i * 2 > count(course)) return;
+      if (page !== "quiz" || lesson !== i) lastLessonRead = false;
+      halt();
+      $("notice").textContent = "";
+      page = "quiz";
+      lesson = i;
+      stage = q ?? (count(course) === 2 * i + 1 ? 1 : 0);
+      won = false;
+      const d = lessonData();
+      const options = [...d.options];
+      for (let j = 2; j > 0; j--) {
+        let t = Math.floor(Math.random() * (j + 1));
+        [options[t], options[j]] = [options[j], options[t]];
+      }
+      view.innerHTML =
+        back("map", "Mapa de " + courses[course][0]) +
+        '<div class="row"><span class="eyebrow">Nivel ' +
+        (1 + Math.floor(i / 2)) +
+        " · Lección " +
+        (1 + i) +
+        "</span><small>Reto " +
+        (stage + 1) +
+        ' / 2</small></div><div class="lesson"><div class="row"><b>' +
+        d.title +
+        '</b><button class="audio" id="say">' +
+        icon("audio") +
+        " Escuchar</button></div><p>" +
+        d.info +
+        "</p></div><h2>" +
+        d.question +
+        '</h2><form id="answerForm"><div class="pair"><button class="round" type="button" id="listenBtn" aria-label="Responder por voz">' +
+        icon("mic") +
+        '</button><input id="answer" autocomplete="off" maxlength="130" aria-label="Respuesta" placeholder="Escribe tu respuesta"><button class="round" type="submit" aria-label="Comprobar">' +
+        icon("send") +
+        '</button></div></form><div id="feedback" role="status" class="note"></div><div id="choices"></div><button id="hint" class="full">Dame una pista</button><button class="primary" id="next" hidden>' +
+        (stage ? "Ver resultado" : "Siguiente reto") +
+        " →</button>";
+      if (device) {
+        const ask = document.createElement("button");
+        ask.className = "ask";
+        ask.textContent = "Preguntar al tutor sobre esta lección";
+        ask.onclick = tutorChat;
+        view.append(ask);
+      }
+      options.forEach((text, j) => {
+        const b = document.createElement("button");
+        b.className = "pick";
+        b.dataset.value = text;
+        b.innerHTML = "<i>" + "ABC"[j] + "</i>";
+        b.append(text);
+        b.onclick = () => check(text);
+        $("choices").append(b);
+      });
+      if (stage) {
+        $("choices").hidden = true;
+        $("hint").textContent = "Mostrar opciones";
+      }
+      $("say").onclick = () => (reading ? halt() : narrate(true));
+      $("listenBtn").onclick = listenAnswer;
+      $("answerForm").onsubmit = (e) => {
+        e.preventDefault();
+        check($("answer").value);
+      };
+      $("answer").onfocus = () => {
+        halt();
+        $("notice").textContent = "";
+      };
+      $("hint").onclick = () => {
+        if ($("choices").hidden) {
+          $("choices").hidden = false;
+          $("hint").textContent = "Dame una pista";
+          $("choices").scrollIntoView({ block: "nearest" });
+          return;
+        }
+        hint();
+      };
+      $("next").onclick = () => (stage ? result() : startLesson(i, 1));
+      view.scrollTop = 0;
+      narrate(false);
+    }
+    const clean = (str) =>
+      str
+        .toLowerCase()
+        .normalize("NFC")
+        .trim()
+        .replace(/[¿?!¡.,、。;:“”"'’]/g, "")
+        .replace(/\s+/g, " ");
+    function hint(prefix = "") {
+      const d = lessonData(),
+        answer = d.answers[0],
+        text = prefix + (answer.length > 1 ? "Empieza por «" + answer[0] + "». " : "") + d.info;
+      $("feedback").textContent = text;
+      $("feedback").className = "note bad";
+      speech([[text]]);
+      $("feedback").scrollIntoView({ block: "nearest" });
+    }
+    function check(value) {
+      if (won || page !== "quiz") return;
+      const input = clean(value),
+        d = lessonData();
+      if (!input) {
+        $("notice").textContent = "Escribe una respuesta o toca el micrófono.";
+        return;
+      }
+      $("answer").value = value;
+      $("notice").textContent = "";
+      if (["pista", "dame una pista", "hint", "help", "hilfe", "ヒント"].includes(input)) return hint();
+      if (["repite", "explica", "repeat", "wiederholen", "もう一度"].includes(input)) return narrate(true);
+      if (!d.answers.some((x) => clean(x) === input)) {
+        hint("Prueba otra vez. ");
+        return;
+      }
+      won = true;
+      const index = lesson * 2 + stage;
+      const fresh = count(course) === index;
+      if (fresh) {
+        store.count[course] = index + 1;
+        store.recent = course;
+        save();
+      }
+      const text = "¡Correcto! " + d.answers[0] + (fresh ? " · +10 XP" : " · Repaso");
+      $("feedback").textContent = text;
+      $("feedback").className = "note good";
+      $("next").hidden = false;
+      for (const el of ["answerForm", "choices", "hint"]) $(el).hidden = true;
+      speech([
+        ["¡Muy bien!"],
+        [d.answers[0], courses[course][1]],
+        [stage ? "Lección completada." : "Vamos al siguiente reto."],
+      ]);
+      $("next").scrollIntoView({ block: "nearest" });
+    }
+    function listenAnswer() {
+      if (record) {
+        halt();
+        $("notice").textContent = "";
+        return;
+      }
+      halt();
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const fail = () => {
+        halt();
+        $("notice").textContent = "Dictado no disponible. Revisa el permiso o escribe la respuesta.";
+      };
+      if (device) {
+        $("notice").textContent = "Dictando la respuesta…";
+        device.listen(courses[course][1], run);
+        return;
+      }
+      if (!Recognition) return fail();
+      try {
+        const r = (record = new Recognition());
+        r.lang = courses[course][1];
+        r.interimResults = true;
+        r.maxAlternatives = 1;
+        $("listenBtn").classList.add("listening");
+        $("listenBtn").innerHTML = icon("stop");
+        $("notice").textContent =
+          "Te escucho · " +
+          (languages.includes(course) ? courses[course][0] : "Español") +
+          " · Pausa para enviar";
+        r.onresult = (e) => {
+          if (record !== r) return;
+          const heard = e.results[0][0].transcript;
+          $("answer").value = heard;
+          if (e.results[0].isFinal) {
+            halt();
+            $("notice").textContent = "";
+            check(heard);
+          }
+        };
+        r.onerror = () => {
+          if (record === r) fail();
+        };
+        r.onend = () => {
+          if (record === r) {
+            halt();
+            $("notice").textContent = "No se oyó la respuesta. Inténtalo de nuevo.";
+          }
+        };
+        r.start();
+      } catch {
+        fail();
+      }
+    }
+    function result() {
+      halt();
+      page = "result";
+      const n = count(course),
+        last = lesson === 5;
+      const label = last ? "¡Ruta completada!" : lesson % 2 ? "¡Nivel superado!" : "¡Lección completada!";
+      view.innerHTML =
+        '<div class="result"><div class="medal">' +
+        icon("star") +
+        '</div><span class="eyebrow">' +
+        courses[course][0] +
+        "</span><h1>" +
+        label +
+        "</h1><p>" +
+        units[course][lesson][0] +
+        ' · 2 de 2 retos</p><div class="block"><div class="row"><b>' +
+        n * 10 +
+        " XP</b><small>" +
+        n +
+        " / 12 retos</small></div>" +
+        track(n) +
+        '</div><button class="primary" ' +
+        (last ? 'data-go="stats"' : 'data-lesson="' + (lesson + 1) + '"') +
+        ">" +
+        (last ? "Ver progreso" : "Seguir con " + units[course][lesson + 1][0]) +
+        '</button><button class="full" data-go="map">Ver mapa</button></div>';
+      view.scrollTop = 0;
+      speech([[label + (last ? "" : " Continúa con " + units[course][lesson + 1][0])]]);
+    }
+    function navigate(e) {
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      const { go: dest, course: k, lesson: i } = b.dataset;
+      if (device && dest === "chat") return tutorChat();
+      if (dest === "resume") {
+        course = k;
+        startLesson(count(k) === 12 ? 0 : Math.floor(count(k) / 2));
+      } else if (dest) go(dest, k);
+      else if (i !== undefined) startLesson(Number(i));
+    }
+    view.onclick = navigate;
+    $("tabs").onclick = navigate;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && (!device || reading)) {
+        halt();
+        stop();
+      }
+    });
+    go("home");
+  </script>
+</html>

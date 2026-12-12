@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Voice Tutor</string>
+    <string name="learn">Explorar rutas de aprendizaje</string>
+    <string name="lesson_hint">Pregunta sobre la lección</string>
     <string name="settings">Ajustes</string>
     <string name="new_topic">Nuevo tema</string>
     <string name="welcome">¿Qué quieres\naprender hoy?</string>

@@ -2,6 +2,7 @@ package dev.voicetutor;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -34,7 +35,8 @@ public final class MainActivity extends Activity {
     private final Runnable timeLimit = this::send;
     private Vault vault;
     private Settings settings;
-    private Button action, voice, reset, setup;
+    private Button action, voice, reset, setup, learn;
+    private String lessonContext;
     private TextView status;
     private ScrollView scroll;
     private LinearLayout messages;
@@ -51,6 +53,8 @@ public final class MainActivity extends Activity {
         voice = findViewById(R.id.voice);
         reset = findViewById(R.id.reset);
         setup = findViewById(R.id.settings);
+        learn = findViewById(R.id.learn);
+        learn.setOnClickListener(v -> startActivityForResult(new Intent(this, LearningActivity.class), 20));
         status = findViewById(R.id.status);
         scroll = findViewById(R.id.scroll);
         messages = findViewById(R.id.messages);
@@ -73,6 +77,17 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != 20 || result != RESULT_OK || data == null) return;
+        String context = data.getStringExtra("lesson");
+        if (context == null || context.isEmpty()) return;
+        clearTopic();
+        lessonContext = context;
+        message(context, false);
+        idle();
+    }
+
     boolean configure(Settings next) {
         try {
             if (next == null) vault.clear();
@@ -84,13 +99,14 @@ public final class MainActivity extends Activity {
         boolean newProvider = next == null || settings == null || !next.base.equals(settings.base)
                 || !next.chatKey.equals(settings.chatKey) || !next.model.equals(settings.model);
         settings = next;
-        if (newProvider) clearTopic();
+        if (newProvider && (lessonContext == null || !history.isEmpty() || next == null)) clearTopic();
         else idle();
         return true;
     }
 
     private void clearTopic() {
         history.clear();
+        lessonContext = null;
         while (messages.getChildCount() > 2) messages.removeViewAt(2);
         messages.getChildAt(0).setVisibility(View.VISIBLE);
         messages.getChildAt(1).setVisibility(View.VISIBLE);
@@ -99,17 +115,19 @@ public final class MainActivity extends Activity {
 
     private void idle() {
         setup.setEnabled(true);
+        learn.setEnabled(true);
         reset.setEnabled(messages.getChildCount() > 2);
         voice.setEnabled(true);
         voice.setText(settings == null ? "Elegir voz" : "Voz · " + settings.voice);
         action.setText(settings == null ? "Configurar" : getString(R.string.talk));
         action.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.mic, 0, 0, 0);
         action.setPaddingRelative(dp(24), 0, dp(50), 0);
-        status.setText(settings == null ? R.string.setup : R.string.ready);
+        status.setText(settings == null ? R.string.setup : lessonContext == null ? R.string.ready : R.string.lesson_hint);
     }
 
     private void busy(int button, int label) {
         setup.setEnabled(false);
+        learn.setEnabled(false);
         reset.setEnabled(false);
         voice.setEnabled(false);
         action.setCompoundDrawables(null, null, null, null);
@@ -173,7 +191,8 @@ public final class MainActivity extends Activity {
         HttpsTransport current = request;
         Settings config = settings;
         List<String> context = new ArrayList<>(history);
-        worker.execute(() -> converse(current, config, context, audio));
+        String lesson = lessonContext;
+        worker.execute(() -> converse(current, config, context, audio, lesson));
     }
 
     // Only the active turn may update the conversation, including after cancellation.
@@ -183,7 +202,7 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void converse(HttpsTransport current, Settings config, List<String> context, byte[] audio) {
+    private void converse(HttpsTransport current, Settings config, List<String> context, byte[] audio, String lesson) {
         Tutor tutor = new Tutor(config, current);
         String stage = "Deepgram";
         try {
@@ -193,7 +212,8 @@ public final class MainActivity extends Activity {
                 status.setText(R.string.thinking);
             });
             stage = "IA";
-            String answer = tutor.answer(context, question);
+            String prompt = lesson == null ? question : "Lección actual: " + lesson + "\nPregunta del alumno: " + question;
+            String answer = tutor.answer(context, prompt);
             stage = config.voice;
             update(current, () -> {
                 history.add(question);

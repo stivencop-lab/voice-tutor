@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">Voice Tutor</string>
+    <string name="settings">Ajustes</string>
+    <string name="new_topic">Nuevo tema</string>
+    <string name="welcome">¿Qué quieres\naprender hoy?</string>
+    <string name="suggestion">Prueba con «¿Por qué el cielo es azul?» y luego pregunta lo que te dé curiosidad.</string>
+    <string name="talk">Hablar</string>
+    <string name="send">Enviar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="stop">Detener</string>
+    <string name="ready">Toca para preguntar</string>
+    <string name="setup">Configura tus claves para empezar</string>
+    <string name="recording">Te escucho · Máximo 60 s</string>
+    <string name="transcribing">Deepgram está transcribiendo…</string>
+    <string name="thinking">Preparando la explicación…</string>
+    <string name="playing">Escuchando al tutor</string>
+    <string name="read_error">No se pudieron leer las claves. Configúralas de nuevo.</string>
+    <string name="write_error">No se pudieron cifrar las claves en este dispositivo.</string>
+    <string name="permission">Activa el permiso de micrófono en los ajustes de Android para hablar.</string>
+    <string name="generating">Generando voz con %1$s…</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F6F0</item>
+        <item name="android:colorAccent">#006653</item>
+        <item name="android:colorPrimary">#006653</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textColorPrimary">#142F29</item>
+    </style>
+    <style name="Link" parent="android:style/Widget.Material.Button.Borderless">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#006653</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+</resources>

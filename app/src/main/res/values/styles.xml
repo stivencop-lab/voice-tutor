@@ -1,14 +1,14 @@
 <resources>
     <string name="session_only">Solo esta sesión · olvidar al cerrar la actividad</string>
     <string name="recording">Grabando · %1$s / 60 s</string>
-    <string name="app_name">Voice Tutor</string>
+    <string name="app_name">Voice Tutor ISO</string>
     <string name="read_error">No se pudieron leer las claves. Configúralas de nuevo.</string>
     <string name="write_error">No se pudieron cifrar las claves en este dispositivo.</string>
     <string name="permission">Activa el permiso de micrófono en los ajustes de Android para hablar.</string>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FAF7F2</item>
-        <item name="android:colorAccent">#006653</item>
-        <item name="android:colorPrimary">#006653</item>
+        <item name="android:windowBackground">#F2F6F5</item>
+        <item name="android:colorAccent">#08645B</item>
+        <item name="android:colorPrimary">#08645B</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

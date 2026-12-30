@@ -173,7 +173,9 @@ public class TutorTest {
             assertNotNull(new Settings(base, "m", "k", "d", "", Settings.DEEPGRAM).error());
         }
         assertNotNull(new Settings("https://a.com", "m", "k", "d", "", Settings.GEMINI).error());
-        assertNotNull(new Settings("https://a.com", "m", "k", "", "g", Settings.GEMINI).error());
+        assertNull(new Settings("https://a.com", "m", "k", "", "g", Settings.GEMINI).error());
+        assertNull(new Settings("https://a.com", "m", "k", "", "", Settings.DEVICE).error());
+        assertNotNull(new Settings("https://a.com", "m", "k", "", "", Settings.GLORIA).error());
     }
 
     @Test
@@ -207,5 +209,40 @@ public class TutorTest {
         wave[19] = (byte) 0xff;
         assertEquals(-1, VoiceSession.dataOffset(wave));
         assertEquals(-1, VoiceSession.dataOffset(bytes("RIFF")));
+    }
+
+    @Test public void groundedTutorSeparatesNotesAndQuestion() throws Exception {
+        Tutor tutor = new Tutor(settings(Settings.GLORIA), mock((url, header, credential, type, body) -> {
+            if (url.contains("/speak")) {
+                assertTrue(url.contains("aura-2-gloria-es"));
+                return bytes("RIFF");
+            }
+            JSONArray turns = json(body).getJSONArray("messages");
+            assertTrue(turns.getJSONObject(0).getString("content").contains("ISO/IEC 27001:2022"));
+            assertTrue(turns.getJSONObject(0).getString("content").contains("Ficha 6.1.3"));
+            assertEquals("¿Qué es la SoA?", turns.getJSONObject(1).getString("content"));
+            return bytes("{\"choices\":[{\"message\":{\"content\":\"Declaración de aplicabilidad\"}}]}");
+        }));
+        assertEquals("Declaración de aplicabilidad", tutor.answer(List.of(), "¿Qué es la SoA?", "Ficha 6.1.3"));
+        assertArrayEquals(bytes("RIFF"), tutor.speak("Ejemplo de audio."));
+    }
+
+    @Test
+    public void supportsStructuredContentArraysPingAndDeepgramOnlySetup() throws Exception {
+        Settings deepgramOnly = new Settings("", "", "", "dg-key", "", Settings.GLORIA);
+        assertNull(deepgramOnly.error());
+        assertTrue(deepgramOnly.useRecorder());
+        assertEquals("", deepgramOnly.host());
+
+        Settings androidWithDeepgram = new Settings("https://api.example.org/v1", "m", "k", "dg-key", "", Settings.DEVICE);
+        assertNull(androidWithDeepgram.error());
+        assertTrue(androidWithDeepgram.useRecorder());
+        assertEquals("api.example.org", androidWithDeepgram.host());
+
+        Tutor tutor = new Tutor(androidWithDeepgram, mock((url, header, credential, type, body) -> {
+            assertEquals("https://api.example.org/v1/chat/completions", url);
+            return bytes("{\"choices\":[{\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"Conexión lista.\"}]}}]}");
+        }));
+        assertEquals("Conexión lista.", tutor.ping());
     }
 }

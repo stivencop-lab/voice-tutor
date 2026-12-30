@@ -27,7 +27,7 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 abstract class Ui extends Activity {
-    static final int FOREST = 0xff114438, GOLD = 0xffffb341, CREAM = 0xfff9f6f0;
+    static final int FOREST = 0xff103d42, GOLD = 0xffffb341, CREAM = 0xfff2f6f5;
     boolean dark;
     int ink, muted, paper, card, line, soft, pine, terra, warm, onAccent;
     private Typeface heading, normal, bold;
@@ -45,10 +45,10 @@ abstract class Ui extends Activity {
         muted = dark ? 0xffb1bfb9 : 0xff53635c;
         paper = dark ? Color.BLACK : CREAM;
         card = dark ? 0xff0d1110 : Color.WHITE;
-        line = dark ? 0xff27312d : 0xffe5ded1;
-        soft = dark ? 0xff102b22 : 0xffe2f0e9;
-        pine = dark ? 0xff97e5bf : 0xff125442;
-        terra = dark ? 0xffffa584 : 0xffb84123;
+        line = dark ? 0xff27312d : 0xffdce5e2;
+        soft = dark ? 0xff102b22 : 0xffdff1ec;
+        pine = dark ? 0xff97e5bf : 0xff08635b;
+        terra = dark ? 0xffffa584 : 0xffab401e;
         warm = dark ? 0xff321d16 : 0xffffede4;
         onAccent = dark ? 0xff0c2018 : Color.WHITE;
         if (heading == null) {
@@ -200,8 +200,8 @@ abstract class Ui extends Activity {
         v.setTextSize(14);
         v.setMinWidth(0);
         v.setMinimumWidth(0);
-        v.setMinHeight(dp(46));
-        v.setMinimumHeight(dp(46));
+        v.setMinHeight(dp(48));
+        v.setMinimumHeight(dp(48));
         v.setText(value);
         v.setGravity(Gravity.CENTER);
         v.setCompoundDrawablePadding(dp(7));
@@ -226,7 +226,7 @@ abstract class Ui extends Activity {
         b.setCompoundDrawablesRelative(icon(id, fg, 22), null, null, null);
         b.setCompoundDrawablePadding(0);
         inset(b, 12, 0);
-        return place(row, b, dp(46), dp(46), 0, 6);
+        return place(row, b, dp(48), dp(48), 0, 6);
     }
 
     EditText input(String hint, String value) {
@@ -255,7 +255,7 @@ abstract class Ui extends Activity {
         check.setTextColor(ink);
         check.setTextSize(14);
         check.setTypeface(normal);
-        check.setMinHeight(dp(46));
+        check.setMinHeight(dp(48));
         check.setChecked(enabled);
         check.setButtonTintList(ColorStateList.valueOf(pine));
         check.setOnCheckedChangeListener((v, value) -> onChange.accept(value));

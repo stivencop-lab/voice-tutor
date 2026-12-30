@@ -62,27 +62,29 @@ final class SettingsDialog {
         Settings s =
                 saved != null
                         ? saved
-                        : new Settings("https://api.openai.com/v1", "", "", "", "", Settings.MILO);
-        label("Voz del tutor");
+                        : new Settings("https://api.openai.com/v1", "", "", "", "", Settings.DEVICE);
+        label("IA personalizada · compatible con OpenAI (opcional)");
+        EditText base = field("Endpoint HTTPS compatible con OpenAI", s.base, false);
+        EditText model = field("Nombre del modelo", s.model, false);
+        EditText key = field("Clave API del chat", s.chatKey, true);
+        label("Compatible con OpenAI, Groq, OpenRouter, Gemini OpenAI o tu servidor HTTPS (admite /v1 o /chat/completions). Para estudiar sin IA deja vacíos el modelo y la clave.");
+        label("Deepgram y voz del tutor · respuestas y prácticas");
         RadioGroup voices = new RadioGroup(context);
-        for (String provider : new String[] {Settings.MILO, Settings.DEEPGRAM, Settings.GEMINI}) {
+        String[] ids = {Settings.DEVICE, Settings.GLORIA, Settings.DEEPGRAM, Settings.MILO, Settings.GEMINI};
+        String[] labels = {"Android · español", "Gloria · Colombia · Deepgram",
+            "Celeste · Colombia · Deepgram", "Luciano · México · Deepgram", "Aoede · Gemini"};
+        for (int i = 0; i < ids.length; i++) {
             RadioButton radio = new RadioButton(context);
             radio.setId(View.generateViewId());
-            radio.setText(
-                    provider.equals(Settings.MILO)
-                            ? "Milo · Luciano de Deepgram"
-                            : provider.equals(Settings.GEMINI)
-                                    ? "Gemini · Aoede"
-                                    : "Deepgram · Celeste");
-            radio.setTag(provider);
+            radio.setText(labels[i]);
+            radio.setTag(ids[i]);
             voices.addView(radio);
-            if (provider.equals(s.voice)) voices.check(radio.getId());
+            if (ids[i].equals(s.voice)) voices.check(radio.getId());
         }
+        if (voices.getCheckedRadioButtonId() == -1) voices.check(voices.getChildAt(0).getId());
         form.addView(voices);
-        label(
-                "Para escuchar a Milo basta con tu clave de Deepgram. Las consultas al tutor local"
-                    + " usan el catálogo.");
-        EditText deepgram = field("Clave de Deepgram · micrófono y voz", s.deepgramKey, true);
+        EditText deepgram = field("Clave API de Deepgram · voz y dictado", s.deepgramKey, true);
+        EditText gemini = field("Clave de Gemini · voz Aoede", s.geminiKey, true);
         CheckBox temporary = new CheckBox(context);
         temporary.setText(R.string.session_only);
         temporary.setChecked(!activity.storedKeys);
@@ -91,15 +93,7 @@ final class SettingsDialog {
             label(
                     "Al usar una clave temporal se conservarán las anteriores desactivadas para el"
                         + " próximo inicio.");
-        label("Opcional · conversación con IA");
-        EditText gemini = field("Clave de Gemini · solo para su voz", s.geminiKey, true);
-        EditText base = field("URL base de la IA compatible con OpenAI", s.base, false);
-        EditText model = field("ID del modelo de chat", s.model, false);
-        EditText key = field("Clave de la IA", s.chatKey, true);
-        label(
-                "Deepgram recibe tu audio. La IA recibe la conversación y el servicio de voz recibe"
-                    + " la respuesta. Usa solo una URL de confianza. Si decides guardar las claves,"
-                    + " se cifran en el teléfono. Cada servicio puede aplicar cuotas y cargos.");
+        label("Al guardar se activan las conexiones elegidas. El chat recibe tu pregunta, hasta seis intercambios y las fichas relacionadas. La voz externa recibe el texto. Puedes activar la transcripción con Deepgram en Ajustes. Las grabaciones incluidas no usan esta clave. Usa datos ficticios y un servidor de confianza. Pueden aplicarse cargos.");
         ScrollView scroll = new ScrollView(context);
         scroll.addView(form);
         AlertDialog dialog =
@@ -121,7 +115,7 @@ final class SettingsDialog {
                                                     .getTag();
                             Settings next =
                                     new Settings(
-                                            base.getText().toString(),
+                                            Settings.endpoint(base.getText().toString()),
                                             model.getText().toString(),
                                             key.getText().toString(),
                                             deepgram.getText().toString(),
@@ -131,7 +125,7 @@ final class SettingsDialog {
                             if (error == null
                                     && saved != null
                                     && !saved.base.equals(next.base)
-                                    && saved.chatKey.equals(next.chatKey)) {
+                                    && !next.chatKey.isEmpty() && saved.chatKey.equals(next.chatKey)) {
                                 error = "Al cambiar de URL, usa una clave propia de ese servidor.";
                             }
                             if (error != null)

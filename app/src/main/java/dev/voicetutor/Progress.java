@@ -2,104 +2,35 @@ package dev.voicetutor;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
-import java.util.HashSet;
+import dev.voicetutor.Course.Lesson;
 import java.util.List;
-import java.util.Set;
 
+/** Each numeral has two graded decisions and a separate self-assessment. */
 final class Progress {
-    static final String TERMS = "CO-0.2";
+    static final String TERMS = "CO-ISO-2";
     private final SharedPreferences data;
-    private final Set<String> solved, review;
     String name, recent;
-    boolean dark, auto, sounds, cloud, explore, temporary;
-    VoiceRate rate;
+    boolean dark, auto, sounds, cloud, temporary, transcribe, continuous, introHeard;
+    int rate;
+    static final float[] SPEEDS = {.8f, .95f, 1.1f, 1.25f};
+    static final String[] RATES = {"0,8×", "0,95×", "1,1×", "1,25×"};
 
-    enum VoiceRate {
-        AUTO("Auto"),
-        SLOW("0,8×"),
-        NORMAL("1×"),
-        FAST("1,2×");
-
-        final String label;
-
-        VoiceRate(String label) {
-            this.label = label;
-        }
-
-        float forLevel(Course.Level level) {
-            return switch (this) {
-                case AUTO -> level.automaticRate();
-                case SLOW -> .8f;
-                case NORMAL -> 1f;
-                case FAST -> 1.2f;
-            };
-        }
-
-        // Earlier betas saved 1 even when the user had never touched the speed control.
-        static VoiceRate legacy(float rate) {
-            if (rate == .8f) return SLOW;
-            if (rate == 1.2f) return FAST;
-            return AUTO;
-        }
-    }
-
-    Progress(Context context) {
-        data = context.getSharedPreferences("milo", Context.MODE_PRIVATE);
-        solved = new HashSet<>(data.getStringSet("solved", new HashSet<>()));
-        review = new HashSet<>(data.getStringSet("review", new HashSet<>()));
+    Progress(Context c) {
+        data = c.getSharedPreferences("iso2022", Context.MODE_PRIVATE);
         name = data.getString("name", "");
-        recent = data.getString("recent", "en");
+        recent = data.getString("recent", "0.1");
         dark = data.getBoolean("dark", false);
         auto = data.getBoolean("auto", true);
         sounds = data.getBoolean("sounds", true);
-        explore = data.getBoolean("explore", false);
+        transcribe = data.getBoolean("transcribe", false);
         cloud = data.getBoolean("cloud", false);
-        rate = VoiceRate.legacy(data.getFloat("rate", 1f));
-        String saved = data.getString("voiceRate", "");
-        for (VoiceRate candidate : VoiceRate.values()) {
-            if (candidate.name().equals(saved)) rate = candidate;
-        }
+        continuous = data.getBoolean("continuous", false);
+        introHeard = data.getBoolean("introHeard", false);
+        rate = data.getInt("rate", 1);
     }
 
-    private LocalDate today() {
-        return LocalDate.now(ZoneId.of("America/Bogota"));
-    }
-
-    private long gap() {
-        try {
-            return ChronoUnit.DAYS.between(LocalDate.parse(data.getString("day", "")), today());
-        } catch (java.time.DateTimeException ignore) {
-            return Long.MAX_VALUE;
-        }
-    }
-
-    int streak() {
-        return gap() <= 1 ? data.getInt("streak", 0) : 0;
-    }
-
-    int daily() {
-        return gap() == 0 ? data.getInt("daily", 0) : 0;
-    }
-
-    int xp() {
-        return solved.size() * 10;
-    }
-
-    boolean accepted() {
-        return !name.isEmpty() && TERMS.equals(data.getString("terms", ""));
-    }
-
-    long acceptedAt() {
-        return data.getLong("date", 0);
-    }
-
+    boolean accepted() { return TERMS.equals(data.getString("terms", "")); }
+    long acceptedAt() { return data.getLong("date", 0); }
     void accept(String alias) {
         name = alias;
         data.edit().putString("terms", TERMS).putLong("date", System.currentTimeMillis()).apply();
@@ -107,124 +38,68 @@ final class Progress {
     }
 
     void save() {
-        data.edit()
-                .putString("recent", recent)
-                .putString("name", name)
-                .putBoolean("dark", dark)
-                .putBoolean("auto", auto)
-                .putBoolean("sounds", sounds)
-                .putBoolean("cloud", cloud && !temporary)
-                .putBoolean("explore", explore)
-                .putString("voiceRate", rate.name())
-                .putStringSet("solved", new HashSet<>(solved))
-                .putStringSet("review", new HashSet<>(review))
-                .apply();
+        data.edit().putString("name", name).putString("recent", recent)
+            .putBoolean("dark", dark).putBoolean("auto", auto).putBoolean("sounds", sounds)
+            .putBoolean("continuous", continuous).putBoolean("introHeard", introHeard)
+            .putBoolean("transcribe", transcribe && !temporary)
+            .putBoolean("cloud", cloud && !temporary).putInt("rate", rate).apply();
     }
 
-    boolean solved(Course c, int task) {
-        return solved.contains(c.id + "/" + task);
+    int section(Lesson l) { return data.getInt("section/" + l.id(), 0); }
+    void section(Lesson l, int n) {
+        if (n < 0 || n > 3) throw new IllegalArgumentException();
+        data.edit().putInt("section/" + l.id(), n).apply();
     }
 
-    boolean missed(Course c, int task) {
-        return review.contains(c.id + "/" + task);
+    void erase() { data.edit().clear().apply(); }
+
+    // Values: 0 pending, -1 needs review, 1 completed. First attempts are kept separately.
+    int status(Lesson l, int part) { return data.getInt("result/" + l.id() + "/" + part, 0); }
+    int first(Lesson l, int part) { return data.getInt("first/" + l.id() + "/" + part, 0); }
+    int attempts(Lesson l, int part) { return data.getInt("tries/" + l.id() + "/" + part, 0); }
+
+    void grade(Lesson l, int part, boolean correct) {
+        int score = correct ? 1 : -1;
+        String key = l.id() + "/" + part;
+        SharedPreferences.Editor edit = data.edit().putInt("result/" + key, score)
+            .putInt("tries/" + key, attempts(l, part) + 1);
+        if (first(l, part) == 0 && part < 2) edit.putInt("first/" + key, score);
+        edit.apply();
     }
 
-    void miss(Course c, int task) {
-        review.add(c.id + "/" + task);
-        save();
-    }
+    String note(Lesson l) { return data.getString("note/" + l.id(), ""); }
 
-    boolean correct(Course c, int task, boolean practice, boolean independent) {
-        if (independent) review.remove(c.id + "/" + task);
-        boolean earned = !practice && solved.add(c.id + "/" + task);
-        if (earned) {
-            int days = gap() == 0 ? streak() : streak() + 1;
-            data.edit()
-                    .putInt("daily", daily() + 10)
-                    .putInt("streak", days)
-                    .putString("day", today().toString())
-                    .apply();
+    void write(Lesson l, String answer) {
+        if (!note(l).equals(answer)) {
+            data.edit().putString("note/" + l.id(), answer)
+                .remove("result/" + l.id() + "/2").apply();
         }
-        save();
-        return earned;
     }
 
-    int done(Course c) {
-        int count = 0;
-        for (int n = 0; n < c.size(); n++) if (solved(c, n)) count++;
-        return count;
+    int count(Lesson l) {
+        int n = 0;
+        for (int p = 0; p < 3; p++) if (status(l, p) > 0) n++;
+        return n;
     }
 
-    int step(Course c, int unit) {
-        for (int i = 0; i < 3; i++) if (!solved(c, unit * 3 + i)) return i;
-        return 3;
+    boolean review(Lesson l) {
+        for (int p = 0; p < 3; p++) if (status(l, p) < 0) return true;
+        return false;
     }
 
-    int start(Course c) {
-        return data.getInt("start." + c.id, 0);
+    int done(List<Lesson> lessons) {
+        int n = 0;
+        for (Lesson l : lessons) if (count(l) == 3) n++;
+        return n;
     }
 
-    void choose(Course c, int level) {
-        recent = c.id;
-        data.edit().putInt("start." + c.id, level).apply();
-        save();
-    }
-
-    int next(Course c) {
-        for (int i = 0; i < c.units.size(); i++) {
-            int u = (start(c) * 2 + i) % c.units.size();
-            if (step(c, u) < 3) return u;
+    Lesson resume(Course course) {
+        Lesson last = course.get(recent);
+        if (last == null) return course.all.get(0);
+        for (int i = 0; i < course.all.size(); i++) {
+            Lesson next = course.all.get((i + last.index()) % course.all.size());
+            if (count(next) < 3) return next;
         }
-        return start(c) * 2;
-    }
-
-    boolean unlocked(Course c, int u) {
-        return explore
-                || u == 0
-                || u == next(c)
-                || u == 2 * start(c)
-                || step(c, u) > 0
-                || step(c, u - 1) == 3;
-    }
-
-    boolean imported() {
-        return data.getBoolean("imported", false);
-    }
-
-    void erase() {
-        data.edit().clear().putBoolean("imported", true).apply();
-    }
-
-    // Two challenges per unit in beta 0.1. New application tasks are never auto-credited.
-    void importBeta(JSONObject old, List<Course> courses) {
-        if (imported()) return;
-        SharedPreferences.Editor edit = data.edit();
-        if (old != null) {
-            name = old.optString("name", "").trim();
-            dark = old.optBoolean("amoled");
-            auto = old.optBoolean("auto", true);
-            sounds = old.optBoolean("sfx", true);
-            explore = old.optBoolean("freeExplore");
-            rate = VoiceRate.legacy((float) old.optDouble("rate", 1));
-            JSONObject solvedMap = old.optJSONObject("solved");
-            JSONObject levels = old.optJSONObject("start");
-            for (Course c : courses) {
-                if (c.id.equals(old.optString("recent"))) recent = c.id;
-                int level = levels == null ? 0 : levels.optInt(c.id);
-                if (level >= 0 && level < c.levels.size()) edit.putInt("start." + c.id, level);
-                JSONArray items = solvedMap == null ? null : solvedMap.optJSONArray(c.id);
-                if (items == null) continue;
-                for (int i = 0; i < items.length(); i++) {
-                    int n = items.optInt(i, -1);
-                    if (n >= 0 && n < c.units.size() * 2)
-                        solved.add(c.id + "/" + (n / 2 * 3 + n % 2));
-                }
-            }
-            edit.putString("day", old.optString("lastDay"))
-                    .putInt("streak", old.optInt("streak"))
-                    .putInt("daily", old.optInt("dailyXP"));
-            save();
-        }
-        edit.putBoolean("imported", true).apply();
+        return last;
     }
 }

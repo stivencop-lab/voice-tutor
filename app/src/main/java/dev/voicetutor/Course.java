@@ -212,10 +212,20 @@ final class Course {
         if (focus != null && explicit(question).isEmpty()) {
             String s = clean(question);
             boolean followUp = refs.isEmpty() || s.contains("este punto") || s.contains("otro ejemplo")
+                    || s.contains("esta leccion") || s.contains("este tema") || s.contains("esta ficha")
+                    || s.contains("este numeral") || s.contains("este control") || s.contains("esta pregunta")
+                    || s.contains("esta respuesta")
                     || s.matches("(un )?(resumen|pista|profundizar|mas detalle[s]?|error frecuente|explicame mas)")
-                    || s.matches(".*(que evidencia|como lo aplico|como lo demuestro|dame una pista|no entendi|en pocas palabras).*") || s.contains("esta leccion");
+                    || s.matches(".*(que evidencia|como lo aplico|como lo demuestro|dame una pista|no entendi|"
+                    + "en pocas palabras|dame un ejemplo|ponme un ejemplo|explicame mejor|otras palabras|"
+                    + "no me queda claro|hazme una pregunta|ponme una pregunta|evalua mi respuesta|"
+                    + "revisa mi respuesta|por que es correcta|por que me equivoque|como funciona esto|"
+                    + "que significa esto).*");
             if (followUp) return Collections.singletonList(focus);
-            if (!refs.contains(focus) && refs.size() < 3) refs.add(focus);
+            if (!refs.contains(focus)) {
+                if (refs.size() < 3) refs.add(focus);
+                else refs.set(2, focus);
+            }
         }
         return refs.subList(0, Math.min(3, refs.size()));
     }
@@ -225,6 +235,15 @@ final class Course {
                 + "o activa la IA en Ajustes para conversar.";
         String s = clean(question);
         Lesson l = refs.get(0);
+        if (s.contains("evalua") || s.contains("revisa mi"))
+            return "Guía de referencia para " + l.ref() + ". " + l.solution()
+                    + "\n\nActiva tu IA personalizada en Ajustes para recibir retroalimentación conversacional.";
+        if (s.contains("a fondo") || s.contains("aun mas"))
+            return l.explanation + "\n\n" + l.insight + "\n\nEjemplo práctico: " + l.example
+                    + "\n\nPara pensar: " + l.task;
+        if (s.contains("por que") && (s.contains("correcta") || s.contains("error") || s.contains("equivoque")
+                || s.contains("respuesta")))
+            return "Respuesta esperada: " + l.right() + ".\n\n" + l.explanation() + " " + l.insight();
         if (s.contains("resumen") || s.contains("pocas palabras") || s.contains("no entendi")) return l.keyIdea;
         if (s.contains("profundiza") || s.contains("mas detalle") || s.contains("error frecuente")
                 || s.contains("explicame mas")) return l.insight;
@@ -241,6 +260,8 @@ final class Course {
             Lesson b = refs.get(1);
             return l.ref() + ". " + l.explanation + "\n\n" + b.ref() + ". " + b.explanation;
         }
+        if (s.contains("hazme una pregunta") || s.contains("ponme una pregunta"))
+            return l.question + "\n\nAbre el Tablero de respuestas para practicar Concepto, Evidencia y Caso.";
         if (s.contains("pregunta") || s.contains("reto")) return l.task;
         return l.explanation;
     }

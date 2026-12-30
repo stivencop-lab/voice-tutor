@@ -226,4 +226,23 @@ public class TutorTest {
         assertEquals("Declaración de aplicabilidad", tutor.answer(List.of(), "¿Qué es la SoA?", "Ficha 6.1.3"));
         assertArrayEquals(bytes("RIFF"), tutor.speak("Ejemplo de audio."));
     }
+
+    @Test
+    public void supportsStructuredContentArraysPingAndDeepgramOnlySetup() throws Exception {
+        Settings deepgramOnly = new Settings("", "", "", "dg-key", "", Settings.GLORIA);
+        assertNull(deepgramOnly.error());
+        assertTrue(deepgramOnly.useRecorder());
+        assertEquals("", deepgramOnly.host());
+
+        Settings androidWithDeepgram = new Settings("https://api.example.org/v1", "m", "k", "dg-key", "", Settings.DEVICE);
+        assertNull(androidWithDeepgram.error());
+        assertTrue(androidWithDeepgram.useRecorder());
+        assertEquals("api.example.org", androidWithDeepgram.host());
+
+        Tutor tutor = new Tutor(androidWithDeepgram, mock((url, header, credential, type, body) -> {
+            assertEquals("https://api.example.org/v1/chat/completions", url);
+            return bytes("{\"choices\":[{\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"Conexión lista.\"}]}}]}");
+        }));
+        assertEquals("Conexión lista.", tutor.ping());
+    }
 }

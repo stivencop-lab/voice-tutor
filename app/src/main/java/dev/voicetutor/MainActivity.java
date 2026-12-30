@@ -88,7 +88,7 @@ public final class MainActivity extends Ui {
                 lesson = saved;
                 module = lesson.module();
             }
-            guide.expanded = state.getBoolean("expanded");
+            guide.setDepth(state.getInt("depth", state.getBoolean("expanded") ? 1 : 0));
             study.restore(state.getInt("part"));
             Page savedPage = Page.valueOf(state.getString("page", "HOME"));
             if (savedPage == CHAT && state.getBoolean("lessonChat"))
@@ -101,6 +101,7 @@ public final class MainActivity extends Ui {
         super.onSaveInstanceState(out);
         out.putString("page", page.name());
         out.putString("point", page == MAP ? module.lessons().get(0).id() : lesson.id());
+        out.putInt("depth", guide.depth);
         out.putBoolean("expanded", guide.expanded);
         out.putInt("part", study.part);
         if (page == CHAT) coach.saveContext(out);
@@ -110,7 +111,7 @@ public final class MainActivity extends Ui {
 
     void show(Page next) {
         if (!progress.accepted() && next != TERMS) next = WELCOME;
-        coach.detach();
+        coach.detach(next);
         if (getCurrentFocus() != null)
             getSystemService(InputMethodManager.class)
                 .hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
@@ -335,7 +336,7 @@ public final class MainActivity extends Ui {
         if (from != MAP) mapParent = from == STATS ? STATS : HOME;
         module = l.module();
         lesson = l;
-        guide.expanded = false;
+        guide.setDepth(0);
         progress.recent = l.id();
         progress.save();
         study.begin();
@@ -382,7 +383,6 @@ public final class MainActivity extends Ui {
         metric(metrics, first + "/" + attempted, "Aciertos al primer intento", pine, 0);
         metric(metrics, String.valueOf(reviewed), "Casos autoevaluados", pine, 7);
         metric(metrics, String.valueOf(review), "Fichas por reforzar", terra, 7);
-        text(content, "Cada ficha tiene dos preguntas calificadas y un caso que tú revisas. Los reintentos conservan el primer resultado.", 14, muted, 12);
         second(content, reviewOnly ? "Mostrar todos los módulos" : "Repasar errores y casos pendientes",
             R.drawable.ic_train, () -> { reviewOnly = !reviewOnly; show(STATS); });
         if (reviewOnly) {
@@ -392,8 +392,7 @@ public final class MainActivity extends Ui {
             }
             for (Lesson l : course.all) if (progress.review(l)) lessonTile(content, l, STATS);
         } else {
-            text(content, "Respuestas por módulo", 22, ink, 20);
-            text(content, "Abre un módulo y selecciona el punto para revisar tus respuestas.", 14, muted, 5);
+            text(content, "Por módulo", 22, ink, 18);
             for (Module m : course.modules) moduleTile(content, m, STATS);
         }
     }
@@ -408,11 +407,18 @@ public final class MainActivity extends Ui {
         text(content, "Ajustes", 27, ink, 9);
         LinearLayout online = panel(content, card, 13);
         text(online, "Tutor y conexiones", 21, ink, 0);
-        text(online, coach.ai() ? "IA activa · " + settings.model : "Guía local del curso", 15, pine, 7);
-        text(online, "Configura tu endpoint y la clave de tu modelo para conversar. La clave de Deepgram sirve para escuchar respuestas nuevas.", 14, muted, 6);
+        text(online, coach.ai()
+                ? "IA activa · " + settings.model + (settings.host().isEmpty() ? "" : " · " + settings.host())
+                : "Guía local del curso", 15, pine, 7);
+        if (settings != null && progress.cloud)
+            text(online, "Voz en chat y tablero · " + coach.voiceName(), 13, muted, 4);
+        text(online, "Conecta tu IA personalizada y tu clave de Deepgram.", 14, muted, 5);
         primary(online, "Conexiones y claves", R.drawable.ic_shield, this::connections);
+        if (coach.ai()) second(online, "Probar conexión IA", R.drawable.ic_chat, coach::testAi);
         if (settings != null) {
-            text(online, storedKeys ? "Claves cifradas en el dispositivo" : "Configuración temporal", 13, muted, 9);
+            if (!settings.deepgramKey.isEmpty() && !settings.onlineVoice() && progress.cloud)
+                text(online, "Deepgram listo · elige voz en Conexiones o activa el dictado abajo.", 13, pine, 8);
+            text(online, storedKeys ? "Claves cifradas en el dispositivo" : "Configuración temporal", 13, muted, 8);
             toggle(online, "Activar servicios configurados", progress.cloud, v -> {
                 progress.cloud = v;
                 progress.save();
@@ -422,15 +428,14 @@ public final class MainActivity extends Ui {
         }
         LinearLayout voices = panel(content, card, 13);
         text(voices, "Voz y velocidad", 21, ink, 0);
-        text(voices, coach.hasCourseAudio() ? "Lecciones grabadas con Gloria de Deepgram. Se reproducen sin conexión ni clave."
-                : "Esta compilación usa la voz de Android para las lecciones.", 14, muted, 7);
+        text(voices, coach.hasCourseAudio() ? "Lecciones con Gloria incluidas sin conexión."
+                : "Lectura de lecciones con voz de Android.", 14, muted, 6);
         if (settings != null && settings.useRecorder() && progress.cloud)
             toggle(voices, "Transcribir el chat con Deepgram (puede generar cargos)", progress.transcribe, value -> {
                 progress.transcribe = value;
                 progress.save();
             });
-        text(voices, "Ajusta el ritmo y prueba cómo se escucha.", 14, muted, 5);
-        speedChoices(add(voices, row(), 9));
+        speedChoices(add(voices, row(), 10));
         coach.controls(voices, false);
         guide.continuous(voices);
         toggle(voices, "Leer las respuestas del tutor en voz alta", progress.auto, v -> {
@@ -519,7 +524,7 @@ public final class MainActivity extends Ui {
                 lesson = course.all.get(0);
                 module = lesson.module();
                 mapParent = HOME;
-                guide.expanded = false;
+                guide.setDepth(0);
                 study = new Study(this);
                 show(WELCOME);
             }).show();
@@ -538,7 +543,8 @@ public final class MainActivity extends Ui {
     }
 
     @Override public void onBackPressed() {
-        if (coach.busy()) coach.stop();
+        if (coach.isLive()) coach.stopLive();
+        else if (coach.busy()) coach.stop();
         else back();
     }
 
@@ -550,7 +556,7 @@ public final class MainActivity extends Ui {
     void requestMic() { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1); }
 
     @Override protected void onStop() {
-        coach.stop();
+        coach.stopLive(false);
         chimes.stop();
         super.onStop();
     }

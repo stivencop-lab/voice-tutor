@@ -118,10 +118,15 @@ public class MainActivityTest {
             tap("1,1×");
             assertEquals(2, activity.progress.rate);
             tap("Volver a la lección");
-            tap("Profundizar");
+            tap("Explicación detallada");
+            assertEquals(1, activity.guide.depth);
             assertTrue(activity.guide.expanded);
             capture("detail");
-            tap("Ver resumen");
+            tap("Explicación aún más detallada");
+            assertEquals(2, activity.guide.depth);
+            capture("deep");
+            tap("Resumen");
+            assertEquals(0, activity.guide.depth);
             tap("Pasos");
             capture("steps");
             tap("Ejemplo");
@@ -294,8 +299,11 @@ public class MainActivityTest {
             say("Preguntar por voz", "siga");
             assertEquals(3, activity.guide.index());
             say("Hablar", "Profundiza");
+            assertEquals(1, activity.guide.depth);
             assertTrue(activity.guide.expanded);
             assertEquals(0, activity.guide.index());
+            say("Hablar", "Profundiza");
+            assertEquals(2, activity.guide.depth);
             say("Hablar", "practicar");
             assertEquals(MainActivity.Page.BOARD, activity.page);
             say("Responder", "¿Uno o dos?");
@@ -354,5 +362,68 @@ public class MainActivityTest {
         assertEquals(1, VoiceCommands.choice("la primera opción"));
         assertEquals("https://example.org/v1", Settings.endpoint("https://example.org/v1/chat/completions/"));
         assertEquals("https://example.org/v1", Settings.endpoint("https://example.org/v1/"));
+        assertEquals(VoiceCommands.RETURN, VoiceCommands.parse("volver al tablero"));
+        assertEquals(VoiceCommands.LIVE, VoiceCommands.parse("Voz en vivo"));
+        assertEquals(VoiceCommands.STOP, VoiceCommands.parse("salir de voz en vivo"));
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void multiTurnConversationAndLiveVoiceWorkCleanly() throws Exception {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            enter();
+            shadowOf(activity.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+
+            // Focus lesson is preserved even on broad follow-up questions
+            Course c = activity.course;
+            var refs = c.references("¿Cómo aplico la política en un proveedor externo de nube?", c.get("0.1"));
+            assertTrue(refs.contains(c.get("0.1")));
+            assertEquals("0.1", c.references("Hazme una pregunta sobre este tema", c.get("0.1")).get(0).id());
+
+            // Interact with board feedback -> discuss in chat -> collapsible multi-turn history -> return to board by voice
+            tap("Comenzar en 0.1");
+            tap("Tablero de respuestas  ·  0/3");
+            tap(activity.lesson.wrong());
+            tap("Hablar sobre esta respuesta");
+            assertEquals(MainActivity.Page.CHAT, activity.page);
+            tap("Preguntar");
+            tap("Dame otro ejemplo");
+            tap("Ver conversación anterior (1)");
+            assertNotNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().equals("Ocultar conversación anterior")));
+            say("Preguntar por voz", "volver al tablero");
+            assertEquals(MainActivity.Page.BOARD, activity.page);
+
+            // Live voice mode: launch from lesson, speak question, verify live panel & voice exit
+            tap("Volver a la explicación");
+            tap("Voz en vivo");
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(MainActivity.Page.CHAT, activity.page);
+            assertTrue(activity.coach.isLive());
+            var listener = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+            android.os.Bundle results = new android.os.Bundle();
+            listener.triggerOnReadyForSpeech(results);
+            capture("live");
+            results.putStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION,
+                    new java.util.ArrayList<>(java.util.Collections.singletonList("¿Qué evidencia pediría?")));
+            listener.triggerOnResults(results);
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue(activity.coach.isLive());
+            assertNotNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().contains(activity.lesson.evidence())));
+            // Barge-in while Milo speaks or is idle -> say "salir" exits live mode cleanly
+            say(activity.coach.busy() ? "Interrumpir y hablar" : "Hablar ahora", "salir");
+            assertFalse(activity.coach.isLive());
+
+            // Custom AI + Deepgram key together expose AI test button and Deepgram STT toggle
+            var custom = new Settings("https://custom.ai.example/v1", "custom-model", "ai-key", "dg-key", "", Settings.DEVICE);
+            assertTrue(activity.configure(custom, false));
+            tap("Ajustes");
+            assertEquals(MainActivity.Page.SETTINGS, activity.page);
+            assertNotNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().equals("Probar conexión IA")));
+            assertNotNull(find(activity.root, v -> v instanceof CheckBox cb
+                    && cb.getText().toString().contains("Transcribir el chat con Deepgram")));
+        }
     }
 }

@@ -63,12 +63,12 @@ final class SettingsDialog {
                 saved != null
                         ? saved
                         : new Settings("https://api.openai.com/v1", "", "", "", "", Settings.DEVICE);
-        label("Modelo de IA · opcional");
+        label("IA personalizada · compatible con OpenAI (opcional)");
         EditText base = field("Endpoint HTTPS compatible con OpenAI", s.base, false);
         EditText model = field("Nombre del modelo", s.model, false);
-        EditText key = field("Clave del chat", s.chatKey, true);
-        label("Admite la URL base con /v1 o la ruta completa con /chat/completions. Para estudiar sin IA deja vacíos el modelo y la clave del chat.");
-        label("Voz de las respuestas y prácticas");
+        EditText key = field("Clave API del chat", s.chatKey, true);
+        label("Compatible con OpenAI, Groq, OpenRouter, Gemini OpenAI o tu servidor HTTPS (admite /v1 o /chat/completions). Para estudiar sin IA deja vacíos el modelo y la clave.");
+        label("Deepgram y voz del tutor · respuestas y prácticas");
         RadioGroup voices = new RadioGroup(context);
         String[] ids = {Settings.DEVICE, Settings.GLORIA, Settings.DEEPGRAM, Settings.MILO, Settings.GEMINI};
         String[] labels = {"Android · español", "Gloria · Colombia · Deepgram",
@@ -83,8 +83,8 @@ final class SettingsDialog {
         }
         if (voices.getCheckedRadioButtonId() == -1) voices.check(voices.getChildAt(0).getId());
         form.addView(voices);
-        EditText deepgram = field("Clave API de Deepgram · voz del tutor", s.deepgramKey, true);
-        EditText gemini = field("Clave de Gemini · voz", s.geminiKey, true);
+        EditText deepgram = field("Clave API de Deepgram · voz y dictado", s.deepgramKey, true);
+        EditText gemini = field("Clave de Gemini · voz Aoede", s.geminiKey, true);
         CheckBox temporary = new CheckBox(context);
         temporary.setText(R.string.session_only);
         temporary.setChecked(!activity.storedKeys);

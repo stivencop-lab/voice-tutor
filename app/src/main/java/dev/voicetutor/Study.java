@@ -124,6 +124,10 @@ final class Study {
                 + right + ". " + why + " " + voiceHint();
         ui.coach.interactive(panel, hint, audio);
         ui.second(panel, "Volver a intentar", R.drawable.ic_train, this::retry);
+        ui.second(panel, "Hablar sobre esta respuesta", R.drawable.ic_chat,
+                () -> ui.coach.discuss(l, BOARD,
+                        ok ? "Dame otro ejemplo práctico de " + l.ref()
+                                : "¿Por qué es correcta la respuesta esperada en " + l.ref() + "?"));
     }
 
     private void option(LinearLayout panel, int number, String text, boolean right) {
@@ -199,7 +203,7 @@ final class Study {
         LinearLayout box = ui.panel(ui.content, ui.card, 12);
         ui.text(box, l.task(), 18, ui.ink, 0);
         ui.coach.listenButton(box, l.task());
-        ui.text(box, "Explica qué observas, cómo actuarías y qué comprobarías. Usa datos ficticios.", 14, ui.muted, 7);
+        ui.text(box, "Usa datos ficticios.", 13, ui.muted, 6);
         answer = ui.response(box, "Escribe o dicta tu respuesta", ui.progress.note(l), 1200);
         ui.coach.controls(box, true);
         Button compare = ui.primary(box, "Comparar con la guía", R.drawable.ic_ok, () -> {
@@ -217,7 +221,7 @@ final class Study {
         ui.text(guide, l.solution(), 15, ui.ink, 7);
         ui.coach.listenButton(guide, l.solution());
         ui.text(guide, "Autoevaluación", 16, ui.pine, 12);
-        ui.text(guide, "¿Tu propuesta resuelve el caso y explica cómo verificarlo? Elige cómo te fue. Tu valoración se registra aparte de los aciertos.", 14, ui.ink, 5);
+        ui.text(guide, "¿Tu propuesta resuelve el caso y cómo verificarlo?", 14, ui.ink, 5);
         ui.primary(guide, "Lo pude resolver", R.drawable.ic_ok, () -> assess(l, true));
         ui.add(guide, ui.button("Necesito reforzar", R.drawable.ic_hint, ui.card, ui.terra, () -> assess(l, false)), 8);
         if (ui.coach.ai()) ui.second(guide, "Pedir revisión con IA", R.drawable.ic_chat,

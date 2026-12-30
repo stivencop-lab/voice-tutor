@@ -6,8 +6,8 @@ Curso en español para estudiar ISO/IEC 27001:2022 y su adopción colombiana con
 
 1. Revisa los términos y pulsa **Empezar el curso**. El apodo es opcional.
 2. Selecciona **Comenzar en 0.1** o busca por tema o código en **Ruta**. Escribe **8.2** para estudiar la evaluación de riesgos durante la operación, o **A.8.2** para consultar accesos privilegiados.
-3. Pulsa **Escuchar lección** para oír la explicación, los tres pasos, el ejemplo y la evidencia con una pregunta. Cada sección se puede repetir. **Retomar bloque** vuelve al inicio de la sección en pausa. Al cambiar la velocidad se repite el bloque actual.
-4. Abre **Tablero de respuestas**. En **Concepto** elige una respuesta y revisa el motivo. En **Evidencia** escoge la muestra más pertinente. En **Caso** escribe o dicta una propuesta, compárala con la guía y evalúa tu respuesta. Puedes pedir al tutor una revisión adicional si configuraste la IA.
+3. Cada lección avanza en cuatro partes limpias (**Idea**, **Pasos**, **Ejemplo** y **Reto**) sin sobrecargar la pantalla. En **Idea** puedes avanzar en tres niveles progresivos: **Resumen**, **Explicación detallada** y **Explicación aún más detallada** (con matices, páginas de ICONTEC/ISO, punto relacionado y botón para profundizar en vivo con Milo). Pulsa **Escuchar** para oír la parte visible (con las narraciones de Gloria incluidas sin conexión ni clave, o Android como respaldo), **Hablar** para comandos rápidos («siga», «repita», «más despacio», «dame un ejemplo», «profundiza», «practicar») o **Voz en vivo** para activar la conversación turno a turno (con interrupción al toque y salida con «salir»). Consulta **Guía de voz** para probar los comandos y ajustar el ritmo o la lectura continua.
+4. Abre **Tablero de respuestas**. En **Concepto** elige o dicta («opción uno» / «opción dos») una respuesta, revisa el motivo o pulsa **Hablar sobre esta respuesta** para conversarlo con Milo. En **Evidencia** escoge la muestra más pertinente. En **Caso** escribe o dicta una propuesta, compárala con la guía y evalúa tu respuesta. Puedes pedir al tutor una revisión adicional si configuraste tu IA.
 5. Consulta **Tablero** para ver avances, aciertos al primer intento y casos autoevaluados. Abre un módulo para revisar cada respuesta o filtra las fichas que necesitan refuerzo.
 
 El curso tiene 14 módulos, 146 fichas y 438 actividades. De ellas, 292 son de opción múltiple y 146 son casos abiertos con autoevaluación. El indicador de aciertos usa solo las preguntas cerradas intentadas y conserva el primer intento. Una ficha se completa con los dos aciertos y el caso marcado como resuelto. Si cambias el texto del caso, debes evaluarlo otra vez. Las respuestas se guardan por dispositivo.
@@ -37,11 +37,11 @@ Fuentes de consulta complementaria
 
 La lectura usa por defecto una voz en español del teléfono, con preferencia por voces instaladas y por Colombia. Si falta una voz, instala los datos de español en la configuración de síntesis de Android. El dictado depende del servicio de reconocimiento disponible. El sistema puede necesitar Internet.
 
-**Tutor** permite buscar explicaciones y ejemplos de las fichas sin claves. Para una conversación generativa, abre **Ajustes → Conexiones y claves**, escribe la URL base HTTPS de tu servicio compatible con OpenAI, el identificador del modelo y su clave. La app añade la ruta `/chat/completions` y espera texto en `choices[0].message.content`. Puedes dejar la voz de Android seleccionada. Tras guardar, prueba con «Compara los numerales 6.1.2 y 8.2». Si el servidor falla, la pregunta permanece disponible para reintentar.
+**Tutor** permite buscar explicaciones y ejemplos de las fichas sin claves y mantener conversaciones contextualizadas sobre cada lección o actividad del tablero. Para conversación generativa, abre **Ajustes → Conexiones y claves**, escribe la URL HTTPS de tu servicio compatible con OpenAI (admite base `/v1` o ruta completa `/chat/completions`), el identificador del modelo y su clave. Puedes verificar la configuración con **Probar conexión IA** y probar preguntas como «Compara los numerales 6.1.2 y 8.2». Si el servidor falla, la pregunta permanece disponible para reintentar.
 
-Puedes escoger voces externas de [Deepgram](https://developers.deepgram.com/docs/tts-models) o Gemini. La narración se sintetiza a petición. Para la primera opción usa tu clave de Deepgram. Para la segunda usa la clave de Gemini. La herramienta de voz elegida recibe el texto a leer, y si falla se intenta continuar con el motor del teléfono. El botón **Probar voz** permite comprobar la configuración.
+Las 146 lecciones y la guía de voz pueden empaquetarse con grabaciones fijas de Gloria (`aura-2-gloria-es`) para reproducirse sin conexión ni clave. Para respuestas nuevas del tutor y prácticas en vivo, puedes elegir voces externas de [Deepgram](https://developers.deepgram.com/docs/tts-models) (Gloria, Celeste o Luciano) o Gemini (Aoede) con tu propia clave API, o mantener la voz del teléfono. Si fallan las voces externas, la app continúa con el motor de Android. El botón **Probar voz** permite comprobar la configuración.
 
-Al pulsar **Preguntar por voz** se envía la pregunta reconocida al terminar. Si eliges voz externa y añades la clave de Deepgram, el chat usa ese proveedor para transcribir al pulsar **Enviar audio** o al llegar a 60 segundos. El tablero siempre usa dictado de Android y te deja revisar antes de enviar. El permiso de micrófono se pide al hablar.
+Al pulsar **Preguntar por voz** se envía la pregunta reconocida al terminar. Si añades tu clave de Deepgram, puedes activar en **Ajustes** la transcripción con Deepgram Nova-3 para el chat (envía el audio al pulsar **Enviar audio** o al llegar a 60 segundos). En lecciones y tablero, Android reconoce comandos y dictado localmente. El permiso de micrófono se pide al hablar.
 
 La IA recibe la pregunta, hasta seis intercambios y hasta tres fichas relacionadas. Al consultar desde el tablero también recibe el ejercicio y su guía. Las fichas se seleccionan mediante búsqueda local por código, tema y palabras clave. Los enlaces mostrados corresponden al contexto y no validan por sí solos lo que dice el modelo. Comprueba los requisitos en la norma.
 
@@ -51,9 +51,20 @@ Usa únicamente situaciones ficticias. Evita datos de pacientes, credenciales y 
 
 ## Desarrollo y verificación
 
-Para mantener las fichas, cada encabezado empieza con `@` y contiene código de módulo, título y descripción. Cada fila de contenido tiene 15 campos separados por barras verticales. En orden son código, página ICONTEC, página ISO, título, explicación, ejemplo, evidencia, pregunta, respuesta válida, distractor, tres pasos, caso y respuesta de referencia. Conserva los códigos para mantener el progreso asociado.
+Para mantener las fichas, cada encabezado empieza con `@` y contiene código de módulo, título y descripción. Cada fila de contenido tiene 18 campos separados por barras verticales. En orden son código, página ICONTEC, página ISO, título, explicación, ejemplo, evidencia, pregunta, respuesta válida, distractor, tres pasos, caso, respuesta de referencia, idea central, matiz clave (`Fíjate en esto`) y punto relacionado. Conserva los códigos para mantener el progreso asociado.
 
-Compila con JDK 17, Android SDK 35 y Build Tools 35.0.0. En Windows usa `gradlew.bat`.
+Para sintetizar localmente los 736 audios de Gloria y empaquetarlos sin incluir ninguna clave API en el repositorio ni en la APK:
+
+```sh
+bash tools/guiones.sh
+python3 tools/narrar.py plan
+DEEPGRAM_API_KEY="tu_clave_temporal" python3 tools/narrar.py record
+python3 tools/narrar.py package
+./gradlew clean assembleDebug testDebugUnitTest lintDebug
+python3 tools/narrar.py verify
+```
+
+Compila con JDK 17+, Android SDK 35 y Build Tools 35.0.0. En Windows usa `gradlew.bat`.
 
 ```sh
 ./gradlew clean assembleDebug testDebugUnitTest lintDebug

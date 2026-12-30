@@ -55,6 +55,8 @@ final class VoiceSession {
     private MediaRecorder recorder;
     private File recording;
     private long started;
+    private boolean autoSend, heardSpeech;
+    private int speechTicks, silentTicks;
     private MediaPlayer player;
     private HttpsTransport request;
     private Settings config;
@@ -212,10 +214,15 @@ final class VoiceSession {
 
                         @Override
                         public void onError(int error) {
-                            if (recognizer == current)
+                            if (recognizer != current) return;
+                            if (error == SpeechRecognizer.ERROR_NO_MATCH
+                                    || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                                finish("silence", "");
+                            } else {
                                 fail(
                                         "No pude escucharte. Revisa el dictado de Android o escribe"
                                                 + " tu respuesta.");
+                            }
                         }
 
                         @Override
@@ -246,9 +253,12 @@ final class VoiceSession {
     }
 
     @SuppressWarnings("deprecation")
-    void record(Settings settings, int id) {
+    void record(Settings settings, boolean sendOnSilence, int id) {
         begin(id);
         config = settings;
+        autoSend = sendOnSilence;
+        heardSpeech = false;
+        speechTicks = silentTicks = 0;
         try {
             recording = File.createTempFile("question-", ".m4a", activity.getCacheDir());
             recorder = new MediaRecorder();
@@ -276,6 +286,8 @@ final class VoiceSession {
     private void releaseRecorder() {
         ui.removeCallbacks(timeLimit);
         ui.removeCallbacks(meter);
+        autoSend = heardSpeech = false;
+        speechTicks = silentTicks = 0;
         if (recorder != null) recorder.release();
         recorder = null;
         if (recording != null) recording.delete();
@@ -286,8 +298,22 @@ final class VoiceSession {
         if (recorder == null) return;
         try {
             long seconds = (SystemClock.elapsedRealtime() - started) / 1000;
-            int volume = (int) Math.sqrt(recorder.getMaxAmplitude() / 50.0);
+            int amplitude = recorder.getMaxAmplitude();
+            int volume = (int) Math.sqrt(amplitude / 50.0);
             emit("meter", Math.max(1, volume) + "," + seconds);
+            if (autoSend) {
+                if (amplitude > 900) {
+                    speechTicks++;
+                    if (speechTicks >= 2) heardSpeech = true;
+                    silentTicks = 0;
+                } else if (heardSpeech) {
+                    silentTicks++;
+                    if (silentTicks >= 18) {
+                        send();
+                        return;
+                    }
+                }
+            }
             ui.postDelayed(meter, 90);
         } catch (RuntimeException e) {
             fail("No se pudo medir el audio.");
@@ -318,6 +344,11 @@ final class VoiceSession {
                 "IA",
                 tutor -> tutor.answer(prior, text, sources),
                 answer -> finish("reply", answer));
+    }
+
+    void ping(Settings settings, int id) {
+        begin(id);
+        submit(settings, "IA", Tutor::ping, reply -> finish("pong", reply));
     }
 
     void speak(Settings settings, String text, float speed, int id) {
@@ -444,9 +475,8 @@ final class VoiceSession {
                         try {
                             p.setPlaybackParams(
                                     new PlaybackParams().setPitch(1f).setSpeed(speed));
-                        } catch (
-                                IllegalArgumentException
-                                        ignored) { // Some players only support normal speed.
+                        } catch (IllegalArgumentException | IllegalStateException ignored) {
+                            // Some players only support normal speed.
                         }
                         p.start();
                         if (wav != null) samplePlayback(p, wav, dataOffset(wav));

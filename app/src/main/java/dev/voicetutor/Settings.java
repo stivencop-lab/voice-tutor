@@ -16,7 +16,16 @@ final class Settings {
     boolean onlineVoice() { return !DEVICE.equals(voice); }
 
     boolean useRecorder() {
-        return !deepgramKey.isEmpty() && !DEVICE.equals(voice);
+        return !deepgramKey.isEmpty();
+    }
+
+    String host() {
+        try {
+            String host = URI.create(base).getHost();
+            return host == null ? "" : host;
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
     }
 
     String label() {
@@ -50,18 +59,20 @@ final class Settings {
     }
 
     String error() {
-        try {
-            URI uri = URI.create(base);
-            if (!"https".equals(uri.getScheme())
-                    || uri.getHost() == null
-                    || uri.getUserInfo() != null
-                    || uri.getQuery() != null
-                    || uri.getFragment() != null
-                    || base.endsWith("/chat/completions")) {
-                return "Usa la URL base HTTPS, sin /chat/completions, credenciales ni parámetros.";
+        if (hasChat() || !base.isEmpty()) {
+            try {
+                URI uri = URI.create(base);
+                if (!"https".equals(uri.getScheme())
+                        || uri.getHost() == null
+                        || uri.getUserInfo() != null
+                        || uri.getQuery() != null
+                        || uri.getFragment() != null
+                        || base.endsWith("/chat/completions")) {
+                    return "Usa la URL base HTTPS, sin /chat/completions, credenciales ni parámetros.";
+                }
+            } catch (IllegalArgumentException e) {
+                return "Revisa la URL base de la IA.";
             }
-        } catch (IllegalArgumentException e) {
-            return "Revisa la URL base de la IA.";
         }
         if (model.isEmpty() != chatKey.isEmpty())
             return "Para el chat añade tanto el modelo como su clave.";

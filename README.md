@@ -1,50 +1,63 @@
-# Voice Tutor · Android nativo
+# Voice Tutor ISO · Android
 
-Versión de prueba 0.2.1. Milo es un búho tutor animado con Android Canvas. Las pantallas, los controles de voz y los ejercicios usan Java y Android Views. El APK incluye [el catálogo](app/src/main/assets/courses.json), ilustraciones vectoriales, las fuentes Fraunces y Plus Jakarta Sans y sus licencias OFL. Funciona desde Android 8.1.
+Curso en español para estudiar ISO/IEC 27001:2022 y su adopción colombiana con Milo. Funciona desde Android 8.1. Esta edición usa el identificador `dev.voicetutor.iso` y se instala junto a la aplicación general. Tus datos de la otra aplicación quedan separados.
 
-## Una primera vuelta
+## Para empezar
 
-1. Elige un apodo y revisa los [términos para Colombia](app/src/main/assets/terminos.txt). El perfil, la fecha de aceptación y el progreso se guardan en el teléfono.
-2. Abre **Idiomas → Inglés de EE. UU. → B1 → Anécdotas de viaje**. Escucha la explicación, toca el ejemplo y pulsa **Ponerme a prueba**. Primero eliges, después recuerdas sin opciones y por último resuelves una situación nueva.
-3. Abre **Practicar** para responder a los seis retos de un nivel en otro orden. Los errores y las preguntas con pista vuelven al final sin opciones. En idiomas también hay **Dictado a ciegas**, con dos frases por nivel y reproducción lenta.
-4. Pulsa **Hablar** para iniciar una conversación o **Milo** para pedir ayuda con un reto. El modo local utiliza el catálogo. Puedes escribir o dictar. Pulsa **Nuevo tema** para eliminar el contexto.
-5. Desde **Ajustes** personaliza el apodo, AMOLED, sonidos, lectura y velocidad. La opción **Eliminar mis datos** borra las preferencias, los aciertos, la aceptación y las conexiones.
+1. Revisa los términos y pulsa **Empezar el curso**. El apodo es opcional.
+2. Selecciona **Comenzar en 0.1** o busca por tema o código en **Ruta**. Escribe **8.2** para estudiar la evaluación de riesgos durante la operación, o **A.8.2** para consultar accesos privilegiados.
+3. Pulsa **Escuchar lección** para oír la explicación, los tres pasos, el ejemplo y la evidencia con una pregunta. Cada sección se puede repetir. **Retomar bloque** vuelve al inicio de la sección en pausa. Al cambiar la velocidad se repite el bloque actual.
+4. Abre **Tablero de respuestas**. En **Concepto** elige una respuesta y revisa el motivo. En **Evidencia** escoge la muestra más pertinente. En **Caso** escribe o dicta una propuesta, compárala con la guía y evalúa tu respuesta. Puedes pedir al tutor una revisión adicional si configuraste la IA.
+5. Consulta **Tablero** para ver avances, aciertos al primer intento y casos autoevaluados. Abre un módulo para revisar cada respuesta o filtra las fichas que necesitan refuerzo.
 
-Hay nueve cursos en cuatro temas, 60 lecciones y 180 retos. Cada acierto nuevo en la ruta suma 10 XP. Los repasos, las prácticas y los dictados no duplican puntos. Los niveles son orientativos. Se comparan variantes de respuesta previstas, sin ejecutar código ni calificar pronunciación. Puede haber otras respuestas válidas.
+El curso tiene 14 módulos, 146 fichas y 438 actividades. De ellas, 292 son de opción múltiple y 146 son casos abiertos con autoevaluación. El indicador de aciertos usa solo las preguntas cerradas intentadas y conserva el primer intento. Una ficha se completa con los dos aciertos y el caso marcado como resuelto. Si cambias el texto del caso, debes evaluarlo otra vez. Las respuestas se guardan por dispositivo.
 
-## Saludo y velocidad de lectura
+## Temario y fuentes
 
-El inicio saluda por el apodo guardado con la hora local del teléfono. La mañana comienza a las 05:00, la tarde a las 12:00 y la noche a las 18:00. El saludo se actualiza al regresar y cuando cambia el reloj o la zona horaria. Para mostrarlo no se necesita acceso a la ubicación ni se envía el apodo a los proveedores.
+| Bloque | Contenido |
+| --- | --- |
+| 0.1, 0.2 y 1 a 3 | Fundamentos, alcance de la norma, referencias y vocabulario |
+| 4 y 5 | Contexto, alcance del sistema, política y responsabilidades |
+| 6 y 7 | Evaluación y tratamiento de riesgos, declaración de aplicabilidad, objetivos, cambios y apoyo |
+| 8 a 10 | Operación, medición, auditoría, revisión por la dirección, mejora y acción correctiva |
+| Anexo A | Introducción, panorama de cuatro grupos y 93 fichas individuales. Hay 37 controles organizacionales, 8 de personas, 14 físicos y 34 tecnológicos |
+| Cierre | Anexo B informativo de la edición colombiana y orientación bibliográfica |
 
-En **Ajustes → La voz de Milo**, la opción **Auto** usa 1,08× en A1, A1+ y N1, 1,12× en A2, B1 y N2 y 1,15× en niveles superiores. Las opciones fijas de 0,8×, 1× y 1,2× se mantienen en todos los niveles. **Más lento** reduce el ritmo solo para esa repetición del dictado.
+La [guía del curso](app/src/main/assets/iso27001.txt) usa explicaciones originales y situaciones ficticias. Los pasos, casos, porcentajes y ejemplos de evidencia ilustran formas de aplicación. Para determinar los requisitos consulta tu ejemplar autorizado. Es un apoyo independiente para estudiar la edición de 2022, sin incorporar enmiendas posteriores ni otorgar certificación.
 
-Al actualizar, la velocidad base anterior de 1× pasa a Auto. Se conservan las selecciones anteriores de 0,8× y 1,2×. Puedes escuchar el resultado con **Probar voz**.
+Las páginas cuentan desde la portada de los archivos de estudio. La primera referencia corresponde al PDF de ICONTEC de 27 páginas y la segunda al de ISO de 26 páginas. Pueden variar en otras copias. En la tabla del anexo se usa el prefijo A para distinguir los controles de los numerales del cuerpo de la norma. Para entender la selección de controles revisa el numeral 6.1.3.
 
-## Cómo probar la voz de Milo
+Fuentes de consulta complementaria
 
-Las voces instaladas en el dispositivo leen lecciones y ejemplos. La disponibilidad varía según idioma y motor. El reconocimiento y la síntesis del sistema pueden necesitar red. Al escuchar, Milo reacciona al nivel del micrófono. Al reproducir audio de proveedores, sigue la amplitud de la señal PCM. La síntesis del sistema usa una animación durante la lectura.
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+- [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html)
+- [Nota de prácticas de auditoría sobre el Anexo A](https://committee.iso.org/files/live/sites/jtc1sc27/files/resources/ISO-IECJTC1-SC27-WG1_N3297_Auditing%20Practices%20Note%20-%20Annex%20A.pdf)
 
-1. Abre **Ajustes → Conexiones y claves** y selecciona **Milo · Luciano de Deepgram**. Para probar la voz solo necesitas una [clave de Deepgram](https://console.deepgram.com/). Deja **Solo esta sesión** activado, guarda y pulsa **Probar voz**. También puedes seleccionar [Celeste](https://developers.deepgram.com/docs/tts-models).
-2. Para habilitar el chat con IA añade el modelo, la clave del proveedor y la URL base HTTPS compatible con OpenAI. El cliente añade `/chat/completions`, usa Bearer y lee `choices[0].message.content`. La opción [Gemini Aoede](https://ai.google.dev/gemini-api/docs/speech-generation) requiere además la clave de Gemini.
-3. En **Conversar** pulsa **Hablar** y después **Enviar audio**. Al llegar a 60 segundos se envía automáticamente. Puedes descartar la grabación antes del envío. El proveedor de transcripción es Deepgram Nova-3 en español. Los ejercicios y dictados de idiomas usan los servicios del teléfono.
+## Hablar, escuchar y hacer preguntas
 
-En línea, Deepgram recibe el audio enviado y el proveedor de voz recibe el texto que va a leer. Si activas la IA de chat, recibe la consulta, el nivel, el reto vinculado y hasta seis intercambios previos. Cancelar no retira datos ya enviados. Los proveedores pueden cobrar por uso. Consulta sus condiciones y cuotas.
+La lectura usa por defecto una voz en español del teléfono, con preferencia por voces instaladas y por Colombia. Si falta una voz, instala los datos de español en la configuración de síntesis de Android. El dictado depende del servicio de reconocimiento disponible. El sistema puede necesitar Internet.
 
-Las claves temporales se mantienen en memoria durante la actividad. Al desmarcar **Solo esta sesión** se cifran con Android Keystore y AES-GCM. No publiques claves. Usa credenciales con permisos y duración limitados. Eliminar una clave del teléfono no la revoca en el proveedor.
+**Tutor** permite buscar explicaciones y ejemplos de las fichas sin claves. Para una conversación generativa, abre **Ajustes → Conexiones y claves**, escribe la URL base HTTPS de tu servicio compatible con OpenAI, el identificador del modelo y su clave. La app añade la ruta `/chat/completions` y espera texto en `choices[0].message.content`. Puedes dejar la voz de Android seleccionada. Tras guardar, prueba con «Compara los numerales 6.1.2 y 8.2». Si el servidor falla, la pregunta permanece disponible para reintentar.
 
-## Actualizar desde la beta 0.1
+Puedes escoger voces externas de [Deepgram](https://developers.deepgram.com/docs/tts-models) o Gemini. La narración se sintetiza a petición. Para la primera opción usa tu clave de Deepgram. Para la segunda usa la clave de Gemini. La herramienta de voz elegida recibe el texto a leer, y si falla se intenta continuar con el motor del teléfono. El botón **Probar voz** permite comprobar la configuración.
 
-Al instalar sobre la beta anterior con la misma firma, un [importador aislado](app/src/main/java/dev/voicetutor/BetaImport.java) intenta recuperar el almacenamiento local antiguo mediante un WebView sin interfaz, sin red y sin puente Java. Las nuevas instalaciones y la interfaz no lo usan. Los retos antiguos conservan los puntos y el nuevo tercer reto de cada lección queda pendiente. Se vuelven a solicitar los términos y las conexiones en línea se activan de forma explícita.
+Al pulsar **Preguntar por voz** se envía la pregunta reconocida al terminar. Si eliges voz externa y añades la clave de Deepgram, el chat usa ese proveedor para transcribir al pulsar **Enviar audio** o al llegar a 60 segundos. El tablero siempre usa dictado de Android y te deja revisar antes de enviar. El permiso de micrófono se pide al hablar.
 
-La página de términos toma como referencia la [Ley 1581 de 2012](https://normograma.crcom.gov.co/crc/compilacion/docs/ley_1581_2012.htm), la [Ley 1480 de 2011](https://normograma.crcom.gov.co/crc/compilacion/docs/ley_1480_2011.htm) y la [Ley 527 de 1999](https://normograma.crcom.gov.co/crc/compilacion/docs/ley_0527_1999.htm). La beta está pensada para prueba personal. Antes de ofrecer un servicio que trate datos de terceros hacen falta los datos del responsable, un canal privado de atención y revisión jurídica.
+La IA recibe la pregunta, hasta seis intercambios y hasta tres fichas relacionadas. Al consultar desde el tablero también recibe el ejercicio y su guía. Las fichas se seleccionan mediante búsqueda local por código, tema y palabras clave. Los enlaces mostrados corresponden al contexto y no validan por sí solos lo que dice el modelo. Comprueba los requisitos en la norma.
 
-## Compilar y verificar
+## Privacidad y uso en capacitación
 
-Usa JDK 17, Android SDK 35 y Build Tools 35.0.0. En Windows sustituye `./gradlew` por `gradlew.bat`.
+Usa únicamente situaciones ficticias. Evita datos de pacientes, credenciales y documentos internos en el chat y los ejercicios. El perfil y el tablero permanecen en el dispositivo. El historial del tutor permanece en memoria. **Nuevo tema** lo limpia. Las claves son temporales por defecto. Si decides guardarlas se cifran con Android Keystore. Los proveedores pueden cobrar por uso. Revisa los [términos](app/src/main/assets/terminos.txt). Para un despliegue colectivo, administra el acceso al modelo mediante un servidor de tu organización con credenciales individuales. No distribuyas una clave común dentro del APK.
+
+## Desarrollo y verificación
+
+Para mantener las fichas, cada encabezado empieza con `@` y contiene código de módulo, título y descripción. Cada fila de contenido tiene 15 campos separados por barras verticales. En orden son código, página ICONTEC, página ISO, título, explicación, ejemplo, evidencia, pregunta, respuesta válida, distractor, tres pasos, caso y respuesta de referencia. Conserva los códigos para mantener el progreso asociado.
+
+Compila con JDK 17, Android SDK 35 y Build Tools 35.0.0. En Windows usa `gradlew.bat`.
 
 ```sh
-./gradlew clean assembleDebug testDebugUnitTest lintDebug assembleRelease
+./gradlew clean assembleDebug testDebugUnitTest lintDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Las pruebas de Robolectric generan imágenes en `app/build/reports/screens/`. Las pruebas de proveedores usan respuestas simuladas y no consumen cuota. Verifica en un teléfono la actualización, el sonido, el micrófono, las voces disponibles, los permisos y la cancelación durante una llamada real. La compilación de distribución requiere una firma privada de producción.
+Las pruebas usan Robolectric y respuestas simuladas de proveedores. Generan capturas en `app/build/reports/screens/`. Verifica micrófono, altavoz, voces instaladas, permisos y cuotas en el equipo de destino. Las versiones de prueba de diferentes compilaciones pueden llevar firmas de depuración distintas. Para actualizaciones continuas usa una firma de distribución estable y privada.

@@ -296,7 +296,7 @@ final class Coach {
     void chat() {
         LinearLayout content = ui.content;
         ui.text(content, "Pregúntale a Milo", 26, ui.ink, 7);
-        ui.text(content, ai() ? "IA conectada · " + ui.settings.model : "Guía local · búsqueda en las fichas", 13, ui.pine, 5);
+        ui.text(content, ai() ? "IA configurada · " + ui.settings.model : "Guía local · búsqueda en las fichas", 13, ui.pine, 5);
         if (context != null)
             ui.second(content, "Volver a " + context.ref(), R.drawable.ic_back, this::leaveChat);
         if (history.isEmpty()) {

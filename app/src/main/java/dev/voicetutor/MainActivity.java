@@ -65,7 +65,7 @@ public final class MainActivity extends Ui {
         super.onCreate(state);
         course = new Course(asset("iso27001.txt"));
         progress = new Progress(this);
-        lesson = course.resume(progress);
+        lesson = progress.resume(course);
         module = lesson.module();
         pending = progress.name;
         vault = new Vault(this);

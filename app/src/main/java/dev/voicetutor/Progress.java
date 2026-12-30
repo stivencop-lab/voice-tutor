@@ -7,10 +7,10 @@ import java.util.List;
 
 /** Each numeral has two graded decisions and a separate self-assessment. */
 final class Progress {
-    static final String TERMS = "CO-ISO-1";
+    static final String TERMS = "CO-ISO-2";
     private final SharedPreferences data;
     String name, recent;
-    boolean dark, auto, sounds, cloud, temporary;
+    boolean dark, auto, sounds, cloud, temporary, transcribe, continuous, introHeard;
     int rate;
     static final float[] SPEEDS = {.8f, .95f, 1.1f, 1.25f};
     static final String[] RATES = {"0,8×", "0,95×", "1,1×", "1,25×"};
@@ -22,7 +22,10 @@ final class Progress {
         dark = data.getBoolean("dark", false);
         auto = data.getBoolean("auto", true);
         sounds = data.getBoolean("sounds", true);
+        transcribe = data.getBoolean("transcribe", false);
         cloud = data.getBoolean("cloud", false);
+        continuous = data.getBoolean("continuous", false);
+        introHeard = data.getBoolean("introHeard", false);
         rate = data.getInt("rate", 1);
     }
 
@@ -37,7 +40,15 @@ final class Progress {
     void save() {
         data.edit().putString("name", name).putString("recent", recent)
             .putBoolean("dark", dark).putBoolean("auto", auto).putBoolean("sounds", sounds)
+            .putBoolean("continuous", continuous).putBoolean("introHeard", introHeard)
+            .putBoolean("transcribe", transcribe && !temporary)
             .putBoolean("cloud", cloud && !temporary).putInt("rate", rate).apply();
+    }
+
+    int section(Lesson l) { return data.getInt("section/" + l.id(), 0); }
+    void section(Lesson l, int n) {
+        if (n < 0 || n > 3) throw new IllegalArgumentException();
+        data.edit().putInt("section/" + l.id(), n).apply();
     }
 
     void erase() { data.edit().clear().apply(); }

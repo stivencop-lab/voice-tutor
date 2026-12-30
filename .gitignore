@@ -6,3 +6,6 @@ local.properties
 *.jks
 *.keystore
 .env*
+
+app/src/main/assets/narraciones/
+__pycache__/

@@ -10,8 +10,14 @@ android {
         applicationId "dev.voicetutor.iso"
         minSdk 27
         targetSdk 35
-        versionCode 5
-        versionName '1.0.0-iso-beta.1'
+        versionCode 6
+        versionName '1.1.0-iso-beta.2'
+    }
+
+    androidResources { noCompress += "mp3" }
+
+    buildTypes {
+        debug { applicationIdSuffix ".guiada" }
     }
 
     testOptions.unitTests.includeAndroidResources = true

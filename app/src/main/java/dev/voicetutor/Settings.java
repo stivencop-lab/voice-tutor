@@ -43,6 +43,12 @@ final class Settings {
         this.voice = voice;
     }
 
+    static String endpoint(String url) {
+        String value = url.trim().replaceAll("/+$", "");
+        return value.endsWith("/chat/completions")
+                ? value.substring(0, value.length() - "/chat/completions".length()) : value;
+    }
+
     String error() {
         try {
             URI uri = URI.create(base);

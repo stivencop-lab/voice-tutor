@@ -63,12 +63,12 @@ final class SettingsDialog {
                 saved != null
                         ? saved
                         : new Settings("https://api.openai.com/v1", "", "", "", "", Settings.DEVICE);
-        label("Tutor con IA · opcional");
-        EditText base = field("URL base HTTPS compatible con OpenAI", s.base, false);
+        label("Modelo de IA · opcional");
+        EditText base = field("Endpoint HTTPS compatible con OpenAI", s.base, false);
         EditText model = field("Nombre del modelo", s.model, false);
         EditText key = field("Clave del chat", s.chatKey, true);
-        label("Para usar solo el curso, deja vacíos el modelo y su clave.");
-        label("Voz para lecciones y respuestas");
+        label("Admite la URL base con /v1 o la ruta completa con /chat/completions. Para estudiar sin IA deja vacíos el modelo y la clave del chat.");
+        label("Voz de las respuestas y prácticas");
         RadioGroup voices = new RadioGroup(context);
         String[] ids = {Settings.DEVICE, Settings.GLORIA, Settings.DEEPGRAM, Settings.MILO, Settings.GEMINI};
         String[] labels = {"Android · español", "Gloria · Colombia · Deepgram",
@@ -83,7 +83,7 @@ final class SettingsDialog {
         }
         if (voices.getCheckedRadioButtonId() == -1) voices.check(voices.getChildAt(0).getId());
         form.addView(voices);
-        EditText deepgram = field("Clave de Deepgram · voz y dictado en el chat", s.deepgramKey, true);
+        EditText deepgram = field("Clave API de Deepgram · voz del tutor", s.deepgramKey, true);
         EditText gemini = field("Clave de Gemini · voz", s.geminiKey, true);
         CheckBox temporary = new CheckBox(context);
         temporary.setText(R.string.session_only);
@@ -93,7 +93,7 @@ final class SettingsDialog {
             label(
                     "Al usar una clave temporal se conservarán las anteriores desactivadas para el"
                         + " próximo inicio.");
-        label("Al guardar se activan las conexiones elegidas. El chat recibe tu pregunta, hasta seis intercambios y las fichas relacionadas. La voz externa recibe el texto. Con voz externa y clave de Deepgram, el chat envía la grabación al transcribir o al llegar a 60 segundos. Usa datos ficticios y un servidor de confianza. Pueden aplicarse cargos.");
+        label("Al guardar se activan las conexiones elegidas. El chat recibe tu pregunta, hasta seis intercambios y las fichas relacionadas. La voz externa recibe el texto. Puedes activar la transcripción con Deepgram en Ajustes. Las grabaciones incluidas no usan esta clave. Usa datos ficticios y un servidor de confianza. Pueden aplicarse cargos.");
         ScrollView scroll = new ScrollView(context);
         scroll.addView(form);
         AlertDialog dialog =
@@ -115,7 +115,7 @@ final class SettingsDialog {
                                                     .getTag();
                             Settings next =
                                     new Settings(
-                                            base.getText().toString(),
+                                            Settings.endpoint(base.getText().toString()),
                                             model.getText().toString(),
                                             key.getText().toString(),
                                             deepgram.getText().toString(),

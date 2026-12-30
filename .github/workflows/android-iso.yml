@@ -2,14 +2,25 @@ name: Android ISO 27001
 on:
   push:
     branches: [feat/iso-27001-2022]
-    paths: ['app/**', 'gradle/**', 'settings.gradle', '.github/workflows/android-iso.yml']
+    paths: ['app/**', 'tools/**', 'gradle/**', 'settings.gradle', '.github/workflows/android-iso.yml']
   workflow_dispatch:
+    inputs:
+      narrar:
+        description: Generar las grabaciones pendientes de Gloria con un máximo estimado de USD 5
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
+concurrency:
+  group: curso-iso-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 55
+    env:
+      NARRAR: ${{ github.ref == 'refs/heads/feat/iso-27001-2022' && (inputs.narrar || startsWith(github.event.head_commit.message, '[grabar-iso] ')) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -21,20 +32,49 @@ jobs:
       - name: Preparar Android 35
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-      - name: Compilar y probar
-        run: ./gradlew --no-daemon --continue assembleDebug testDebugUnitTest lintDebug
+      - name: Validar guiones y estimar consumo sin llamar a Deepgram
+        run: |
+          bash tools/guiones.sh
+          python3 tools/narrar.py plan
+      - name: Pruebas y revisión de Android
+        run: ./gradlew --no-daemon --continue testDebugUnitTest lintDebug
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: informes
           path: app/build/reports/
           retention-days: 7
-      - name: Verificar firma del APK de prueba
+      - name: Recuperar grabaciones de esta edición
+        if: env.NARRAR == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: build/aura-2-gloria-es
+          key: gloria-iso-v1-${{ hashFiles('build/guiones.tsv') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gloria-iso-v1-${{ hashFiles('build/guiones.tsv') }}-
+      - name: Grabar únicamente los fragmentos pendientes
+        id: grabacion
+        if: env.NARRAR == 'true'
+        env:
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+        run: python3 tools/narrar.py record
+      - name: Guardar avances para evitar volver a pagar en un reintento
+        if: always() && env.NARRAR == 'true' && hashFiles('build/aura-2-gloria-es/reservados.txt') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: build/aura-2-gloria-es
+          key: gloria-iso-v1-${{ hashFiles('build/guiones.tsv') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Incluir las 736 grabaciones en la aplicación
+        if: env.NARRAR == 'true'
+        run: python3 tools/narrar.py package
+      - name: Compilar y verificar firma y grabaciones
         run: |
+          ./gradlew --no-daemon assembleDebug
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          if [ "$NARRAR" = "true" ]; then python3 tools/narrar.py verify; fi
       - uses: actions/upload-artifact@v5
         with:
-          name: voice-tutor-debug
+          name: ${{ env.NARRAR == 'true' && 'voice-tutor-gloria' || 'voice-tutor-debug' }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

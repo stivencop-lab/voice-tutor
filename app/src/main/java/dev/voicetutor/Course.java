@@ -23,7 +23,8 @@ final class Course {
     }
     record Lesson(int index, Module module, String id, String ntc, String iso, String title,
                   String explanation, String example, String evidence, String question,
-                  String right, String wrong, String[] steps, String task, String solution) {
+                  String right, String wrong, String[] steps, String task, String solution,
+                  String keyIdea, String insight, String related) {
         boolean control() { return id.startsWith("A.") && id.lastIndexOf('.') > 1; }
 
         String kind() {
@@ -43,15 +44,15 @@ final class Course {
 
         String[] narration() {
             return new String[]{
-                ref() + ". " + title + ". " + explanation,
-                "Para llevarlo a la práctica. " + String.join(" ", steps),
-                "Veamos un ejemplo. " + example,
-                "Una evidencia posible. " + evidence + " Ahora piensa en esta pregunta. " + question
+                ref() + ". " + title + ". " + keyIdea,
+                "Paso uno. " + steps[0] + " Dos. " + steps[1] + " Tres. " + steps[2],
+                "Por ejemplo. " + example + " Ahora tú. " + task,
+                "Una evidencia posible. " + evidence + " " + question
             };
         }
 
         String context() {
-            return reference() + "\n" + explanation + "\nGuía de aplicación. " + String.join(" ", steps)
+            return reference() + "\n" + keyIdea + "\n" + explanation + "\n" + insight + "\nGuía de aplicación. " + String.join(" ", steps)
                     + "\nEjemplo ficticio. " + example + "\nEvidencia ilustrativa. " + evidence;
         }
     }
@@ -71,14 +72,14 @@ final class Course {
                 modules.add(group);
                 continue;
             }
-            if (group == null || p.length != 15 || byId.containsKey(p[0]))
+            if (group == null || p.length != 18 || byId.containsKey(p[0]))
                 throw new IllegalArgumentException("Ficha inválida " + p[0]);
             Lesson l = new Lesson(all.size(), group, p[0], p[1], p[2], p[3], p[4], p[5],
-                    p[6], p[7], p[8], p[9], Arrays.copyOfRange(p, 10, 13), p[13], p[14]);
+                    p[6], p[7], p[8], p[9], Arrays.copyOfRange(p, 10, 13), p[13], p[14], p[15], p[16], p[17]);
             group.lessons.add(l);
             byId.put(l.id, l);
             all.add(l);
-            index.put(l, new String[] {clean(l.title), clean(l.explanation),
+            index.put(l, new String[] {clean(l.title), clean(l.explanation + " " + l.keyIdea + " " + l.insight),
                     clean(l.example + " " + l.evidence + " " + l.task + " " + String.join(" ", l.steps))});
         }
         if (all.isEmpty()) throw new IllegalArgumentException("Falta el temario.");
@@ -211,7 +212,8 @@ final class Course {
         if (focus != null && explicit(question).isEmpty()) {
             String s = clean(question);
             boolean followUp = refs.isEmpty() || s.contains("este punto") || s.contains("otro ejemplo")
-                    || s.equals("que evidencia pediria") || s.contains("esta leccion");
+                    || s.matches("(un )?(resumen|pista|profundizar|mas detalle[s]?|error frecuente|explicame mas)")
+                    || s.matches(".*(que evidencia|como lo aplico|como lo demuestro|dame una pista|no entendi|en pocas palabras).*") || s.contains("esta leccion");
             if (followUp) return Collections.singletonList(focus);
             if (!refs.contains(focus) && refs.size() < 3) refs.add(focus);
         }
@@ -223,6 +225,10 @@ final class Course {
                 + "o activa la IA en Ajustes para conversar.";
         String s = clean(question);
         Lesson l = refs.get(0);
+        if (s.contains("resumen") || s.contains("pocas palabras") || s.contains("no entendi")) return l.keyIdea;
+        if (s.contains("profundiza") || s.contains("mas detalle") || s.contains("error frecuente")
+                || s.contains("explicame mas")) return l.insight;
+        if (s.contains("pista")) return l.steps[0];
         if (s.contains("ejemplo") || s.contains("caso")) {
             if (s.contains("otro")) return l.task + "\n\n" + l.solution;
             return l.example;
@@ -236,13 +242,15 @@ final class Course {
             return l.ref() + ". " + l.explanation + "\n\n" + b.ref() + ". " + b.explanation;
         }
         if (s.contains("pregunta") || s.contains("reto")) return l.task;
-        return l.explanation + "\n\n" + l.example;
+        return l.explanation;
     }
 
     static String spoken(String text) {
-        return text.replace("ISO/IEC", "ISO IEC").replace("SGSI", "ese ge ese i")
+        return text.replace("¿Qué es un SGSI?", "¿Qué es un sistema de gestión de seguridad de la información?")
+                .replace("Un sistema de gestión de seguridad de la información (SGSI) cuida", "El SGSI cuida")
+                .replace("ISO/IEC", "ISO i e ce").replace("Anexo SL", "anexo ese ele").replace("SGSI", "ese ge ese i")
                 .replace("SoA", "ese o a").replace("27001", "veintisiete mil uno").replaceAll("A[.](?=[0-9])", "A punto ")
                 .replaceAll("(?<=\\d)[.](?=\\d)", " punto ").replaceAll("[*#_\u0060]", "")
-                .replace("?.", "?").replaceAll("\\s+", " ").trim();
+                .replace("?.", "?").replace("..", ".").replaceAll("\\s+", " ").trim();
     }
 }

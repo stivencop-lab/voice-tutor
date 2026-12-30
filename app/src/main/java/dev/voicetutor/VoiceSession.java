@@ -2,6 +2,7 @@ package dev.voicetutor;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.media.MediaDataSource;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
@@ -41,6 +42,7 @@ final class VoiceSession {
     }
 
     private final Activity activity;
+    private final java.util.Set<String> clips = new java.util.HashSet<>();
     private final Events events;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -61,6 +63,12 @@ final class VoiceSession {
     VoiceSession(Activity activity, Events events) {
         this.activity = activity;
         this.events = events;
+        try {
+            String[] files = activity.getAssets().list(CourseAudio.DIR);
+            if (files != null) java.util.Collections.addAll(clips, files);
+        } catch (IOException ignored) {
+            // Developer builds can run without the voice pack.
+        }
     }
 
     private void begin(int id) {
@@ -384,6 +392,23 @@ final class VoiceSession {
         ui.postDelayed(() -> samplePlayback(source, wav, offset), 55);
     }
 
+    boolean hasCourseAudio() { return clips.contains("voz.txt"); }
+
+    boolean bundled(String script, float speed, int id) {
+        if (!hasCourseAudio()) return false;
+        String file = CourseAudio.filename(script);
+        if (!clips.contains(file)) return false;
+        begin(id);
+        player = new MediaPlayer();
+        try (AssetFileDescriptor fd = activity.getAssets().openFd(CourseAudio.DIR + "/" + file)) {
+            player.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            prepare(speed, null);
+        } catch (IOException | RuntimeException e) {
+            fail("No se pudo reproducir la grabación incluida.");
+        }
+        return true;
+    }
+
     private void play(byte[] wav, float speed) {
         player = new MediaPlayer();
         try {
@@ -405,34 +430,38 @@ final class VoiceSession {
                             return count;
                         }
                     });
-            player.setOnPreparedListener(
-                    p -> {
-                        if (p == player) {
-                            emit("speaking", "");
-                            try {
-                                p.setPlaybackParams(
-                                        new PlaybackParams().setPitch(1f).setSpeed(speed));
-                            } catch (
-                                    IllegalArgumentException
-                                            ignored) { // Some players only support normal speed.
-                            }
-                            p.start();
-                            samplePlayback(p, wav, dataOffset(wav));
-                        }
-                    });
-            player.setOnCompletionListener(
-                    p -> {
-                        if (p == player) finish("end", "");
-                    });
-            player.setOnErrorListener(
-                    (p, what, extra) -> {
-                        if (p == player) fail("No se pudo reproducir la voz.");
-                        return true;
-                    });
-            player.prepareAsync();
-        } catch (RuntimeException e) {
+            prepare(speed, wav);
+        } catch (IOException | RuntimeException e) {
             fail("Formato de audio no compatible.");
         }
+    }
+
+    private void prepare(float speed, byte[] wav) throws IOException {
+        player.setOnPreparedListener(
+                p -> {
+                    if (p == player) {
+                        emit("speaking", "");
+                        try {
+                            p.setPlaybackParams(
+                                    new PlaybackParams().setPitch(1f).setSpeed(speed));
+                        } catch (
+                                IllegalArgumentException
+                                        ignored) { // Some players only support normal speed.
+                        }
+                        p.start();
+                        if (wav != null) samplePlayback(p, wav, dataOffset(wav));
+                    }
+                });
+        player.setOnCompletionListener(
+                p -> {
+                    if (p == player) finish("end", "");
+                });
+        player.setOnErrorListener(
+                (p, what, extra) -> {
+                    if (p == player) fail("No se pudo reproducir la voz.");
+                    return true;
+                });
+        player.prepareAsync();
     }
 
     void stop() {

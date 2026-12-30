@@ -103,16 +103,32 @@ public class MainActivityTest {
             tap("Comenzar en 0.1");
             assertEquals("0.1", activity.lesson.id());
             capture("lesson");
-            tap("Escuchar lección");
+            tap("Escuchar");
             assertTrue(activity.coach.busy());
             tap("Pausar");
             assertFalse(activity.coach.busy());
-            tap("Retomar bloque");
+            tap("Retomar");
             assertTrue(activity.coach.busy());
             tap("Pausar");
+            tap("Guía de voz");
+            capture("voice");
+            tap("Escuchar guía");
+            assertTrue(activity.coach.busy());
+            tap("Detener");
             tap("1,1×");
             assertEquals(2, activity.progress.rate);
-            tap("Resolver actividades");
+            tap("Volver a la lección");
+            tap("Profundizar");
+            assertTrue(activity.guide.expanded);
+            capture("detail");
+            tap("Ver resumen");
+            tap("Pasos");
+            capture("steps");
+            tap("Ejemplo");
+            capture("example");
+            tap("Reto");
+            capture("challenge");
+            tap("Tablero de respuestas  ·  0/3");
             capture("board");
             tap(activity.lesson.wrong());
             assertTrue(activity.progress.review(activity.lesson));
@@ -172,6 +188,11 @@ public class MainActivityTest {
                 assertTrue(l.ntc().length() > 0);
                 assertEquals(l.id().equals("B"), l.iso().isEmpty());
                 assertEquals(3, l.steps().length);
+                assertNotNull(course.get(l.related()));
+                assertNotEquals(l.id(), l.related());
+                assertTrue(l.keyIdea().length() >= 30);
+                assertTrue(l.insight().length() >= 50);
+                assertTrue(Course.spoken(CourseAudio.detail(l)).length() < 1800);
                 assertTrue(l.task().length() > 30);
                 assertTrue(l.solution().length() > 30);
                 for (String block : l.narration()) {
@@ -239,5 +260,99 @@ public class MainActivityTest {
             p.erase();
             assertTrue(new Progress(activity).note(c.get("0.1")).isEmpty());
         }
+    }
+
+    private void say(String button, String phrase) {
+        tap(button);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        var listener = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+        android.os.Bundle results = new android.os.Bundle();
+        listener.triggerOnReadyForSpeech(results);
+        results.putStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION,
+                new java.util.ArrayList<>(java.util.Collections.singletonList(phrase)));
+        listener.triggerOnResults(results);
+        assertTrue(listener.isDestroyed());
+    }
+
+    @Test public void guidedVoiceAndAnswerBoardRespectContext() {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            enter();
+            shadowOf(activity.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+            tap("Comenzar en 0.1");
+            say("Hablar", "Milo, siga por favor.");
+            assertEquals(1, activity.guide.index());
+            say("Hablar", "Más despacio");
+            assertEquals(0, activity.progress.rate);
+            assertEquals(1, activity.guide.index());
+            say("Hablar", "Dame un ejemplo");
+            assertEquals(2, new Progress(activity).section(activity.lesson));
+            say("Hablar", "¿Qué evidencia pediría?");
+            assertEquals(MainActivity.Page.CHAT, activity.page);
+            assertNotNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().contains(activity.lesson.evidence())));
+            say("Preguntar por voz", "siga");
+            assertEquals(3, activity.guide.index());
+            say("Hablar", "Profundiza");
+            assertTrue(activity.guide.expanded);
+            assertEquals(0, activity.guide.index());
+            say("Hablar", "practicar");
+            assertEquals(MainActivity.Page.BOARD, activity.page);
+            say("Responder", "¿Uno o dos?");
+            assertEquals(0, activity.progress.attempts(activity.lesson, 0));
+            View first = find(activity.root, v -> v.getContentDescription() != null
+                    && v.getContentDescription().toString().startsWith("Opción 1."));
+            assertNotNull(first);
+            boolean right = first.getContentDescription().toString().contains(activity.lesson.right());
+            say("Responder", right ? "La primera" : "Opción dos");
+            assertEquals(1, activity.progress.first(activity.lesson, 0));
+            activity.study.heard("dos");
+            assertEquals(1, activity.progress.attempts(activity.lesson, 0));
+            say("Hablar", "siga");
+            assertEquals(1, activity.study.part);
+            tap("Caso");
+            say("Dictar respuesta", "Siga");
+            assertEquals("Siga", field().getText().toString());
+            assertEquals(2, activity.study.part);
+            assertEquals(0, activity.progress.status(activity.lesson, 2));
+        }
+    }
+
+    @Test public void lessonVoicePackCoversAllPartsIndependentlyOfChatKeys() {
+        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
+            activity = ctrl.get();
+            var lines = CourseAudio.scripts(activity.course);
+            assertEquals(736, lines.size());
+            int bytes = 0;
+            java.util.Set<String> names = new java.util.HashSet<>();
+            for (String script : lines.values()) {
+                bytes += Course.spoken(script).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+                assertTrue(names.add(CourseAudio.filename(script)));
+                assertEquals(CourseAudio.filename(script), CourseAudio.filename(Course.spoken(script)));
+            }
+            assertTrue(bytes <= 166666);
+            assertFalse(activity.coach.ai());
+            assertFalse(activity.progress.transcribe);
+            if (activity.coach.hasCourseAudio()) {
+                for (String file : names) {
+                    try (var fd = activity.getAssets().openFd(CourseAudio.DIR + "/" + file)) {
+                        assertTrue(fd.getLength() > 2400);
+                    } catch (java.io.IOException e) { fail(file); }
+                }
+            }
+        }
+    }
+
+    @Test public void voiceCommandsAreExactAndScoped() {
+        assertEquals(VoiceCommands.NEXT, VoiceCommands.parse("Continúa."));
+        assertEquals(VoiceCommands.REPEAT, VoiceCommands.parse("¡Milo, repita!"));
+        assertEquals(VoiceCommands.QUESTION, VoiceCommands.parse("¿Por qué pide que siga el procedimiento?"));
+        assertEquals(VoiceCommands.QUESTION, VoiceCommands.parse("¿Qué es la disponibilidad?"));
+        assertEquals(VoiceCommands.QUESTION, VoiceCommands.parse("Dame un ejemplo de A.5.9"));
+        assertEquals(0, VoiceCommands.choice("opción uno o dos"));
+        assertEquals(2, VoiceCommands.choice("elijo la opción 2"));
+        assertEquals(1, VoiceCommands.choice("la primera opción"));
+        assertEquals("https://example.org/v1", Settings.endpoint("https://example.org/v1/chat/completions/"));
+        assertEquals("https://example.org/v1", Settings.endpoint("https://example.org/v1/"));
     }
 }

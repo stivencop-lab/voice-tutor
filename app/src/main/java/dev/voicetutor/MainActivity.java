@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public final class MainActivity extends Ui {
-    enum Page { WELCOME, TERMS, HOME, MAP, LESSON, BOARD, CHAT, STATS, SETTINGS }
+    enum Page { WELCOME, TERMS, HOME, MAP, LESSON, VOICE, BOARD, CHAT, STATS, SETTINGS }
 
     final Chimes chimes = new Chimes();
     private Vault vault;
@@ -49,6 +49,7 @@ public final class MainActivity extends Ui {
     private TextView progressBadge;
     Coach coach;
     Study study;
+    final LessonGuide guide = new LessonGuide(this);
 
     String asset(String file) {
         try (InputStream in = getAssets().open(file);
@@ -87,6 +88,7 @@ public final class MainActivity extends Ui {
                 lesson = saved;
                 module = lesson.module();
             }
+            guide.expanded = state.getBoolean("expanded");
             study.restore(state.getInt("part"));
             Page savedPage = Page.valueOf(state.getString("page", "HOME"));
             if (savedPage == CHAT && state.getBoolean("lessonChat"))
@@ -99,6 +101,7 @@ public final class MainActivity extends Ui {
         super.onSaveInstanceState(out);
         out.putString("page", page.name());
         out.putString("point", page == MAP ? module.lessons().get(0).id() : lesson.id());
+        out.putBoolean("expanded", guide.expanded);
         out.putInt("part", study.part);
         if (page == CHAT) coach.saveContext(out);
     }
@@ -120,7 +123,8 @@ public final class MainActivity extends Ui {
             case TERMS -> terms();
             case HOME -> home();
             case MAP -> map();
-            case LESSON -> details();
+            case LESSON -> guide.show();
+            case VOICE -> guide.help();
             case BOARD -> study.show();
             case STATS -> stats();
             case CHAT -> coach.chat();
@@ -130,7 +134,7 @@ public final class MainActivity extends Ui {
 
     private void header() {
         boolean full = page != WELCOME && page != TERMS;
-        if (page == MAP || page == LESSON || page == BOARD || page == TERMS || page == CHAT)
+        if (page == MAP || page == VOICE || page == LESSON || page == BOARD || page == TERMS || page == CHAT)
             circle(bar, R.drawable.ic_back, "Volver", soft, pine, this::back);
         else art(bar, R.drawable.logo, 0, 32);
         TextView brand = flex(bar, label("Voice Tutor", 21, ink, true), 9);
@@ -156,7 +160,7 @@ public final class MainActivity extends Ui {
     }
 
     private void nav(Page target, String name, int image) {
-        boolean current = target == page || (target == HOME && (page == MAP || page == LESSON))
+        boolean current = target == page || (target == HOME && (page == MAP || page == VOICE || page == LESSON))
             || (target == STATS && page == BOARD);
         int fg = current ? pine : muted;
         TextView tab = flex(tabs, label(name, 12, fg, true), 0);
@@ -167,7 +171,8 @@ public final class MainActivity extends Ui {
         surface(tab, current ? soft : Color.TRANSPARENT, 14, 0);
         tab.setSelected(current);
         clickable(tab, () -> {
-            if (target == CHAT && (page == LESSON || page == BOARD)) coach.attach(lesson, page, "");
+            if (target == CHAT && (page == LESSON || page == VOICE || page == BOARD))
+                coach.attach(lesson, page == BOARD ? BOARD : LESSON, "");
             if (target == HOME) searchTerm = "";
             show(target);
         });
@@ -209,7 +214,7 @@ public final class MainActivity extends Ui {
         text(lines, "ISO 27001", 30, Color.WHITE, 5);
         text(lines, "Edición 2022", 15, 0xffcbebe2, 4);
         buddy(intro, MiloView.Mood.WAVE, 106, false);
-        text(box, "Soy Milo. Vamos a escuchar, resolver casos y comprobar lo aprendido desde el numeral 0.1.", 15, Color.WHITE, 7);
+        text(box, "Soy Milo. En cada lección, toca Escuchar para oírme o Hablar para preguntar. Di «siga» y avanzamos juntos.", 15, Color.WHITE, 7);
         text(content, "Empieza tu ruta", 26, ink, 18);
         text(content, "Las lecciones y el tablero funcionan sin cuenta. La conversación con IA se configura en Ajustes.", 15, muted, 6);
         EditText field = add(content, input("Apodo opcional", pending), 12);
@@ -256,7 +261,7 @@ public final class MainActivity extends Ui {
         text(lines, done + " de " + course.all.size() + " fichas completas", 14, 0xffcbebe2, 6);
         buddy(top, MiloView.Mood.WAVE, 96, false);
         add(hero, button(done == course.all.size() ? "Repasar el curso" :
-            start.index() == 0 && done == 0 ? "Comenzar en 0.1" : "Continuar en " + start.id(),
+            start.index() == 0 && done == 0 && progress.section(start) == 0 ? "Comenzar en 0.1" : "Continuar en " + start.id(),
             R.drawable.ic_play, GOLD, 0xff14291f, () -> open(start, HOME)), 9);
         LinearLayout shortcuts = add(content, row(), 10);
         flex(shortcuts, button("Preguntar", R.drawable.ic_chat, card, pine,
@@ -319,7 +324,7 @@ public final class MainActivity extends Ui {
         boolean review = progress.review(l);
         int n = progress.count(l);
         String state = review ? "Para reforzar" : n == 3 ? "Completada" :
-            n == 0 && progress.note(l).isEmpty() ? "Por empezar" : "En curso";
+            n == 0 && progress.section(l) == 0 && progress.note(l).isEmpty() ? "Por empezar" : "En curso";
         item(parent, l.id(), l.title(), state + "   ·   " + n + "/3", review, () -> {
             open(l, from);
             if (from == STATS || from == MAP && mapParent == STATS) board();
@@ -330,6 +335,7 @@ public final class MainActivity extends Ui {
         if (from != MAP) mapParent = from == STATS ? STATS : HOME;
         module = l.module();
         lesson = l;
+        guide.expanded = false;
         progress.recent = l.id();
         progress.save();
         study.begin();
@@ -355,36 +361,6 @@ public final class MainActivity extends Ui {
         if (prev != null) flex(pair, button("Anterior", R.drawable.ic_back, card, pine, () -> open(prev, MAP)), 0);
         if (next != null) flex(pair, button("Siguiente", R.drawable.ic_right, card, pine, () -> open(next, MAP)), prev == null ? 0 : 8);
         else flex(pair, button("Ver tablero", R.drawable.ic_stats, pine, onAccent, () -> show(STATS)), 8);
-    }
-
-    private void details() {
-        Lesson l = lesson;
-        text(content, l.ref() + "    /    " + l.module().title(), 13, pine, 7);
-        text(content, l.title(), 27, ink, 5);
-        coach.player();
-        primary(content, "Tablero de respuestas  ·  " + progress.count(l) + "/3", R.drawable.ic_train, this::board);
-        second(content, "Preguntar sobre este punto", R.drawable.ic_chat, () -> coach.discuss(l, LESSON, ""));
-        text(content, "La idea central", 22, ink, 20);
-        text(content, l.explanation(), 15, ink, 8);
-        LinearLayout steps = panel(content, card, 15);
-        text(steps, "Paso a paso", 21, ink, 0);
-        for (int i = 0; i < l.steps().length; i++) {
-            LinearLayout row = add(steps, row(), 12);
-            TextView num = add(row, label("0" + (i + 1), 13, pine, true), 0);
-            inset(num, 6, 6);
-            surface(num, soft, 9, 0);
-            flex(row, label(l.steps()[i], 15, ink, false), 10);
-        }
-        LinearLayout example = panel(content, soft, 13);
-        text(example, "Ejemplo", 20, pine, 0);
-        text(example, l.example(), 15, ink, 7);
-        text(example, "Evidencia posible", 16, pine, 14);
-        text(example, l.evidence(), 15, ink, 5);
-        text(content, l.pages(), 13, pine, 17);
-        text(content, "Páginas del visor de los PDF de 2022. Los ejemplos y las evidencias son ilustrativos.", 14, muted, 5);
-        if (l.control()) text(content, "Justifica su aplicabilidad según el numeral 6.1.3.", 14, muted, 5);
-        primary(content, "Resolver actividades", R.drawable.ic_train, this::board);
-        next(content, l);
     }
 
     private void stats() {
@@ -433,7 +409,7 @@ public final class MainActivity extends Ui {
         LinearLayout online = panel(content, card, 13);
         text(online, "Tutor y conexiones", 21, ink, 0);
         text(online, coach.ai() ? "IA activa · " + settings.model : "Guía local del curso", 15, pine, 7);
-        text(online, "Usa tu modelo compatible con OpenAI para conversar y recibir comentarios sobre tus casos. La voz de Android se puede usar sin clave.", 14, muted, 6);
+        text(online, "Configura tu endpoint y la clave de tu modelo para conversar. La clave de Deepgram sirve para escuchar respuestas nuevas.", 14, muted, 6);
         primary(online, "Conexiones y claves", R.drawable.ic_shield, this::connections);
         if (settings != null) {
             text(online, storedKeys ? "Claves cifradas en el dispositivo" : "Configuración temporal", 13, muted, 9);
@@ -446,9 +422,17 @@ public final class MainActivity extends Ui {
         }
         LinearLayout voices = panel(content, card, 13);
         text(voices, "Voz y velocidad", 21, ink, 0);
+        text(voices, coach.hasCourseAudio() ? "Lecciones grabadas con Gloria de Deepgram. Se reproducen sin conexión ni clave."
+                : "Esta compilación usa la voz de Android para las lecciones.", 14, muted, 7);
+        if (settings != null && settings.useRecorder() && progress.cloud)
+            toggle(voices, "Transcribir el chat con Deepgram (puede generar cargos)", progress.transcribe, value -> {
+                progress.transcribe = value;
+                progress.save();
+            });
         text(voices, "Ajusta el ritmo y prueba cómo se escucha.", 14, muted, 5);
         speedChoices(add(voices, row(), 9));
         coach.controls(voices, false);
+        guide.continuous(voices);
         toggle(voices, "Leer las respuestas del tutor en voz alta", progress.auto, v -> {
             progress.auto = v;
             progress.save();
@@ -471,7 +455,7 @@ public final class MainActivity extends Ui {
         toggle(profile, "Modo oscuro", progress.dark, value -> theme());
         second(content, "Términos y privacidad", R.drawable.ic_shield, () -> show(TERMS));
         add(content, button("Eliminar mis datos", 0, warm, terra, this::confirmErase), 12);
-        center(content, "Voice Tutor ISO   ·   1.0 beta", 12, muted, 15);
+        center(content, "Voice Tutor ISO   ·   1.1 beta 2", 12, muted, 15);
     }
 
     void connections() {
@@ -505,6 +489,8 @@ public final class MainActivity extends Ui {
             toast(getString(R.string.write_error));
             return false;
         }
+        if (next == null || settings == null || !next.deepgramKey.equals(settings.deepgramKey))
+            progress.transcribe = false;
         storedKeys = next != null && persist;
         settings = next;
         coach.reset();
@@ -533,6 +519,7 @@ public final class MainActivity extends Ui {
                 lesson = course.all.get(0);
                 module = lesson.module();
                 mapParent = HOME;
+                guide.expanded = false;
                 study = new Study(this);
                 show(WELCOME);
             }).show();
@@ -542,7 +529,7 @@ public final class MainActivity extends Ui {
         switch (page) {
             case TERMS -> show(progress.accepted() ? SETTINGS : WELCOME);
             case MAP -> show(mapParent);
-            case BOARD -> show(LESSON);
+            case BOARD, VOICE -> show(LESSON);
             case LESSON -> show(MAP);
             case CHAT -> coach.leaveChat();
             case HOME, WELCOME -> finish();

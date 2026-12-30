@@ -18,6 +18,7 @@ final class Study {
     private boolean comparing, retry, firstRight;
     int part;
     private EditText answer;
+    private String audio = "";
     private TextView header, caseState;
     private LinearLayout outcome;
 
@@ -97,10 +98,12 @@ final class Study {
         ui.text(panel, prompt, 18, ui.ink, 0);
         String a = firstRight ? right : wrong;
         String b = firstRight ? wrong : right;
-        ui.coach.listenButton(panel, prompt + " Opción uno. " + a + ". Opción dos. " + b + ".");
+        TextView hint = ui.text(panel, "", 14, ui.pine, 10);
         if (status == 0) {
-            option(panel, a, firstRight);
-            option(panel, b, !firstRight);
+            audio = prompt + " Opción uno. " + a + ". Opción dos. " + b + ". " + voiceHint();
+            ui.coach.interactive(panel, hint, audio);
+            option(panel, 1, a, firstRight);
+            option(panel, 2, b, !firstRight);
             return;
         }
         boolean ok = status > 0;
@@ -117,26 +120,79 @@ final class Study {
         ui.text(panel, why, 15, ui.ink, 4);
         ui.text(panel, "Intentos: " + p.attempts(l, part) + "   ·   Primer intento "
                 + (p.first(l, part) == 1 ? "correcto" : "incorrecto"), 13, ui.muted, 10);
-        ui.coach.listenButton(panel, right + ". " + why);
-        ui.second(panel, "Volver a intentar", R.drawable.ic_train, () -> {
-            retry = true;
-            firstRight = random.nextBoolean();
-            ui.show(BOARD);
-        });
+        audio = (ok ? "Correcto. " : "Revisa tu respuesta. Se esperaba lo siguiente. ")
+                + right + ". " + why + " " + voiceHint();
+        ui.coach.interactive(panel, hint, audio);
+        ui.second(panel, "Volver a intentar", R.drawable.ic_train, this::retry);
     }
 
-    private void option(LinearLayout panel, String text, boolean right) {
-        Button button = ui.second(panel, text, 0, () -> {
-            ui.progress.grade(ui.lesson, part, right);
-            retry = false;
-            ui.show(BOARD);
-            if (ui.progress.sounds) {
-                if (right) ui.chimes.play(523, 659, 784);
-                else ui.chimes.play(392, 330);
-            }
-        });
-        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        button.setSingleLine(false);
+    private void option(LinearLayout panel, int number, String text, boolean right) {
+        LinearLayout row = ui.add(panel, ui.row(), 9);
+        ui.surface(row, ui.soft, 15, 0);
+        ui.inset(row, 8, 1);
+        TextView badge = ui.add(row, ui.label(String.valueOf(number), 15, ui.onAccent, true), 0);
+        ui.surface(badge, ui.pine, 11, 0);
+        badge.setGravity(Gravity.CENTER);
+        badge.setMinWidth(ui.dp(32));
+        badge.setMinHeight(ui.dp(32));
+        ui.flex(row, ui.label(text, 15, ui.ink, true), 10);
+        row.setMinimumHeight(ui.dp(56));
+        row.setContentDescription("Opción " + number + ". " + text);
+        ui.clickable(row, () -> grade(right, false));
+    }
+
+    private void grade(boolean right, boolean spoken) {
+        if (!acceptsAnswer()) return;
+        ui.progress.grade(ui.lesson, part, right);
+        retry = false;
+        ui.show(BOARD);
+        if (spoken && ui.progress.auto) read();
+        else if (ui.progress.sounds) {
+            if (right) ui.chimes.play(523, 659, 784);
+            else ui.chimes.play(392, 330);
+        }
+    }
+
+    boolean acceptsAnswer() {
+        return part < 2 && (retry || ui.progress.status(ui.lesson, part) == 0);
+    }
+
+    String voiceHint() {
+        if (acceptsAnswer()) return "Toca Responder y di «opción uno» u «opción dos».";
+        return ui.progress.status(ui.lesson, part) > 0
+            ? "Toca Hablar y di «siga» para continuar."
+            : "Toca Hablar y di «reintentar» para probar otra vez.";
+    }
+
+    void read() { ui.coach.speak(part == 2 ? ui.lesson.task() + " Toca Dictar respuesta para proponer una solución." : audio); }
+
+    void heard(String value) {
+        if (part == 2) { dictate(value); return; }
+        VoiceCommands cmd = VoiceCommands.parse(value);
+        if (cmd == VoiceCommands.REPEAT) { read(); return; }
+        if (cmd == VoiceCommands.RETURN) { ui.show(LESSON); return; }
+        if (!acceptsAnswer()) {
+            if (cmd == VoiceCommands.NEXT && ui.progress.status(ui.lesson, part) > 0) {
+                if (ui.progress.count(ui.lesson) == 3) ui.guide.command(VoiceCommands.NEXT_LESSON);
+                else { ui.board(); read(); }
+            } else if (Course.clean(value).matches("reintentar|reintenta|volver a intentar")) {
+                retry();
+                read();
+            } else ui.toast(voiceHint());
+            return;
+        }
+        int n = VoiceCommands.choice(value);
+        if (n == 0) {
+            ui.toast("No registré respuesta. Di solo «opción uno» u «opción dos».");
+            return;
+        }
+        grade(n == 1 ? firstRight : !firstRight, true);
+    }
+
+    private void retry() {
+        retry = true;
+        firstRight = random.nextBoolean();
+        ui.show(BOARD);
     }
 
     private void written(Lesson l) {

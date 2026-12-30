@@ -18,26 +18,28 @@ import org.json.JSONArray;
 
 final class Coach {
     private enum State { IDLE, PERMISSION, LISTEN, RECORD, WAIT, PLAY }
-    private static final String[] BLOCKS = {"Explicación", "Pasos", "Ejemplo", "Evidencia y reto"};
     private final MainActivity ui;
     private final VoiceSession session;
     private final List<String> history = new ArrayList<>();
     private List<Lesson> lastRefs = Collections.emptyList(), pendingRefs = Collections.emptyList();
     private MainActivity.Page origin = HOME;
     private Lesson context;
-    private int turn, block;
+    private int turn;
     private State state = State.IDLE;
     private String draft = "", question = "", pendingAudio = "";
-    private boolean lecture, externalSpeech, paused;
+    private boolean lecture, externalSpeech, paused, listening, introducing, cue, bundled;
     private TextView status;
     private EditText field;
     private Button control, discard, playingButton;
-    private Button[] blocks;
+    private Button listen, talk, helpButton;
+    private String playingLabel, boardAudio;
 
     Coach(MainActivity activity) {
         ui = activity;
         session = new VoiceSession(ui, this::event);
     }
+
+    boolean hasCourseAudio() { return session.hasCourseAudio(); }
 
     boolean busy() { return state != State.IDLE; }
     private boolean cloud() { return ui.progress.cloud && ui.settings != null; }
@@ -47,10 +49,10 @@ final class Coach {
     void stop() {
         ++turn;
         session.stop();
-        lecture = externalSpeech = false;
+        listening = lecture = externalSpeech = introducing = cue = bundled = false;
         pendingAudio = "";
         if (playingButton != null) {
-            playingButton.setText(R.string.listen);
+            playingButton.setText(playingLabel);
             playingButton = null;
         }
         update(State.IDLE, "");
@@ -59,8 +61,8 @@ final class Coach {
     void detach() {
         stop();
         paused = false;
-        block = 0;
-        blocks = null;
+        listen = talk = helpButton = null;
+        boardAudio = null;
         field = null;
         status = null;
         control = discard = null;
@@ -99,6 +101,7 @@ final class Coach {
     void leaveChat() {
         if (context != null) {
             if (ui.lesson != context) {
+                ui.guide.expanded = false;
                 ui.lesson = context;
                 ui.module = context.module();
                 ui.study.begin();
@@ -107,38 +110,58 @@ final class Coach {
         } else ui.show(HOME);
     }
 
-    void player() {
-        LinearLayout box = ui.panel(ui.content, ui.soft, 11);
-        controls(box, false);
-        blocks = new Button[4];
-        for (int i = 0; i < 4; i += 2) {
-            LinearLayout pair = ui.add(box, ui.row(), 7);
-            for (int k = i; k < i + 2; k++) {
-                int n = k;
-                Button b = ui.button((n + 1) + "  " + BLOCKS[n], 0, ui.card, ui.pine, () -> playBlock(n));
-                ui.inset(b, 3, 6);
-                blocks[n] = ui.flex(pair, b, k == i ? 0 : 6);
-            }
-        }
-        ui.speedChoices(ui.add(box, ui.row(), 7));
+    // In lessons and quizzes the user can interrupt the player with one tap on the mic.
+    void interactive(LinearLayout parent, TextView caption, String questionText) {
+        status = caption;
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        boardAudio = questionText;
+        boolean lesson = ui.page == LESSON;
+        LinearLayout row = ui.add(parent, ui.row(), 9);
+        listen = ui.flex(row, ui.button("Escuchar", 0, lesson ? Ui.GOLD : ui.soft,
+                lesson ? 0xff14291f : ui.pine, () -> {
+            if (busy() && !listening) {
+                paused = lecture;
+                stop();
+                if (paused) update(State.IDLE, "En pausa · desde el inicio de esta parte");
+            } else if (lesson) readPart(true);
+            else speak(boardAudio);
+        }), 0);
+        talk = ui.flex(row, ui.button("", 0, lesson ? 0xffffffff : ui.pine,
+                lesson ? Ui.FOREST : ui.onAccent, () -> {
+            if (listening) stop();
+            else mic();
+        }), 8);
+        ui.inset(listen, 9, 8);
+        ui.inset(talk, 9, 8);
+        update(State.IDLE, "");
+    }
+
+    private void interactiveState(String message) {
+        boolean lesson = ui.page == LESSON;
+        boolean reading = busy() && !listening;
+        String speed = Progress.RATES[ui.progress.rate];
+        String label = lesson ? (ui.progress.continuous ? "Continuo" : "Por partes") + " · " + speed
+                : ui.study.voiceHint();
+        status.setText(message.isEmpty() ? label : message);
+        listen.setText(reading ? (lesson ? "Pausar" : "Detener") : paused ? "Retomar" : "Escuchar");
+        listen.setCompoundDrawablesRelative(ui.icon(reading ? R.drawable.ic_stop : R.drawable.ic_play,
+                listen.getCurrentTextColor(), 18), null, null, null);
+        talk.setText(listening ? "Cancelar" : lesson || !ui.study.acceptsAnswer() ? "Hablar" : "Responder");
+        talk.setCompoundDrawablesRelative(ui.icon(listening ? R.drawable.ic_stop : R.drawable.ic_mic,
+                talk.getCurrentTextColor(), 18), null, null, null);
     }
 
     void controls(LinearLayout parent, boolean withMic) {
-        LinearLayout row = ui.add(parent, ui.row(), ui.page == LESSON ? 0 : 9);
+        LinearLayout row = ui.add(parent, ui.row(), 9);
         if (ui.page != BOARD) ui.buddy(row, IDLE, ui.page == CHAT ? 88 : 68, false);
         LinearLayout side = ui.flex(row, ui.column(), ui.page == BOARD ? 0 : 10);
         status = ui.text(side, "", 13, ui.pine, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         control = ui.add(side, ui.button("", 0, ui.pine, ui.onAccent, () -> {
             if (state == State.RECORD) session.send();
-            else if (lecture) {
-                paused = true;
-                stop();
-                update(State.IDLE, "Pausa · vuelve al inicio del bloque " + (block + 1));
-            } else if (busy()) stop();
+            else if (busy()) stop();
             else if (withMic) mic();
-            else if (ui.page == LESSON) playBlock(paused ? block : 0);
-            else speak("Hola, soy Milo. Vamos a estudiar cómo proteger la información, con un caso a la vez.");
+            else speak("Hola, soy Milo. ¿Estudiamos juntos?");
         }), 5);
         discard = ui.add(parent, ui.button("Descartar grabación", 0, ui.warm, ui.terra, this::stop), 5);
         update(State.IDLE, "");
@@ -146,29 +169,22 @@ final class Coach {
 
     private void update(State next, String message) {
         state = next;
-        if (blocks != null) for (int i = 0; i < blocks.length; i++) {
-            Button b = blocks[i];
-            if (b == null) continue;
-            boolean current = i == block && (lecture || paused);
-            b.setSelected(current);
-            b.setText(ui.getString(R.string.block_name, current ? "●" : String.valueOf(i + 1), BLOCKS[i]));
-        }
-        if (status != null) {
+        if (listen != null) interactiveState(message);
+        else if (status != null) {
             boolean mic = ui.page == CHAT || ui.page == BOARD;
             String idle = switch (ui.page) {
                 case CHAT -> "Preguntar por voz";
                 case BOARD -> "Dictar respuesta";
-                case SETTINGS -> "Probar voz";
-                default -> paused ? "Retomar bloque" : "Escuchar lección";
+                default -> "Probar voz";
             };
             String label = switch (state) {
                 case IDLE -> idle;
                 case RECORD -> "Enviar audio";
-                default -> lecture ? "Pausar" : "Cancelar";
+                default -> "Cancelar";
             };
             int icon = state == State.IDLE ? (mic ? R.drawable.ic_mic : R.drawable.ic_audio)
                     : state == State.RECORD ? R.drawable.ic_ok : R.drawable.ic_stop;
-            String base = mic ? (ui.page == CHAT && cloud() && ui.settings.useRecorder()
+            String base = mic ? (ui.page == CHAT && cloud() && ui.progress.transcribe && ui.settings.useRecorder()
                 ? "Dictado · Deepgram" : "Dictado · Android") : voiceName();
             status.setText(message.isEmpty() ? base : message);
             control.setText(label);
@@ -183,41 +199,55 @@ final class Coach {
         });
     }
 
-    void listenButton(LinearLayout parent, String value) {
-        Button b = ui.second(parent, "Escuchar", R.drawable.ic_audio, () -> {});
+    void listenButton(LinearLayout parent, String value) { listenButton(parent, value, "Escuchar"); }
+
+    void listenButton(LinearLayout parent, String value, String label) {
+        Button b = ui.second(parent, label, R.drawable.ic_audio, () -> {});
+        if (ui.page == VOICE) helpButton = b;
         b.setOnClickListener(v -> {
             if (playingButton == b && busy()) { stop(); return; }
             stop();
             playingButton = b;
+            playingLabel = label;
             b.setText(R.string.stop);
             play(value, false);
         });
     }
 
-    void rateChanged() {
-        if (lecture) playBlock(block);
-        else stop();
-    }
+    void readHelp() { if (helpButton != null) helpButton.performClick(); }
 
-    private void playBlock(int i) {
+    void rateChanged() { stop(); }
+
+    void readPart(boolean prompt) {
         stop();
-        block = i;
-        lecture = true;
         paused = false;
-        play(ui.lesson.narration()[i], false);
+        lecture = true;
+        introducing = prompt && !ui.progress.introHeard;
+        play(introducing ? CourseAudio.INTRO : ui.guide.script(), false);
     }
 
-    private void speak(String text) {
+    void speak(String text) {
         stop();
         play(text, false);
     }
 
-    private String section() { return lecture ? (block + 1) + "/4 · " + BLOCKS[block] : "Leyendo en voz alta"; }
+    private String section() {
+        return introducing || cue ? "Guía de voz" : lecture ? ui.guide.title() + " · " + Progress.RATES[ui.progress.rate] : "Leyendo en voz alta";
+    }
 
     private void play(String text, boolean fallback) {
         pendingAudio = Course.spoken(text);
         float speed = Progress.SPEEDS[ui.progress.rate];
-        externalSpeech = !fallback && cloud() && ui.settings.onlineVoice() && pendingAudio.length() <= 1800;
+        boolean fixed = lecture || ui.page == VOICE;
+        bundled = fixed && !fallback && session.hasCourseAudio();
+        externalSpeech = false;
+        if (bundled) {
+            update(State.PLAY, section());
+            if (session.bundled(pendingAudio, speed, turn)) return;
+            bundled = false;
+        }
+        // A missing lesson never triggers a charge to the participant's Deepgram account.
+        externalSpeech = !fixed && !fallback && cloud() && ui.settings.onlineVoice() && pendingAudio.length() <= 1800;
         if (externalSpeech) {
             update(State.WAIT, "Preparando voz · " + section());
             session.speak(ui.settings, pendingAudio, speed, turn);
@@ -238,6 +268,7 @@ final class Coach {
 
     private void mic() {
         stop();
+        listening = true;
         if (ui.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             update(State.PERMISSION, "Permiso de micrófono");
             ui.requestMic();
@@ -247,12 +278,15 @@ final class Coach {
     void permission(boolean granted) {
         if (state != State.PERMISSION) return;
         if (granted) startListening();
-        else update(State.IDLE, ui.getString(R.string.permission));
+        else {
+            stop();
+            update(State.IDLE, ui.getString(R.string.permission));
+        }
     }
 
     private void startListening() {
         update(State.WAIT, "Preparando micrófono…");
-        if (ui.page == CHAT && cloud() && ui.settings.useRecorder()) session.record(ui.settings, turn);
+        if (ui.page == CHAT && cloud() && ui.progress.transcribe && ui.settings.useRecorder()) session.record(ui.settings, turn);
         else session.listen("es-CO", turn);
     }
 
@@ -264,12 +298,28 @@ final class Coach {
             case "waiting" -> update(State.WAIT, "Transcribiendo…");
             case "speaking" -> update(State.PLAY, section());
             case "end" -> {
-                if (lecture && block < 3) playBlock(block + 1);
-                else { block = 0; paused = false; stop(); }
+                if (introducing) {
+                    ui.progress.introHeard = true;
+                    ui.progress.save();
+                    introducing = false;
+                    ++turn;
+                    play(ui.guide.script(), false);
+                    return;
+                }
+                if (lecture && !cue && (!ui.progress.continuous || ui.guide.index() == 3)) {
+                    cue = true;
+                    ++turn;
+                    play(CourseAudio.CUES[ui.guide.index()], false);
+                    return;
+                }
+                boolean advance = lecture && ui.progress.continuous && ui.guide.index() < 3;
+                paused = false;
+                stop();
+                if (advance) ui.guide.advance(true);
             }
             case "error" -> {
-                if (externalSpeech) {
-                    ui.toast("La voz en línea falló. Continúo con Android.");
+                if (bundled || externalSpeech) {
+                    ui.toast(value + " Continúo con la voz del teléfono.");
                     play(pendingAudio, true);
                     return;
                 }
@@ -285,8 +335,7 @@ final class Coach {
             }
             case "heard" -> {
                 stop();
-                if (ui.page == BOARD) ui.study.dictate(value);
-                else ask(value);
+                heard(value);
             }
             case "reply" -> {
                 history.add(question);
@@ -298,6 +347,31 @@ final class Coach {
                 if (ui.progress.auto) speak(value);
             }
         }
+    }
+
+    private void heard(String raw) {
+        if (raw.trim().isEmpty()) {
+            update(State.IDLE, "No oí la frase. Toca el micrófono para repetir.");
+            return;
+        }
+        if (ui.page == BOARD) {
+            ui.study.heard(raw);
+            return;
+        }
+        VoiceCommands cmd = VoiceCommands.parse(raw);
+        if (ui.page == LESSON) {
+            if (cmd != VoiceCommands.QUESTION) {
+                ui.guide.command(cmd);
+                return;
+            }
+            discuss(ui.lesson, LESSON, "");
+        } else if (ui.page == CHAT && context != null && origin == LESSON
+                && (cmd == VoiceCommands.NEXT || cmd == VoiceCommands.RETURN)) {
+            leaveChat();
+            if (cmd == VoiceCommands.NEXT) ui.guide.advance(true);
+            return;
+        }
+        ask(raw);
     }
 
     void chat() {
@@ -328,6 +402,8 @@ final class Coach {
                 }
             }
         }
+        if (context != null && origin == LESSON)
+            ui.text(content, "Toca Preguntar por voz y di «siga» para continuar la lección.", 13, ui.pine, 10);
         controls(content, true);
         field = ui.response(content, "Escribe tu pregunta", draft, 1600);
         ui.changed(field, value -> draft = value);

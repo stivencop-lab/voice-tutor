@@ -150,8 +150,7 @@ final class Tutor {
                         .put(
                                 "style",
                                 "Habla en español latinoamericano, con la calidez y el entusiasmo"
-                                    + " de un docente colombiano. Usa un ritmo tranquilo, vocaliza"
-                                    + " y pausas breves.");
+                                    + " de un docente colombiano. Usa un ritmo ágil y natural.");
         JSONObject part =
                 new JSONObject()
                         .put("type", "text")

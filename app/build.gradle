@@ -10,8 +10,8 @@ android {
         applicationId "dev.voicetutor.iso"
         minSdk 27
         targetSdk 35
-        versionCode 6
-        versionName '1.1.0-iso-beta.2'
+        versionCode 7
+        versionName '1.1.0-iso-beta.3'
     }
 
     androidResources { noCompress += "mp3" }

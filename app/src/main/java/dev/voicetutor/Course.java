@@ -105,13 +105,29 @@ final class Course {
         "(?<![\\p{L}\\d.])(?:(?:anexo\\s+)?(a)\\s*[.\\- ]?\\s*|(?:control(?:es)?\\s+)(?:a\\s*\\.?\\s*)?)?"
         + "(10|[0-9])(?:[.,](\\d{1,2}))?(?:[.,](\\d{1,2}))?(?!\\d|[.,]\\d)");
     private static final String STOP = " que por como con del para una son cual cuales cuando quien donde"
-        + " hay debo puede quiero sobre dime das dar dame mas del los las un este esta eso esos sus otro mi"
-        + " explica explicame puedes explicas necesito seria tiene pedir pido sirve ejemplo caso ejemplo"
-        + " ejemplo ejemplos practica practico evidencia evidencias podria tema numeral norma iso 27001 2022"
-        + " significa material ayuda aqui anterior entiendo hacer datosreales favor aplico aplicar ";
+        + " hay debo puede quiero sobre dime das dar dame mas los las este esta eso esos sus otro"
+        + " explica explicame puedes explicas necesito seria tiene pedir pido sirve ejemplo caso"
+        + " ejemplos practica practico evidencia evidencias podria tema numeral norma iso 27001 2022"
+        + " significa material ayuda aqui anterior entiendo hacer favor aplico aplicar punto paso pediria ";
+    private static final String[] NUMBERS = ("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce "
+        + "trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres "
+        + "veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve treinta").split(" ");
+
+    private static String normalizeReference(String input) {
+        String s = Normalizer.normalize(input.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+            .replaceAll("\\p{M}+", "");
+        if (s.contains("punto") || s.matches(".*\\b(numeral|control|capitulo|clausula|apartado)\\b.*")) {
+            s = " " + s.replaceAll("[¿?¡!]", " ") + " ";
+            for (int n = 1; n <= 7; n++) s = s.replace(" treinta y " + NUMBERS[n] + " ", " " + (30+n) + " ");
+            for (int n = 0; n < NUMBERS.length; n++) s = s.replace(" " + NUMBERS[n] + " ", " " + n + " ");
+            s = s.trim().replaceAll("(?<=\\d)\\s+punto\\s+(?=\\d)", ".");
+        }
+        return s;
+    }
+
     private List<Lesson> explicit(String text) {
         List<Lesson> hits = new ArrayList<>();
-        String lower = text.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+punto\\s+", ".");
+        String lower = normalizeReference(text);
         Matcher match = REFS.matcher(lower);
         while (match.find()) {
             String prefix = match.group().matches("^(a|control).*") ? "A." : "";
@@ -130,7 +146,18 @@ final class Course {
     private static String topic(String s) {
         if (s.contains("teletrabajo")) return "A.6.7";
         if (s.contains("contrasena")) return "A.5.17";
-        if (s.equals("iso 27001") || s.equals("iso iec 27001")) return "1";
+        if (s.endsWith("iso 27001") || s.endsWith("iso iec 27001")) return "1";
+        if (s.contains("liderazgo")) return "5.1";
+        if (s.contains("pilares") || s.contains("fundamentos")) return "0.1";
+        if (s.contains("control de acceso")) return "A.5.15";
+        if (s.contains("retirar accesos") || s.contains("derechos de acceso")) return "A.5.18";
+        if (s.contains("riesgos de seguridad") || s.equals("riesgos")) return "6.1.2";
+        if (s.contains("tratamiento de riesgo")) return "6.1.3";
+        if (s.contains("que es un incidente") || s.contains("evento e incidente")) return "A.5.25";
+        if (s.contains("auditoria interna")) return s.contains("programa") ? "9.2.2" : "9.2";
+        if (s.contains("revision por la direccion")) return "9.3";
+        if (s.contains("toma de conciencia")) return "7.3";
+        if (s.contains("trabajo remoto")) return "A.6.7";
         if (s.contains("evaluacion de riesgos") && !s.contains("cuando")) return "6.1.2";
         if (s.contains("declaracion de aplicabilidad") || s.matches(".*\\bsoa\\b.*")
                 || s.contains("riesgo residual")) return "6.1.3";
@@ -141,7 +168,6 @@ final class Course {
                 && (s.split(" ").length < 7 || s.contains("que es un sgsi"))) return "0.1";
         if (s.contains("no conformidad") || s.contains("accion correctiva")) return "10.2";
         if (s.contains("programa de auditoria")) return "9.2.2";
-        if (s.contains("auditoria interna")) return "9.2";
         if (s.contains("27002") || s.contains("bibliografia")) return "Fuentes";
         return null;
     }
@@ -157,13 +183,17 @@ final class Course {
         Lesson preferred = get(topic(s));
         if (preferred != null) matches.add(preferred);
         Map<Lesson, Integer> scores = new HashMap<>();
+        List<String> keywords = new ArrayList<>();
+        for (String word : s.split(" ")) {
+            if (word.length() < 3 || STOP.contains(" " + word + " ")) continue;
+            keywords.add(word.length() > 5 ? word.replaceFirst("s$", "") : word);
+        }
         for (Lesson l : all) {
             if (l == preferred) continue;
             String[] fields = index.get(l);
             int score = fields[0].equals(s) ? 80 : 0;
-            for (String word : s.split(" ")) {
-                if (word.length() < 3 || STOP.contains(" " + word + " ")) continue;
-                String stem = word.length() > 5 ? word.replaceFirst("s$", "") : word;
+            if (l.module.lessons.get(0) == l && clean(l.module.title).equals(s)) score += 90;
+            for (String stem : keywords) {
                 if (fields[0].contains(stem)) score += 10;
                 else if (fields[1].contains(stem)) score += 4;
                 else if (fields[2].contains(stem)) score++;
@@ -178,8 +208,13 @@ final class Course {
 
     List<Lesson> references(String question, Lesson focus) {
         List<Lesson> refs = new ArrayList<>(search(question, 3));
-        if (focus != null && !refs.contains(focus) && explicit(question).isEmpty())
-            refs.add(topic(clean(question)) == null ? 0 : refs.size(), focus);
+        if (focus != null && explicit(question).isEmpty()) {
+            String s = clean(question);
+            boolean followUp = refs.isEmpty() || s.contains("este punto") || s.contains("otro ejemplo")
+                    || s.equals("que evidencia pediria") || s.contains("esta leccion");
+            if (followUp) return Collections.singletonList(focus);
+            if (!refs.contains(focus) && refs.size() < 3) refs.add(focus);
+        }
         return refs.subList(0, Math.min(3, refs.size()));
     }
 
@@ -206,7 +241,7 @@ final class Course {
 
     static String spoken(String text) {
         return text.replace("ISO/IEC", "ISO IEC").replace("SGSI", "ese ge ese i")
-                .replace("SoA", "declaración de aplicabilidad").replaceAll("A[.](?=[0-9])", "A punto ")
+                .replace("SoA", "ese o a").replace("27001", "veintisiete mil uno").replaceAll("A[.](?=[0-9])", "A punto ")
                 .replaceAll("(?<=\\d)[.](?=\\d)", " punto ").replaceAll("[*#_\u0060]", "")
                 .replace("?.", "?").replaceAll("\\s+", " ").trim();
     }

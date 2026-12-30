@@ -29,6 +29,9 @@ jobs:
           name: informes
           path: app/build/reports/
           retention-days: 7
+      - name: Verificar firma del APK de prueba
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v5
         with:
           name: voice-tutor-debug

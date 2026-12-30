@@ -18,6 +18,8 @@ final class Study {
     private boolean comparing, retry, firstRight;
     int part;
     private EditText answer;
+    private TextView header, caseState;
+    private LinearLayout outcome;
 
     Study(MainActivity ui) { this.ui = ui; }
 
@@ -26,6 +28,8 @@ final class Study {
         while (start < 3 && ui.progress.status(ui.lesson, start) > 0) start++;
         select(start == 3 ? 0 : start);
     }
+
+    void restore(int number) { select(number); }
 
     private void select(int number) {
         part = number;
@@ -45,7 +49,7 @@ final class Study {
         Progress p = ui.progress;
         LinearLayout content = ui.content;
         int n = p.count(l);
-        ui.text(content, l.ref() + "    /    " + n + " de 3", 13, ui.pine, 7);
+        header = ui.text(content, l.ref() + "    /    " + n + " de 3", 13, ui.pine, 7);
         ui.text(content, "Tablero de respuestas", 25, ui.ink, 4);
         ui.text(content, l.title(), 15, ui.muted, 5);
         LinearLayout buttons = ui.add(content, ui.row(), 13);
@@ -56,21 +60,23 @@ final class Study {
             ui.surface(cell, active ? ui.pine : ui.card, 13, active ? 0 : ui.line);
             ui.inset(cell, 2, 11);
             ui.center(cell, NAMES[i], 13, active ? ui.onAccent : ui.ink, 0);
-            ui.center(cell, status == 1 ? "Listo" : status == -1 ? "Revisar" : "Pendiente",
+            TextView mark = ui.center(cell, status == 1 ? "Listo" : status == -1 ? "Revisar" : "Pendiente",
                     11, active ? ui.onAccent : status == -1 ? ui.terra : ui.muted, 3);
+            if (i == 2) caseState = mark;
             cell.setSelected(active);
             ui.clickable(cell, () -> switchTo(target));
         }
         if (part == 2) written(l);
         else choice(l);
+        outcome = ui.add(content, ui.column(), 0);
         if (p.count(l) == 3) {
-            LinearLayout end = ui.panel(content, ui.soft, 14);
+            LinearLayout end = ui.panel(outcome, ui.soft, 14);
             ui.text(end, "Ficha completada", 18, ui.pine, 0);
             int correct = (p.first(l, 0) == 1 ? 1 : 0) + (p.first(l, 1) == 1 ? 1 : 0);
             ui.text(end, correct + " de 2 aciertos al primer intento y un caso autoevaluado.", 14, ui.ink, 4);
-            ui.next(l);
+            ui.next(outcome, l);
         } else if (p.status(l, part) == 1) {
-            ui.primary(content, "Siguiente actividad", R.drawable.ic_right, () -> {
+            ui.primary(outcome, "Siguiente actividad", R.drawable.ic_right, () -> {
                 begin();
                 ui.show(BOARD);
             });
@@ -147,7 +153,8 @@ final class Study {
             }
             comparing = true;
             ui.show(BOARD);
-            ui.scroll.post(() -> ui.scroll.smoothScrollTo(0, box.getHeight() / 2));
+            android.widget.ScrollView scroller = ui.scroll;
+            scroller.post(() -> scroller.smoothScrollTo(0, Math.max(0, scroller.getChildAt(0).getHeight() - scroller.getHeight())));
         });
         LinearLayout guide = ui.panel(ui.content, ui.soft, 12);
         ui.text(guide, "Una posible respuesta", 18, ui.pine, 0);
@@ -164,7 +171,15 @@ final class Study {
         guide.setVisibility(comparing ? View.VISIBLE : View.GONE);
         compare.setVisibility(comparing ? View.GONE : View.VISIBLE);
         ui.changed(answer, value -> {
+            if (ui.page != BOARD || ui.lesson != l) return;
+            boolean assessed = ui.progress.status(l, 2) != 0;
             ui.progress.write(l, value);
+            if (assessed && ui.progress.status(l, 2) == 0) {
+                header.setText(ui.getString(R.string.board_count, l.ref(), ui.progress.count(l)));
+                caseState.setText(R.string.pending);
+                outcome.setVisibility(View.GONE);
+                ui.refreshProgress();
+            }
             comparing = false;
             guide.setVisibility(View.GONE);
             compare.setVisibility(View.VISIBLE);
@@ -184,7 +199,8 @@ final class Study {
         if (done && ui.progress.count(l) == 3) {
             comparing = false;
             switchTo(0);
-            ui.scroll.post(() -> ui.scroll.fullScroll(View.FOCUS_DOWN));
+            android.widget.ScrollView scroller = ui.scroll;
+            scroller.post(() -> scroller.fullScroll(View.FOCUS_DOWN));
         } else {
             ui.show(BOARD);
             ui.toast(done ? "Caso autoevaluado" : "Caso guardado para repasar");

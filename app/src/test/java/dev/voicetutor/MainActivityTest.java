@@ -103,6 +103,15 @@ public class MainActivityTest {
             tap("Comenzar en 0.1");
             assertEquals("0.1", activity.lesson.id());
             capture("lesson");
+            tap("Escuchar lección");
+            assertTrue(activity.coach.busy());
+            tap("Pausar");
+            assertFalse(activity.coach.busy());
+            tap("Retomar bloque");
+            assertTrue(activity.coach.busy());
+            tap("Pausar");
+            tap("1,1×");
+            assertEquals(2, activity.progress.rate);
             tap("Resolver actividades");
             capture("board");
             tap(activity.lesson.wrong());
@@ -126,6 +135,7 @@ public class MainActivityTest {
             assertTrue(again.note(activity.lesson).contains("disponibilidad"));
             tap("Tablero");
             capture("results");
+            assertEquals(0, activity.scroll.getScrollY());
             tap("Ruta");
             field().setText("A.8.13");
             tap("Copias de seguridad y restauración");
@@ -139,7 +149,12 @@ public class MainActivityTest {
             assertEquals(MainActivity.Page.LESSON, activity.page);
             tap("Ajustes");
             capture("settings");
-            tap("Modo oscuro");
+            CheckBox dark = (CheckBox) find(activity.root, v -> v instanceof CheckBox c
+                    && c.getText().toString().equals("Modo oscuro"));
+            assertNotNull(dark);
+            dark.performClick();
+            assertTrue(activity.progress.dark);
+            assertTrue(activity.dark);
             capture("dark");
         }
     }
@@ -169,6 +184,11 @@ public class MainActivityTest {
             assertEquals("8.2", course.search("Numeral 8.2", 1).get(0).id());
             assertEquals("A.8.2", course.search("Control 8.2", 1).get(0).id());
             assertEquals("A.8.13", course.search("copias de seguridad", 1).get(0).id());
+            assertEquals("0.1", course.search("numeral cero punto uno", 1).get(0).id());
+            assertEquals("A.8.13", course.search("control A ocho punto trece", 1).get(0).id());
+            assertEquals("A.8.34", course.search("control ocho punto treinta y cuatro", 1).get(0).id());
+            assertEquals("A.8.13", course.references("¿Qué evidencia pediría?", course.get("A.8.13")).get(0).id());
+            assertEquals("A.5.18", course.references("Retirar accesos", course.get("0.1")).get(0).id());
             assertEquals(2, course.references("Compara 6.1.2 y 8.2", null).size());
             assertTrue(Course.local("Compara 6.1.2 y 8.2", course.references("6.1.2 y 8.2", null)).contains("8.2"));
             assertTrue(Course.spoken("A.8.13").contains("8 punto 13"));

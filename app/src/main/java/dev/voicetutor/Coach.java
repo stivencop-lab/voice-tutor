@@ -50,7 +50,7 @@ final class Coach {
         lecture = externalSpeech = false;
         pendingAudio = "";
         if (playingButton != null) {
-            playingButton.setText("Escuchar");
+            playingButton.setText(R.string.listen);
             playingButton = null;
         }
         update(State.IDLE, "");
@@ -87,6 +87,13 @@ final class Coach {
     void discuss(Lesson l, MainActivity.Page page, String initial) {
         attach(l, page, initial);
         ui.show(CHAT);
+    }
+
+    void saveContext(android.os.Bundle out) {
+        if (context == null) return;
+        out.putBoolean("lessonChat", true);
+        out.putBoolean("fromBoard", origin == BOARD);
+        out.putString("point", context.id());
     }
 
     void leaveChat() {
@@ -144,7 +151,7 @@ final class Coach {
             if (b == null) continue;
             boolean current = i == block && (lecture || paused);
             b.setSelected(current);
-            b.setText((current ? "● " : (i + 1) + "  ") + BLOCKS[i]);
+            b.setText(ui.getString(R.string.block_name, current ? "●" : String.valueOf(i + 1), BLOCKS[i]));
         }
         if (status != null) {
             boolean mic = ui.page == CHAT || ui.page == BOARD;
@@ -182,7 +189,7 @@ final class Coach {
             if (playingButton == b && busy()) { stop(); return; }
             stop();
             playingButton = b;
-            b.setText("Detener");
+            b.setText(R.string.stop);
             play(value, false);
         });
     }

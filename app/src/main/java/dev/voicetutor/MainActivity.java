@@ -46,6 +46,7 @@ public final class MainActivity extends Ui {
     private Page mapParent = HOME;
     private String pending = "", searchTerm = "";
     private boolean consent, reviewOnly;
+    private TextView progressBadge;
     Coach coach;
     Study study;
 
@@ -86,8 +87,11 @@ public final class MainActivity extends Ui {
                 lesson = saved;
                 module = lesson.module();
             }
-            study.part = state.getInt("part");
-            show(Page.valueOf(state.getString("page", "HOME")));
+            study.restore(state.getInt("part"));
+            Page savedPage = Page.valueOf(state.getString("page", "HOME"));
+            if (savedPage == CHAT && state.getBoolean("lessonChat"))
+                coach.attach(lesson, state.getBoolean("fromBoard") ? BOARD : LESSON, "");
+            show(savedPage);
         } else show(HOME);
     }
 
@@ -96,6 +100,7 @@ public final class MainActivity extends Ui {
         out.putString("page", page.name());
         out.putString("point", page == MAP ? module.lessons().get(0).id() : lesson.id());
         out.putInt("part", study.part);
+        if (page == CHAT) coach.saveContext(out);
     }
 
     void toast(String msg) { Toast.makeText(this, msg, Toast.LENGTH_LONG).show(); }
@@ -132,6 +137,7 @@ public final class MainActivity extends Ui {
         if (full) clickable(brand, () -> show(HOME));
         if (full) {
             TextView current = add(bar, label(progress.done(course.all) + " / " + course.all.size(), 12, pine, true), 5);
+            progressBadge = current;
             surface(current, soft, 14, 0);
             inset(current, 9, 7);
             clickable(current, () -> show(STATS));
@@ -142,6 +148,11 @@ public final class MainActivity extends Ui {
         } else tabs.setVisibility(View.GONE);
         circle(bar, dark ? R.drawable.ic_sun : R.drawable.ic_moon,
             dark ? "Modo claro" : "Modo oscuro", card, ink, this::theme);
+    }
+
+    void refreshProgress() {
+        if (progressBadge != null)
+            progressBadge.setText(getString(R.string.progress_count, progress.done(course.all), course.all.size()));
     }
 
     private void nav(Page target, String name, int image) {
@@ -167,7 +178,8 @@ public final class MainActivity extends Ui {
         progress.dark = !dark;
         if (progress.accepted()) progress.save();
         show(page);
-        scroll.post(() -> scroll.scrollTo(0, y));
+        android.widget.ScrollView pageScroll = scroll;
+        pageScroll.post(() -> pageScroll.scrollTo(0, y));
     }
 
     void changed(EditText field, Consumer<String> after) {
@@ -337,8 +349,8 @@ public final class MainActivity extends Ui {
         second(content, "Volver al temario", R.drawable.ic_home, () -> show(HOME));
     }
 
-    void next(Lesson l) {
-        LinearLayout pair = add(content, row(), 12);
+    void next(LinearLayout parent, Lesson l) {
+        LinearLayout pair = add(parent, row(), 12);
         Lesson prev = course.adjacent(l, -1), next = course.adjacent(l, 1);
         if (prev != null) flex(pair, button("Anterior", R.drawable.ic_back, card, pine, () -> open(prev, MAP)), 0);
         if (next != null) flex(pair, button("Siguiente", R.drawable.ic_right, card, pine, () -> open(next, MAP)), prev == null ? 0 : 8);
@@ -372,7 +384,7 @@ public final class MainActivity extends Ui {
         text(content, "Páginas del visor de los PDF de 2022. Los ejemplos y las evidencias son ilustrativos.", 14, muted, 5);
         if (l.control()) text(content, "Justifica su aplicabilidad según el numeral 6.1.3.", 14, muted, 5);
         primary(content, "Resolver actividades", R.drawable.ic_train, this::board);
-        next(l);
+        next(content, l);
     }
 
     private void stats() {
@@ -434,7 +446,7 @@ public final class MainActivity extends Ui {
         }
         LinearLayout voices = panel(content, card, 13);
         text(voices, "Voz y velocidad", 21, ink, 0);
-        text(voices, coach.voiceName(), 15, pine, 5);
+        text(voices, "Ajusta el ritmo y prueba cómo se escucha.", 14, muted, 5);
         speedChoices(add(voices, row(), 9));
         coach.controls(voices, false);
         toggle(voices, "Leer las respuestas del tutor en voz alta", progress.auto, v -> {

@@ -102,27 +102,28 @@ public class MainActivityTest {
             capture("home");
             tap("Comenzar en 0.1");
             assertEquals("0.1", activity.lesson.id());
+            assertEquals(1, activity.progress.rate);
+            assertEquals(1.2f, Progress.SPEEDS[activity.progress.rate], 0.001f);
             capture("lesson");
             tap("Escuchar");
+            assertTrue(activity.coach.busy());
+            // Plays lesson script directly without nagging intro
+            assertFalse(activity.coach.lastSpoken().contains("Toca Hablar"));
+            assertTrue(activity.coach.lastSpoken().contains("Numeral 0 punto 1"));
+            // Live speed toggle in lesson header without stopping playback
+            tap("1,2×");
+            assertEquals(2, activity.progress.rate);
             assertTrue(activity.coach.busy());
             tap("Pausar");
             assertFalse(activity.coach.busy());
             tap("Retomar");
             assertTrue(activity.coach.busy());
             tap("Pausar");
-            tap("Guía de voz");
-            capture("voice");
-            tap("Escuchar guía");
-            assertTrue(activity.coach.busy());
-            tap("Detener");
-            tap("1,1×");
-            assertEquals(2, activity.progress.rate);
-            tap("Volver a la lección");
-            tap("Explicación detallada");
+            tap("Detallada");
             assertEquals(1, activity.guide.depth);
             assertTrue(activity.guide.expanded);
             capture("detail");
-            tap("Explicación aún más detallada");
+            tap("Más a fondo");
             assertEquals(2, activity.guide.depth);
             capture("deep");
             tap("Resumen");
@@ -133,11 +134,14 @@ public class MainActivityTest {
             capture("example");
             tap("Reto");
             capture("challenge");
-            tap("Tablero de respuestas  ·  0/3");
+            tap("Practicar · 0/3");
+            assertEquals("", activity.study.voiceHint());
+            assertNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().contains("Toca Responder")));
             capture("board");
             tap(activity.lesson.wrong());
             assertTrue(activity.progress.review(activity.lesson));
-            tap("Volver a intentar");
+            tap("Reintentar");
             tap(activity.lesson.right());
             assertFalse(activity.progress.review(activity.lesson));
             assertEquals(-1, activity.progress.first(activity.lesson, 0));
@@ -161,15 +165,24 @@ public class MainActivityTest {
             field().setText("A.8.13");
             tap("Copias de seguridad y restauración");
             assertEquals("A.8.13", activity.lesson.id());
-            tap("Preguntar sobre este punto");
+            tap("Preguntar");
             tap("¿Qué evidencia pediría?");
             assertNotNull(find(activity.root, v -> v instanceof TextView t
                     && t.getText().toString().contains("informe de restauración")));
             capture("chat");
-            tap("Volver a Control A.8.13");
+            activity.back();
             assertEquals(MainActivity.Page.LESSON, activity.page);
             tap("Ajustes");
             capture("settings");
+            tap("Guía de voz");
+            capture("voice");
+            tap("Escuchar guía");
+            assertTrue(activity.coach.busy());
+            tap("Detener");
+            tap("1,5×");
+            assertEquals(3, activity.progress.rate);
+            tap("Volver");
+            assertEquals(MainActivity.Page.SETTINGS, activity.page);
             CheckBox dark = (CheckBox) find(activity.root, v -> v instanceof CheckBox c
                     && c.getText().toString().equals("Modo oscuro"));
             assertNotNull(dark);
@@ -231,7 +244,7 @@ public class MainActivityTest {
             assertTrue(activity.greeting(LocalTime.of(23,0)).contains("Buenas noches"));
             tap("Tutor");
             shadowOf(activity.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
-            tap("Preguntar por voz");
+            tap("Voz");
             shadowOf(android.os.Looper.getMainLooper()).idle();
             var listener = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
             listener.triggerOnReadyForSpeech(new android.os.Bundle());
@@ -296,7 +309,7 @@ public class MainActivityTest {
             assertEquals(MainActivity.Page.CHAT, activity.page);
             assertNotNull(find(activity.root, v -> v instanceof TextView t
                     && t.getText().toString().contains(activity.lesson.evidence())));
-            say("Preguntar por voz", "siga");
+            say("Voz", "siga");
             assertEquals(3, activity.guide.index());
             say("Hablar", "Profundiza");
             assertEquals(1, activity.guide.depth);
@@ -319,7 +332,9 @@ public class MainActivityTest {
             say("Hablar", "siga");
             assertEquals(1, activity.study.part);
             tap("Caso");
-            say("Dictar respuesta", "Siga");
+            activity.study.read();
+            assertFalse(activity.coach.lastSpoken().contains("Dictar respuesta"));
+            say("Dictar", "Siga");
             assertEquals("Siga", field().getText().toString());
             assertEquals(2, activity.study.part);
             assertEquals(0, activity.progress.status(activity.lesson, 2));
@@ -382,24 +397,27 @@ public class MainActivityTest {
 
             // Interact with board feedback -> discuss in chat -> collapsible multi-turn history -> return to board by voice
             tap("Comenzar en 0.1");
-            tap("Tablero de respuestas  ·  0/3");
+            tap("Practicar · 0/3");
             tap(activity.lesson.wrong());
-            tap("Hablar sobre esta respuesta");
+            tap("Preguntar");
             assertEquals(MainActivity.Page.CHAT, activity.page);
             tap("Preguntar");
             tap("Dame otro ejemplo");
-            tap("Ver conversación anterior (1)");
+            tap("Anteriores (1)");
             assertNotNull(find(activity.root, v -> v instanceof TextView t
-                    && t.getText().toString().equals("Ocultar conversación anterior")));
-            say("Preguntar por voz", "volver al tablero");
+                    && t.getText().toString().equals("Ocultar anteriores")));
+            say("Voz", "volver al tablero");
             assertEquals(MainActivity.Page.BOARD, activity.page);
 
             // Live voice mode: launch from lesson, speak question, verify live panel & voice exit
-            tap("Volver a la explicación");
-            tap("Voz en vivo");
+            activity.back();
+            assertEquals(MainActivity.Page.LESSON, activity.page);
+            tap("En vivo");
             shadowOf(android.os.Looper.getMainLooper()).idle();
             assertEquals(MainActivity.Page.CHAT, activity.page);
             assertTrue(activity.coach.isLive());
+            assertNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().contains("Di «salir»")));
             var listener = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
             android.os.Bundle results = new android.os.Bundle();
             listener.triggerOnReadyForSpeech(results);
@@ -412,7 +430,7 @@ public class MainActivityTest {
             assertNotNull(find(activity.root, v -> v instanceof TextView t
                     && t.getText().toString().contains(activity.lesson.evidence())));
             // Barge-in while Milo speaks or is idle -> say "salir" exits live mode cleanly
-            say(activity.coach.busy() ? "Interrumpir y hablar" : "Hablar ahora", "salir");
+            say(activity.coach.busy() ? "Interrumpir" : "Hablar", "salir");
             assertFalse(activity.coach.isLive());
 
             // Custom AI + Deepgram key together expose AI test button and Deepgram STT toggle

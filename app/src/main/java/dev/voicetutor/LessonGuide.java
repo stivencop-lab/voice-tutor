@@ -38,17 +38,34 @@ final class LessonGuide {
     void show() {
         Lesson l = ui.lesson;
         int n = index();
-        ui.text(ui.content, l.ref() + "    /    " + l.module().title(), 13, ui.pine, 7);
-        ui.text(ui.content, l.title(), 26, ui.ink, 4);
-        player(n);
-        LinearLayout tabs = ui.add(ui.content, ui.row(), 12);
+        LinearLayout meta = ui.add(ui.content, ui.row(), 4);
+        ui.flex(meta, ui.label(l.ref(), 13, ui.pine, true), 0);
+        Button speed = ui.button(Progress.RATES[ui.progress.rate], 0, ui.soft, ui.pine, () -> {});
+        speed.setOnClickListener(v -> {
+            ui.progress.rate = (ui.progress.rate + 1) % Progress.RATES.length;
+            ui.progress.save();
+            speed.setText(Progress.RATES[ui.progress.rate]);
+            ui.coach.rateChanged();
+        });
+        speed.setTextSize(12);
+        speed.setMinHeight(ui.dp(34));
+        speed.setMinimumHeight(ui.dp(34));
+        ui.inset(speed, 10, 4);
+        ui.add(meta, speed, 6);
+
+        ui.text(ui.content, l.title(), 24, ui.ink, 4);
+        player();
+
+        LinearLayout tabs = ui.add(ui.content, ui.row(), 10);
         for (int i = 0; i < NAMES.length; i++) {
             int part = i;
             boolean active = n == i;
             Button b = ui.button(NAMES[i], 0, active ? ui.pine : ui.card,
                     active ? ui.onAccent : ui.ink, () -> select(part, 0, false));
-            ui.inset(b, 1, 7);
+            ui.inset(b, 1, 6);
             b.setTextSize(13);
+            b.setMinHeight(ui.dp(42));
+            b.setMinimumHeight(ui.dp(42));
             b.setSelected(active);
             b.setContentDescription(NAMES[i] + ", parte " + (i + 1) + " de 4");
             ui.flex(tabs, b, i == 0 ? 0 : 5);
@@ -58,34 +75,31 @@ final class LessonGuide {
         switch (n) {
             case 0 -> ideaCard(card, l);
             case 1 -> {
-                ui.text(card, "Paso a paso", 20, ui.ink, 0);
                 for (int i = 0; i < l.steps().length; i++) {
-                    LinearLayout row = ui.add(card, ui.row(), 12);
+                    LinearLayout row = ui.add(card, ui.row(), i == 0 ? 0 : 12);
                     TextView num = ui.add(row, ui.label("0" + (i + 1), 13, ui.pine, true), 0);
                     ui.inset(num, 6, 6);
                     ui.surface(num, ui.soft, 9, 0);
                     ui.flex(row, ui.label(l.steps()[i], 15, ui.ink, false), 10);
                 }
             }
-            case 2 -> {
-                ui.text(card, "Ejemplo práctico", 20, ui.ink, 0);
-                ui.text(card, l.example(), 15, ui.ink, 8);
-                ui.text(card, "Para pensar", 14, ui.pine, 14);
-                ui.text(card, l.task(), 15, ui.ink, 4);
-            }
+            case 2 -> ui.text(card, paragraphs(l.example()), 15, ui.ink, 0);
             case 3 -> {
-                ui.text(card, "Evidencia posible", 20, ui.ink, 0);
-                ui.text(card, l.evidence(), 15, ui.ink, 7);
-                ui.text(card, "Antes de responder", 14, ui.pine, 14);
-                ui.text(card, l.question(), 16, ui.ink, 4);
+                ui.text(card, l.evidence(), 15, ui.ink, 0);
+                ui.text(card, l.question(), 16, ui.pine, 12);
             }
         }
-        if (n < 3)
-            ui.primary(ui.content, "Seguir con " + NAMES[n + 1].toLowerCase(java.util.Locale.ROOT),
-                    R.drawable.ic_right, () -> advance(false));
-        ui.add(ui.content, ui.button("Tablero de respuestas  ·  " + ui.progress.count(l) + "/3", R.drawable.ic_train,
-                n == 3 ? ui.pine : ui.card, n == 3 ? ui.onAccent : ui.pine, ui::board), 10);
-        ui.second(ui.content, "Preguntar sobre este punto", R.drawable.ic_chat, () -> ui.coach.discuss(l, LESSON, ""));
+        if (n < 3) {
+            ui.primary(ui.content, "Seguir", R.drawable.ic_right, () -> advance(false));
+            LinearLayout actions = ui.add(ui.content, ui.row(), 8);
+            ui.flex(actions, ui.button("Practicar · " + ui.progress.count(l) + "/3", R.drawable.ic_train,
+                    ui.card, ui.pine, ui::board), 0);
+            ui.flex(actions, ui.button("Preguntar", R.drawable.ic_chat,
+                    ui.soft, ui.pine, () -> ui.coach.discuss(l, LESSON, "")), 8);
+        } else {
+            ui.primary(ui.content, "Practicar · " + ui.progress.count(l) + "/3", R.drawable.ic_train, ui::board);
+            ui.second(ui.content, "Preguntar", R.drawable.ic_chat, () -> ui.coach.discuss(l, LESSON, ""));
+        }
         ui.next(ui.content, l);
     }
 
@@ -109,86 +123,66 @@ final class LessonGuide {
             Button pill = ui.button(labels[i], 0, active ? ui.pine : ui.soft,
                     active ? ui.onAccent : ui.pine, () -> select(0, level, false));
             pill.setTextSize(12);
-            pill.setMinHeight(ui.dp(40));
-            pill.setMinimumHeight(ui.dp(40));
+            pill.setMinHeight(ui.dp(38));
+            pill.setMinimumHeight(ui.dp(38));
             ui.inset(pill, 4, 4);
             pill.setSelected(active);
             ui.flex(levels, pill, i == 0 ? 0 : 6);
         }
         if (depth == 0) {
-            ui.text(card, "Idea central", 20, ui.ink, 12);
-            ui.add(card, ui.label(l.keyIdea(), 16, ui.ink, false), 7);
-            ui.second(card, "Explicación detallada", R.drawable.ic_hint, () -> select(0, 1, false));
+            ui.add(card, ui.label(l.keyIdea(), 16, ui.ink, false), 12);
         } else if (depth == 1) {
-            ui.text(card, "Explicación detallada", 20, ui.ink, 12);
-            ui.text(card, paragraphs(l.explanation()), 15, ui.ink, 8);
-            ui.second(card, "Explicación aún más detallada", R.drawable.ic_hint, () -> select(0, 2, false));
+            ui.text(card, paragraphs(l.explanation()), 15, ui.ink, 12);
         } else {
-            ui.text(card, "Matices y claves", 20, ui.ink, 12);
-            ui.text(card, paragraphs(l.insight()), 15, ui.ink, 8);
-            if (l.control()) ui.text(card, "Justifica su aplicabilidad según el numeral 6.1.3.", 13, ui.pine, 10);
-            ui.text(card, l.pages(), 12, ui.muted, 12);
+            ui.text(card, paragraphs(l.insight()), 15, ui.ink, 12);
+            ui.text(card, l.pages(), 12, ui.muted, 10);
             Lesson link = ui.course.get(l.related());
-            ui.second(card, "Relacionado · " + link.ref(), R.drawable.ic_right, () -> ui.open(link, MAP));
-            ui.primary(card, "Que Milo lo explique en vivo", R.drawable.ic_mic,
+            LinearLayout more = ui.add(card, ui.row(), 10);
+            ui.flex(more, ui.button("Conversar", R.drawable.ic_mic, ui.pine, ui.onAccent,
                     () -> ui.coach.startLive(l, LESSON,
                             "Explícame aún más a fondo " + l.ref()
-                                    + " en lenguaje sencillo, con un ejemplo cotidiano y una pregunta corta para comprobar si lo entendí."));
+                                    + " en lenguaje sencillo, con un ejemplo cotidiano y una pregunta corta.")), 0);
+            ui.flex(more, ui.button(link.ref(), R.drawable.ic_right, ui.soft, ui.pine, () -> ui.open(link, MAP)), 8);
         }
     }
 
-    private void player(int n) {
-        LinearLayout box = ui.panel(ui.content, FOREST, 12);
-        ui.inset(box, 14, 12);
+    private void player() {
+        LinearLayout box = ui.panel(ui.content, FOREST, 10);
+        ui.inset(box, 12, 10);
         LinearLayout top = ui.add(box, ui.row(), 0);
-        ui.buddy(top, MiloView.Mood.IDLE, 54, false);
-        LinearLayout lines = ui.flex(top, ui.column(), 7);
-        ui.text(lines, (ui.coach.hasCourseAudio() ? "GLORIA" : "MILO") + "   /   " + (n + 1) + " DE 4", 12, GOLD, 0);
-        TextView status = ui.text(lines, "", 13, Color.WHITE, 3);
-        Button help = ui.button("Guía de voz", 0, 0xff20585c, Color.WHITE, () -> ui.show(VOICE));
-        help.setTextSize(13);
-        ui.inset(help, 10, 8);
-        ui.add(top, help, 4);
+        ui.buddy(top, MiloView.Mood.IDLE, 46, false);
+        TextView status = ui.flex(top, ui.label("", 13, Color.WHITE, true), 8);
+        Button live = ui.button("En vivo", R.drawable.ic_audio, 0xff20585c, Color.WHITE,
+                () -> ui.coach.startLive(ui.lesson, LESSON, ""));
+        live.setTextSize(13);
+        live.setMinHeight(ui.dp(38));
+        live.setMinimumHeight(ui.dp(38));
+        ui.inset(live, 10, 4);
+        ui.add(top, live, 6);
         ui.coach.interactive(box, status, null);
-        Button live = ui.add(box, ui.button("Voz en vivo", R.drawable.ic_audio,
-                0xff20585c, Color.WHITE, () -> ui.coach.startLive(ui.lesson, LESSON, "")), 8);
-        ui.inset(live, 10, 7);
     }
 
     void help() {
-        ui.text(ui.content, "Guía de voz", 27, ui.ink, 7);
-        LinearLayout top = ui.panel(ui.content, FOREST, 12);
+        ui.text(ui.content, "Guía de voz", 26, ui.ink, 7);
+        LinearLayout top = ui.panel(ui.content, FOREST, 10);
         LinearLayout row = ui.add(top, ui.row(), 0);
         LinearLayout copy = ui.flex(row, ui.column(), 0);
-        ui.text(copy, "Habla con Milo", 21, Color.WHITE, 0);
-        ui.text(copy, "Toca Hablar para comandos rápidos o inicia Voz en vivo para conversar turno a turno sin tocar nada.", 14, Color.WHITE, 7);
-        ui.buddy(row, MiloView.Mood.WAVE, 76, false);
+        ui.text(copy, "Comandos de voz", 20, Color.WHITE, 0);
+        ui.text(copy, ui.coach.hasCourseAudio() ? "Gloria · sin conexión" : "Voz de Android", 13, 0xffcbebe2, 4);
+        ui.buddy(row, MiloView.Mood.WAVE, 64, false);
         ui.coach.listenButton(top, CourseAudio.HELP, "Escuchar guía");
-        ui.text(top, "En lecciones el micrófono escucha al tocarlo. En Voz en vivo Milo te vuelve a escuchar al terminar de responder hasta que digas «salir» o pulses Detener.", 13, 0xffdef6ee, 10);
-        ui.text(ui.content, ui.coach.hasCourseAudio()
-                ? "Narración incluida · Gloria · Deepgram · Colombia"
-                : "Lectura disponible · voz de Android", 13, ui.pine, 10);
-        ui.text(ui.content, "Prueba en tu lección", 21, ui.ink, 18);
-        ui.text(ui.content, "Di una frase desde Hablar o tócala aquí.", 14, ui.muted, 5);
-        sample("Siga", "Avanzar una parte");
+        sample("Siga", "Siguiente parte");
         sample("Repita", "Oír de nuevo");
-        sample("Más despacio", "Bajar la velocidad");
-        sample("Dame un ejemplo", "Ver un caso");
-        sample("Profundiza", "Subir nivel de explicación");
-        sample("Voz en vivo", "Conversar por voz con Milo");
-        sample("Practicar", "Ir al tablero");
-        LinearLayout sound = ui.panel(ui.content, ui.card, 14);
-        ui.text(sound, "Ritmo de lectura", 19, ui.ink, 0);
+        sample("Más despacio", "Bajar velocidad");
+        sample("Más rápido", "Subir velocidad");
+        sample("Profundiza", "Más detalle");
+        sample("Voz en vivo", "Conversar con Milo");
+        sample("Practicar", "Abrir práctica");
+        LinearLayout sound = ui.panel(ui.content, ui.card, 12);
+        ui.text(sound, "Velocidad", 17, ui.ink, 0);
         ui.speedChoices(ui.add(sound, ui.row(), 8));
         continuous(sound);
-        ui.text(ui.content, "Para preguntar", 20, ui.ink, 17);
-        ui.text(ui.content, "Prueba con «¿Cómo lo aplico?» o «¿Qué evidencia pediría?». En Voz en vivo puedes hablar de corrido y decir «salir» o «volver a la lección» cuando quieras.", 15, ui.ink, 6);
-        ui.text(ui.content, ui.coach.ai() ? "Tu IA recibe las preguntas al terminar de hablar. Usa ejemplos ficticios."
-                : "La guía local consulta las fichas. Para conversar con IA, ve a Ajustes y abre Conexiones y claves.", 14, ui.muted, 6);
-        ui.text(ui.content, "Para responder", 20, ui.ink, 17);
-        ui.text(ui.content, "En el tablero toca Responder y di «opción uno» u «opción dos». En Caso, toca Dictar respuesta. Puedes editar lo que dijiste antes de comparar.", 15, ui.ink, 6);
-        ui.text(ui.content, "También puedes usar los botones y escribir. El dictado de Android puede requerir conexión.", 14, ui.muted, 6);
-        ui.primary(ui.content, "Volver a la lección", R.drawable.ic_back, () -> ui.show(LESSON));
+        ui.primary(ui.content, "Volver", R.drawable.ic_back, ui::back);
     }
 
     void continuous(LinearLayout box) {
@@ -196,7 +190,6 @@ final class LessonGuide {
             ui.progress.continuous = value;
             ui.progress.save();
         });
-        ui.text(box, "Al desactivarlo, Milo espera al final de cada parte.", 13, ui.muted, 0);
     }
 
     private void sample(String phrase, String meaning) {
@@ -251,7 +244,7 @@ final class LessonGuide {
                 }
             }
             case HELP -> {
-                ui.show(VOICE);
+                ui.openVoiceHelp();
                 ui.coach.readHelp();
             }
             case RETURN, STOP -> ui.show(LESSON);

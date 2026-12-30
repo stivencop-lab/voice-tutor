@@ -467,18 +467,37 @@ final class VoiceSession {
         }
     }
 
+    void setSpeed(float speed) {
+        if (player != null) {
+            try {
+                player.setPlaybackParams(new PlaybackParams().setPitch(1f).setSpeed(speed));
+            } catch (IllegalArgumentException | IllegalStateException ignored) {
+                // Some players only support normal speed.
+            }
+        }
+        if (tts != null && ready) tts.setSpeechRate(speed);
+    }
+
     private void prepare(float speed, byte[] wav) throws IOException {
         player.setOnPreparedListener(
                 p -> {
                     if (p == player) {
                         emit("speaking", "");
+                        boolean speedSet = false;
                         try {
-                            p.setPlaybackParams(
-                                    new PlaybackParams().setPitch(1f).setSpeed(speed));
+                            p.setPlaybackParams(new PlaybackParams().setPitch(1f).setSpeed(speed));
+                            speedSet = true;
                         } catch (IllegalArgumentException | IllegalStateException ignored) {
-                            // Some players only support normal speed.
+                            // Some devices require start() before playback params.
                         }
-                        p.start();
+                        if (!p.isPlaying()) p.start();
+                        if (!speedSet) {
+                            try {
+                                p.setPlaybackParams(new PlaybackParams().setPitch(1f).setSpeed(speed));
+                            } catch (IllegalArgumentException | IllegalStateException ignored) {
+                                // Some players only support normal speed.
+                            }
+                        }
                         if (wav != null) samplePlayback(p, wav, dataOffset(wav));
                     }
                 });

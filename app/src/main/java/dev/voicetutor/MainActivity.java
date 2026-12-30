@@ -43,7 +43,7 @@ public final class MainActivity extends Ui {
     Lesson lesson;
     Module module;
     Page page;
-    private Page mapParent = HOME;
+    private Page mapParent = HOME, voiceParent = LESSON;
     private String pending = "", searchTerm = "";
     private boolean consent, reviewOnly;
     private TextView progressBadge;
@@ -211,20 +211,17 @@ public final class MainActivity extends Ui {
         LinearLayout box = panel(content, FOREST, 12);
         LinearLayout intro = add(box, row(), 0);
         LinearLayout lines = flex(intro, column(), 0);
-        text(lines, "CURSO DE SEGURIDAD", 11, GOLD, 0);
+        text(lines, "CURSO INTERACTIVO", 11, GOLD, 0);
         text(lines, "ISO 27001", 30, Color.WHITE, 5);
         text(lines, "Edición 2022", 15, 0xffcbebe2, 4);
-        buddy(intro, MiloView.Mood.WAVE, 106, false);
-        text(box, "Soy Milo. En cada lección, toca Escuchar para oírme o Hablar para preguntar. Di «siga» y avanzamos juntos.", 15, Color.WHITE, 7);
-        text(content, "Empieza tu ruta", 26, ink, 18);
-        text(content, "Las lecciones y el tablero funcionan sin cuenta. La conversación con IA se configura en Ajustes.", 15, muted, 6);
-        EditText field = add(content, input("Apodo opcional", pending), 12);
+        buddy(intro, MiloView.Mood.WAVE, 96, false);
+        EditText field = add(content, input("Tu nombre o apodo (opcional)", pending), 16);
         field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(32)});
         changed(field, value -> pending = value);
         second(content, "Leer términos y privacidad", R.drawable.ic_shield, () -> show(TERMS));
-        toggle(content, "Acepto los términos y autorizo guardar mi progreso y respuestas en este dispositivo.", consent, value -> consent = value);
+        toggle(content, "Acepto los términos y guardar mi progreso en este dispositivo.", consent, value -> consent = value);
         primary(content, "Empezar el curso", R.drawable.ic_play, () -> {
-            if (!consent) { toast("Revisa y acepta los términos para continuar."); return; }
+            if (!consent) { toast("Acepta los términos para continuar."); return; }
             progress.accept(pending.trim());
             show(HOME);
         });
@@ -268,8 +265,7 @@ public final class MainActivity extends Ui {
         flex(shortcuts, button("Preguntar", R.drawable.ic_chat, card, pine,
                 () -> { coach.reset(); show(CHAT); }), 0);
         flex(shortcuts, button("Mis respuestas", R.drawable.ic_stats, soft, pine, () -> show(STATS)), 9);
-        text(content, "Temario", 23, ink, 18);
-        text(content, "Busca un punto o abre cualquier módulo.", 14, muted, 3);
+        text(content, "Temario", 22, ink, 16);
         search();
     }
 
@@ -404,21 +400,17 @@ public final class MainActivity extends Ui {
     }
 
     private void preferences() {
-        text(content, "Ajustes", 27, ink, 9);
-        LinearLayout online = panel(content, card, 13);
-        text(online, "Tutor y conexiones", 21, ink, 0);
+        text(content, "Ajustes", 26, ink, 8);
+        LinearLayout online = panel(content, card, 12);
+        text(online, "IA y APIs", 19, ink, 0);
         text(online, coach.ai()
                 ? "IA activa · " + settings.model + (settings.host().isEmpty() ? "" : " · " + settings.host())
-                : "Guía local del curso", 15, pine, 7);
+                : "Modo local", 14, pine, 5);
         if (settings != null && progress.cloud)
-            text(online, "Voz en chat y tablero · " + coach.voiceName(), 13, muted, 4);
-        text(online, "Conecta tu IA personalizada y tu clave de Deepgram.", 14, muted, 5);
+            text(online, "Voz · " + coach.voiceName(), 13, muted, 3);
         primary(online, "Conexiones y claves", R.drawable.ic_shield, this::connections);
         if (coach.ai()) second(online, "Probar conexión IA", R.drawable.ic_chat, coach::testAi);
         if (settings != null) {
-            if (!settings.deepgramKey.isEmpty() && !settings.onlineVoice() && progress.cloud)
-                text(online, "Deepgram listo · elige voz en Conexiones o activa el dictado abajo.", 13, pine, 8);
-            text(online, storedKeys ? "Claves cifradas en el dispositivo" : "Configuración temporal", 13, muted, 8);
             toggle(online, "Activar servicios configurados", progress.cloud, v -> {
                 progress.cloud = v;
                 progress.save();
@@ -426,19 +418,24 @@ public final class MainActivity extends Ui {
                 show(SETTINGS);
             });
         }
-        LinearLayout voices = panel(content, card, 13);
-        text(voices, "Voz y velocidad", 21, ink, 0);
-        text(voices, coach.hasCourseAudio() ? "Lecciones con Gloria incluidas sin conexión."
-                : "Lectura de lecciones con voz de Android.", 14, muted, 6);
+        LinearLayout voices = panel(content, card, 12);
+        text(voices, "Voz y velocidad", 19, ink, 0);
+        speedChoices(add(voices, row(), 10));
+        TextView voiceStatus = text(voices, "", 13, pine, 6);
+        LinearLayout voiceActions = add(voices, row(), 8);
+        coach.voiceControl(voiceActions, voiceStatus, false, pine, onAccent, 0);
+        flex(voiceActions, button("Guía de voz", R.drawable.ic_audio, soft, pine, () -> {
+            voiceParent = SETTINGS;
+            show(VOICE);
+        }), 8);
+        coach.finishVoiceControl(voices);
         if (settings != null && settings.useRecorder() && progress.cloud)
-            toggle(voices, "Transcribir el chat con Deepgram (puede generar cargos)", progress.transcribe, value -> {
+            toggle(voices, "Transcribir el chat con Deepgram", progress.transcribe, value -> {
                 progress.transcribe = value;
                 progress.save();
             });
-        speedChoices(add(voices, row(), 10));
-        coach.controls(voices, false);
         guide.continuous(voices);
-        toggle(voices, "Leer las respuestas del tutor en voz alta", progress.auto, v -> {
+        toggle(voices, "Leer respuestas del tutor", progress.auto, v -> {
             progress.auto = v;
             progress.save();
             if (!v) coach.stop();
@@ -448,9 +445,9 @@ public final class MainActivity extends Ui {
             progress.save();
             if (v) chimes.play(440, 660);
         });
-        LinearLayout profile = panel(content, card, 13);
-        text(profile, "Mi perfil", 21, ink, 0);
-        EditText alias = add(profile, input("Apodo opcional", progress.name), 10);
+        LinearLayout profile = panel(content, card, 12);
+        text(profile, "Perfil", 19, ink, 0);
+        EditText alias = add(profile, input("Apodo opcional", progress.name), 8);
         alias.setFilters(new InputFilter[]{new InputFilter.LengthFilter(32)});
         second(profile, "Guardar apodo", 0, () -> {
             progress.name = alias.getText().toString().trim();
@@ -459,8 +456,8 @@ public final class MainActivity extends Ui {
         });
         toggle(profile, "Modo oscuro", progress.dark, value -> theme());
         second(content, "Términos y privacidad", R.drawable.ic_shield, () -> show(TERMS));
-        add(content, button("Eliminar mis datos", 0, warm, terra, this::confirmErase), 12);
-        center(content, "Voice Tutor ISO   ·   1.1 beta 2", 12, muted, 15);
+        add(content, button("Eliminar mis datos", 0, warm, terra, this::confirmErase), 10);
+        center(content, "Voice Tutor ISO   ·   1.1 beta 3", 12, muted, 14);
     }
 
     void connections() {
@@ -530,11 +527,17 @@ public final class MainActivity extends Ui {
             }).show();
     }
 
+    void openVoiceHelp() {
+        voiceParent = page == LESSON ? LESSON : SETTINGS;
+        show(VOICE);
+    }
+
     void back() {
         switch (page) {
             case TERMS -> show(progress.accepted() ? SETTINGS : WELCOME);
             case MAP -> show(mapParent);
-            case BOARD, VOICE -> show(LESSON);
+            case BOARD -> show(LESSON);
+            case VOICE -> show(voiceParent);
             case LESSON -> show(MAP);
             case CHAT -> coach.leaveChat();
             case HOME, WELCOME -> finish();

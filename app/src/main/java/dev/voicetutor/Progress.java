@@ -12,8 +12,8 @@ final class Progress {
     String name, recent;
     boolean dark, auto, sounds, cloud, temporary, transcribe, continuous, introHeard;
     int rate;
-    static final float[] SPEEDS = {.8f, .95f, 1.1f, 1.25f};
-    static final String[] RATES = {"0,8×", "0,95×", "1,1×", "1,25×"};
+    static final float[] SPEEDS = {1.0f, 1.2f, 1.35f, 1.5f};
+    static final String[] RATES = {"1×", "1,2×", "1,35×", "1,5×"};
 
     Progress(Context c) {
         data = c.getSharedPreferences("iso2022", Context.MODE_PRIVATE);

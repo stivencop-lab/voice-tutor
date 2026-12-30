@@ -67,7 +67,7 @@ final class SettingsDialog {
         EditText base = field("Endpoint HTTPS compatible con OpenAI", s.base, false);
         EditText model = field("Nombre del modelo", s.model, false);
         EditText key = field("Clave API del chat", s.chatKey, true);
-        label("Compatible con OpenAI, Groq, OpenRouter, Gemini OpenAI o tu servidor HTTPS (admite /v1 o /chat/completions). Para estudiar sin IA deja vacíos el modelo y la clave.");
+        label("Compatible con OpenAI, Groq, OpenRouter, Gemini o servidor HTTPS.");
         label("Deepgram y voz del tutor · respuestas y prácticas");
         RadioGroup voices = new RadioGroup(context);
         String[] ids = {Settings.DEVICE, Settings.GLORIA, Settings.DEEPGRAM, Settings.MILO, Settings.GEMINI};
@@ -93,7 +93,7 @@ final class SettingsDialog {
             label(
                     "Al usar una clave temporal se conservarán las anteriores desactivadas para el"
                         + " próximo inicio.");
-        label("Al guardar se activan las conexiones elegidas. El chat recibe tu pregunta, hasta seis intercambios y las fichas relacionadas. La voz externa recibe el texto. Puedes activar la transcripción con Deepgram en Ajustes. Las grabaciones incluidas no usan esta clave. Usa datos ficticios y un servidor de confianza. Pueden aplicarse cargos.");
+        label("Tus claves se guardan cifradas en el dispositivo. Las narraciones del curso no consumen tu clave.");
         ScrollView scroll = new ScrollView(context);
         scroll.addView(form);
         AlertDialog dialog =

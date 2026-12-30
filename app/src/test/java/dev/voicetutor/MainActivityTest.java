@@ -61,16 +61,16 @@ public class MainActivityTest {
     private void enter() {
         assertEquals(MainActivity.Page.WELCOME, activity.page);
         field().setText("Sofía");
-        tap("Empezar a aprender");
+        tap("Empezar el curso");
         assertEquals(MainActivity.Page.WELCOME, activity.page);
         tap("Leer términos y privacidad");
         assertEquals(MainActivity.Page.TERMS, activity.page);
-        tap("Volver");
+        activity.back();
         assertEquals("Sofía", field().getText().toString());
         find(activity.root, v -> v instanceof CheckBox).performClick();
         activity.progress.auto = false;
         activity.progress.sounds = false;
-        tap("Empezar a aprender");
+        tap("Empezar el curso");
         assertEquals(MainActivity.Page.HOME, activity.page);
     }
 
@@ -98,278 +98,131 @@ public class MainActivityTest {
         image.recycle();
     }
 
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    public void nativeScreensAndB1Lesson() throws Exception {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void firstPointAndAnswerBoard() throws Exception {
         try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
             activity = ctrl.get();
             capture("welcome");
             enter();
             capture("home");
-            activity.updateGreeting(LocalTime.of(8, 0));
-            capture("morning");
-            activity.updateGreeting(LocalTime.of(14, 0));
-            capture("afternoon");
-            activity.updateGreeting(LocalTime.of(20, 0));
-            capture("night");
-            tap("Idiomas");
-            capture("languages");
-            tap("Inglés de EE. UU.");
-            tap("B1");
-            capture("map");
-            tap("Anécdotas de viaje");
+            tap("Comenzar en 0.1");
+            assertEquals("0.1", activity.lesson.id());
             capture("lesson");
-            tap("Ponerme a prueba");
-            tap("went");
-            tap("Siguiente reto");
-            activity.submit("Do");
-            assertFalse(activity.study.correct);
-            activity.submit("Did");
-            tap("Siguiente reto");
-            activity.progress.dark = true;
-            activity.show(MainActivity.Page.QUIZ);
-            capture("aplica");
-            activity.submit("went");
-            assertFalse(activity.study.correct);
-            activity.submit("Did you go to Miami yesterday?");
-            assertTrue(activity.study.correct);
-            tap("Ver resultado");
-            capture("result");
-            assertEquals(30, activity.progress.xp());
-            assertEquals(7, activity.progress.next(activity.course));
-            tap("Conversar");
+            tap("Resolver actividades");
+            capture("board");
+            tap(activity.lesson.wrong());
+            assertTrue(activity.progress.review(activity.lesson));
+            tap("Volver a intentar");
+            tap(activity.lesson.right());
+            assertFalse(activity.progress.review(activity.lesson));
+            assertEquals(-1, activity.progress.first(activity.lesson, 0));
+            assertEquals(2, activity.progress.attempts(activity.lesson, 0));
+            tap("Siguiente actividad");
+            tap(activity.lesson.evidence());
+            tap("Siguiente actividad");
+            capture("case");
+            field().setText("La disponibilidad se perdió. Verificaría la continuidad.");
+            tap("Comparar con la guía");
+            tap("Lo pude resolver");
+            assertEquals(3, activity.progress.count(activity.lesson));
+            assertEquals("0.2", activity.progress.resume(activity.course).id());
+            Progress again = new Progress(activity);
+            assertEquals(3, again.count(activity.lesson));
+            assertTrue(again.note(activity.lesson).contains("disponibilidad"));
+            tap("Tablero");
+            capture("results");
+            tap("Ruta");
+            field().setText("A.8.13");
+            tap("Copias de seguridad y restauración");
+            assertEquals("A.8.13", activity.lesson.id());
+            tap("Preguntar sobre este punto");
+            tap("¿Qué evidencia pediría?");
+            assertNotNull(find(activity.root, v -> v instanceof TextView t
+                    && t.getText().toString().contains("informe de restauración")));
             capture("chat");
-            shadowOf(activity.getApplication())
-                    .grantPermissions(android.Manifest.permission.RECORD_AUDIO);
-            tap("Hablar");
-            shadowOf(android.os.Looper.getMainLooper()).idle();
-            var listener =
-                    shadowOf(
-                            org.robolectric.shadows.ShadowSpeechRecognizer
-                                    .getLatestSpeechRecognizer());
-            listener.triggerOnReadyForSpeech(new android.os.Bundle());
-            listener.triggerOnRmsChanged(8);
-            capture("listening");
-            tap("Cancelar");
-            assertTrue(listener.isDestroyed());
-            tap("¿Para qué sirve SQL?");
-            assertNotNull(
-                    find(
-                            activity.root,
-                            v ->
-                                    v instanceof TextView t
-                                            && t.getText().toString().contains("SELECT")));
-            tap("Aprender");
-            tap("Practicar");
-            capture("practice");
+            tap("Volver a Control A.8.13");
+            assertEquals(MainActivity.Page.LESSON, activity.page);
             tap("Ajustes");
             capture("settings");
+            tap("Modo oscuro");
+            capture("dark");
         }
     }
 
-    private void assertGreeting(int hour, int minute, String expected) {
-        activity.updateGreeting(LocalTime.of(hour, minute));
-        assertNotNull(
-                expected,
-                find(
-                        activity.root,
-                        v -> v instanceof TextView t && expected.contentEquals(t.getText())));
-    }
-
-    @Test
-    public void greetingFollowsLocalTimeAndTheSavedNickname() {
+    @Test public void allPointsAreSearchableAndNarrated() {
         try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
-            activity = ctrl.get();
-            enter();
-            assertGreeting(0, 0, "¡Buenas noches, Sofía!");
-            assertGreeting(4, 59, "¡Buenas noches, Sofía!");
-            assertGreeting(5, 0, "¡Buenos días, Sofía!");
-            assertGreeting(11, 59, "¡Buenos días, Sofía!");
-            assertGreeting(12, 0, "¡Buenas tardes, Sofía!");
-            assertGreeting(17, 59, "¡Buenas tardes, Sofía!");
-            assertGreeting(18, 0, "¡Buenas noches, Sofía!");
-            assertGreeting(23, 59, "¡Buenas noches, Sofía!");
-            tap("Ajustes");
-            field().setText("Álex");
-            tap("Actualizar apodo");
-            tap("Aprender");
-            assertGreeting(19, 0, "¡Buenas noches, Álex!");
-            assertEquals("Álex", new Progress(activity).name);
-            // Resuming after a long background period must restore the actual local greeting.
-            int hour = LocalTime.now().getHour();
-            activity.updateGreeting(LocalTime.of((hour + 12) % 24, 0));
-            ctrl.pause().resume();
-            String greeting =
-                    hour < 5 || hour >= 18
-                            ? "Buenas noches"
-                            : hour < 12 ? "Buenos días" : "Buenas tardes";
-            String expected = "¡" + greeting + ", Álex!";
-            assertNotNull(
-                    find(
-                            activity.root,
-                            v -> v instanceof TextView t && expected.contentEquals(t.getText())));
-        }
-    }
-
-    @Test
-    public void automaticPaceAndManualSpeedsSurviveReloads() {
-        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
-            activity = ctrl.get();
-            enter();
-            Course.Level beginner = activity.courses.get(0).level(0);
-            Course.Level advanced = activity.courses.get(0).level(10);
-            assertEquals(Progress.VoiceRate.AUTO, activity.progress.rate);
-            assertEquals(1.08f, activity.progress.rate.forLevel(beginner), .001f);
-            assertEquals(1.15f, activity.progress.rate.forLevel(advanced), .001f);
-            assertTrue(beginner.guidance().contains("paso a paso"));
-            for (Course c : activity.courses) {
-                for (Course.Level l : c.levels) {
-                    assertTrue(l.automaticRate() >= 1.08f && l.automaticRate() <= 1.15f);
+            Course course = ctrl.get().course;
+            assertEquals(146, course.all.size());
+            assertEquals(14, course.modules.size());
+            assertEquals(93, course.all.stream().filter(Course.Lesson::control).count());
+            for (Course.Lesson l : course.all) {
+                assertSame(l, course.search(l.id(), 2).get(0));
+                assertNotEquals(l.right(), l.wrong());
+                assertNotEquals(l.evidence(), course.alternative(l).evidence());
+                assertTrue(l.ntc().length() > 0);
+                assertEquals(l.id().equals("B"), l.iso().isEmpty());
+                assertEquals(3, l.steps().length);
+                assertTrue(l.task().length() > 30);
+                assertTrue(l.solution().length() > 30);
+                for (String block : l.narration()) {
+                    assertTrue(Course.spoken(block).length() < 1800);
+                    assertTrue(block.length() > 30);
                 }
             }
-            tap("Ajustes");
-            tap("1,2×");
-            assertEquals(1.2f, new Progress(activity).rate.forLevel(beginner), .001f);
-            assertEquals(1.2f, new Progress(activity).rate.forLevel(advanced), .001f);
-            tap("1×");
-            assertEquals(1f, new Progress(activity).rate.forLevel(beginner), .001f);
-            tap("0,8×");
-            assertEquals(.8f, new Progress(activity).rate.forLevel(advanced), .001f);
-            tap("Auto");
-            assertEquals(Progress.VoiceRate.AUTO, new Progress(activity).rate);
+            assertEquals("0.1", course.search("¿Qué es un SGSI?", 1).get(0).id());
+            assertEquals("6.1.3", course.search("declaración de aplicabilidad", 1).get(0).id());
+            assertEquals("8.2", course.search("Numeral 8.2", 1).get(0).id());
+            assertEquals("A.8.2", course.search("Control 8.2", 1).get(0).id());
+            assertEquals("A.8.13", course.search("copias de seguridad", 1).get(0).id());
+            assertEquals(2, course.references("Compara 6.1.2 y 8.2", null).size());
+            assertTrue(Course.local("Compara 6.1.2 y 8.2", course.references("6.1.2 y 8.2", null)).contains("8.2"));
+            assertTrue(Course.spoken("A.8.13").contains("8 punto 13"));
+            assertTrue(Course.local("consulta", java.util.List.of()).contains("No encontré"));
         }
     }
 
-    @Test
-    public void upgradesReplaceTheFormerDefaultAndKeepManualOverrides() {
-        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
-            activity = ctrl.get();
-            var prefs = activity.getSharedPreferences("milo", 0);
-            prefs.edit().putFloat("rate", 1f).apply();
-            assertEquals(Progress.VoiceRate.AUTO, new Progress(activity).rate);
-            prefs.edit().putFloat("rate", .8f).apply();
-            assertEquals(Progress.VoiceRate.SLOW, new Progress(activity).rate);
-            prefs.edit().putFloat("rate", 1.2f).apply();
-            assertEquals(Progress.VoiceRate.FAST, new Progress(activity).rate);
-        }
-    }
-
-    @Test
-    public void onlyAsksOnDemandAndCanUseOneTemporaryKey() {
+    @Test public void androidVoiceIndependentOfChatAndPermissionCanBeCancelled() {
         try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
             activity = ctrl.get();
             enter();
-            assertNull(shadowOf(activity).getLastRequestedPermission());
-            tap("Hablar");
-            assertNotNull(shadowOf(activity).getLastRequestedPermission());
-            activity.onRequestPermissionsResult(
-                    1,
-                    new String[] {android.Manifest.permission.RECORD_AUDIO},
-                    new int[] {PackageManager.PERMISSION_DENIED});
-            assertNotNull(field());
-            tap("Ajustes");
-            tap("Conexiones y claves");
-            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-            View content = shadowOf(dialog).getView();
-            RadioGroup voices = (RadioGroup) find(content, v -> v instanceof RadioGroup);
-            assertEquals(3, voices.getChildCount());
-            assertTrue(((CheckBox) find(content, v -> v instanceof CheckBox)).isChecked());
-            assertEquals(Settings.MILO, voices.getChildAt(0).getTag());
-            ((EditText) find(content, v -> v instanceof EditText)).setText("mock-dg");
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-            assertFalse(dialog.isShowing());
-            assertTrue(activity.progress.cloud);
-            assertFalse(activity.settings.hasChat());
-            assertFalse(activity.getSharedPreferences("settings", 0).contains("data"));
+            assertTrue(activity.greeting(LocalTime.of(7,0)).contains("Buenos días"));
+            assertTrue(activity.greeting(LocalTime.of(17,59)).contains("Buenas tardes"));
+            assertTrue(activity.greeting(LocalTime.of(23,0)).contains("Buenas noches"));
+            tap("Tutor");
+            shadowOf(activity.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+            tap("Preguntar por voz");
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            var listener = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+            listener.triggerOnReadyForSpeech(new android.os.Bundle());
+            tap("Cancelar");
+            assertTrue(listener.isDestroyed());
+            var s = new Settings("https://example.org/v1", "model", "test", "", "", Settings.DEVICE);
+            assertTrue(activity.configure(s, false));
+            assertTrue(activity.coach.ai());
+            assertFalse(s.onlineVoice());
+            assertFalse(s.useRecorder());
+            assertFalse(new Progress(activity).cloud);
+            assertTrue(activity.configure(null, false));
+            assertFalse(activity.coach.ai());
         }
     }
 
-    @Test
-    public void allTasksAndReviewsAreSolvableAndNeverDuplicatePoints() {
+    @Test public void originalAndAnnexProgressRemainSeparate() {
         try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
             activity = ctrl.get();
+            enter();
+            Course c = activity.course;
             Progress p = activity.progress;
-            assertEquals(9, activity.courses.size());
-            for (Course c : activity.courses) {
-                assertEquals(2 * c.levels.size(), c.units.size());
-                for (int i = 0; i < c.units.size(); i++) {
-                    assertTrue(p.unlocked(c, i));
-                    Study s = Study.lesson(c, i, p);
-                    for (int n = 0; n < 3; n++) {
-                        assertFalse(c.accepts(s.number(), ""));
-                        if (n == 0)
-                            assertTrue(
-                                    s.options.stream().anyMatch(opt -> c.accepts(s.number(), opt)));
-                        else assertTrue(s.options.isEmpty());
-                        assertTrue(s.answer(s.task().model(), p));
-                        assertFalse(s.answer(s.task().model(), p));
-                        s.next();
-                    }
-                    assertEquals(30, s.earned);
-                }
-                Study practice = Study.practice(c, 0, p);
-                int missed = practice.number();
-                assertFalse(practice.answer("wrong answer", p));
-                for (int i = 0; i < 6; i++) {
-                    assertTrue(practice.answer(practice.task().model(), p));
-                    practice.next();
-                }
-                assertEquals(5, practice.score);
-                assertTrue(practice.options.isEmpty());
-                assertEquals(missed, practice.number());
-                assertTrue(p.missed(c, missed));
-                assertTrue(practice.answer(practice.task().model(), p));
-                assertFalse(p.missed(c, missed));
-                assertEquals(0, practice.earned);
-            }
-            assertEquals(1800, new Progress(activity).xp());
-            Course sql = activity.courses.get(5);
-            assertTrue(sql.accepts(2, "select email from clientes;"));
-            assertFalse(sql.accepts(2, "selectemailfromclientes"));
-            assertFalse(sql.accepts(2, "select * from clientes"));
-            assertFalse(activity.courses.get(6).accepts(8, "if puntos = 10:"));
-        }
-    }
-
-    @Test
-    public void dictationRevisitsErrorsWithoutChangingLessonProgress() {
-        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
-            activity = ctrl.get();
-            for (Course c : activity.courses) {
-                if (!c.category.equals("Idiomas")) continue;
-                Study study = Study.dictation(c, 0);
-                String phrase = study.task().model();
-                assertTrue(study.options.isEmpty());
-                assertFalse(study.answer("wrong answer", activity.progress));
-                assertTrue(study.answer(phrase, activity.progress));
-                study.next();
-                assertTrue(study.answer(study.task().model(), activity.progress));
-                study.next();
-                assertEquals(phrase, study.task().model());
-                assertEquals(1, study.score);
-                assertTrue(study.last());
-                assertEquals(0, activity.progress.xp());
-            }
-        }
-    }
-
-    @Test
-    public void upgradingDoesNotCreditTheNewTasksOrReuseConsent() throws Exception {
-        try (var ctrl = Robolectric.buildActivity(MainActivity.class).setup()) {
-            activity = ctrl.get();
-            activity.getSharedPreferences("milo", 0).edit().clear().commit();
-            Progress p = new Progress(activity);
-            p.importBeta(
-                    new JSONObject(
-                            "{\"name\":\"Luz\",\"solved\":{\"en\":[12,13,12,90]},\"start\":{\"en\":3}}"),
-                    activity.courses);
-            p = new Progress(activity);
-            assertEquals(20, p.xp());
-            assertFalse(p.accepted());
-            assertEquals("Luz", p.name);
-            assertEquals(20, Study.lesson(activity.courses.get(0), 6, p).number());
+            p.grade(c.get("8.2"), 0, false);
+            assertTrue(p.review(c.get("8.2")));
+            assertFalse(p.review(c.get("A.8.2")));
+            p.write(c.get("0.1"), "respuesta");
+            p.grade(c.get("0.1"), 2, true);
+            assertEquals(0, p.first(c.get("0.1"), 2));
+            p.write(c.get("0.1"), "cambio");
+            assertEquals(0, p.count(c.get("0.1")));
             p.erase();
-            assertEquals(0, new Progress(activity).xp());
+            assertTrue(new Progress(activity).note(c.get("0.1")).isEmpty());
         }
     }
 }

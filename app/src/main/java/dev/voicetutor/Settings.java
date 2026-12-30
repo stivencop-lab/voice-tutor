@@ -3,6 +3,8 @@ package dev.voicetutor;
 import java.net.URI;
 
 final class Settings {
+    static final String DEVICE = "Android";
+    static final String GLORIA = "Deepgram · Gloria";
     static final String GEMINI = "Gemini";
     static final String DEEPGRAM = "Deepgram";
     static final String MILO = "Milo · Luciano";
@@ -11,10 +13,17 @@ final class Settings {
         return !chatKey.isEmpty() && !model.isEmpty();
     }
 
+    boolean onlineVoice() { return !DEVICE.equals(voice); }
+
+    boolean useRecorder() {
+        return !deepgramKey.isEmpty() && !DEVICE.equals(voice);
+    }
+
     String label() {
-        return voice.equals(MILO)
-                ? MILO
-                : voice.equals(DEEPGRAM) ? "Deepgram · Celeste" : "Gemini · Aoede";
+        if (voice.equals(DEVICE)) return "Voz de Android";
+        if (voice.equals(GLORIA)) return GLORIA;
+        if (voice.equals(MILO)) return MILO;
+        return voice.equals(DEEPGRAM) ? "Deepgram · Celeste" : "Gemini · Aoede";
     }
 
     final String base, model, chatKey, deepgramKey, geminiKey, voice;
@@ -50,11 +59,9 @@ final class Settings {
         }
         if (model.isEmpty() != chatKey.isEmpty())
             return "Para el chat añade tanto el modelo como su clave.";
-        if (voice.equals(GEMINI) && !hasChat())
-            return "Configura el chat o elige una voz de Deepgram.";
-        if (deepgramKey.isEmpty()) return "Falta la clave de Deepgram para transcribir.";
-        if (voice.equals(GEMINI) && geminiKey.isEmpty())
-            return "Añade la clave de Gemini o elige Deepgram.";
+        if (voice.equals(GEMINI) && geminiKey.isEmpty()) return "Añade la clave de Gemini.";
+        if (onlineVoice() && !voice.equals(GEMINI) && deepgramKey.isEmpty())
+            return "Añade la clave de Deepgram o elige Android.";
         return null;
     }
 }

@@ -1,126 +1,193 @@
 package dev.voicetutor;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import static dev.voicetutor.MainActivity.Page.*;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import dev.voicetutor.Course.Lesson;
+import java.util.Random;
 
-/** A session keeps the same question order when pausing to ask Milo for help. */
+/** A 3-part board per lesson. Self-assessments never increase the graded score. */
 final class Study {
-    final Course course;
-    final boolean practice, dictation;
-    final List<Integer> order;
-    final int originalCount;
-    final List<String> options = new ArrayList<>();
-    boolean assisted, correct;
-    int score, position, earned, attempts;
-    String draft = "", feedback = "";
+    private static final String[] NAMES = {"Concepto", "Evidencia", "Caso"};
+    private final MainActivity ui;
+    private final Random random = new Random();
+    private boolean comparing, retry, firstRight;
+    int part;
+    private EditText answer;
 
-    static Study lesson(Course course, int unit, Progress progress) {
-        List<Integer> tasks = new ArrayList<>();
+    Study(MainActivity ui) { this.ui = ui; }
+
+    void begin() {
+        int start = 0;
+        while (start < 3 && ui.progress.status(ui.lesson, start) > 0) start++;
+        select(start == 3 ? 0 : start);
+    }
+
+    private void select(int number) {
+        part = number;
+        firstRight = random.nextBoolean();
+        retry = false;
+        comparing = ui.progress.status(ui.lesson, 2) != 0;
+        answer = null;
+    }
+
+    private void switchTo(int number) {
+        select(number);
+        ui.show(BOARD);
+    }
+
+    void show() {
+        Lesson l = ui.lesson;
+        Progress p = ui.progress;
+        LinearLayout content = ui.content;
+        int n = p.count(l);
+        ui.text(content, l.ref() + "    /    " + n + " de 3", 13, ui.pine, 7);
+        ui.text(content, "Tablero de respuestas", 25, ui.ink, 4);
+        ui.text(content, l.title(), 15, ui.muted, 5);
+        LinearLayout buttons = ui.add(content, ui.row(), 13);
         for (int i = 0; i < 3; i++) {
-            if (!progress.solved(course, unit * 3 + i)) tasks.add(unit * 3 + i);
+            int target = i, status = p.status(l, i);
+            boolean active = part == i;
+            LinearLayout cell = ui.flex(buttons, ui.column(), i == 0 ? 0 : 6);
+            ui.surface(cell, active ? ui.pine : ui.card, 13, active ? 0 : ui.line);
+            ui.inset(cell, 2, 11);
+            ui.center(cell, NAMES[i], 13, active ? ui.onAccent : ui.ink, 0);
+            ui.center(cell, status == 1 ? "Listo" : status == -1 ? "Revisar" : "Pendiente",
+                    11, active ? ui.onAccent : status == -1 ? ui.terra : ui.muted, 3);
+            cell.setSelected(active);
+            ui.clickable(cell, () -> switchTo(target));
         }
-        if (tasks.isEmpty()) for (int i = 0; i < 3; i++) tasks.add(unit * 3 + i);
-        return new Study(course, tasks, false, false);
-    }
-
-    static Study practice(Course c, int level, Progress progress) {
-        List<Integer> tasks = c.practice(level);
-        // First revisit the tasks the learner previously missed.
-        Collections.sort(
-                tasks, (a, b) -> Boolean.compare(progress.missed(c, b), progress.missed(c, a)));
-        return new Study(c, tasks, true, false);
-    }
-
-    static Study dictation(Course c, int level) {
-        List<Integer> units = new ArrayList<>();
-        units.add(level * 6);
-        units.add(level * 6 + 3);
-        Collections.shuffle(units);
-        return new Study(c, units, true, true);
-    }
-
-    private Study(Course course, List<Integer> tasks, boolean practice, boolean dictation) {
-        this.dictation = dictation;
-        this.course = course;
-        this.practice = practice;
-        order = tasks;
-        originalCount = tasks.size();
-        prepare();
-    }
-
-    int number() {
-        return order.get(position);
-    }
-
-    int unitIndex() {
-        return number() / 3;
-    }
-
-    Course.Unit unit() {
-        return course.units.get(unitIndex());
-    }
-
-    Course.Task task() {
-        if (!dictation) return course.task(number());
-        String model = unit().example();
-        return new Course.Task(
-                "Escucha y escribe la frase completa en el idioma del curso.",
-                Collections.singletonList(model),
-                Collections.emptyList(),
-                "La frase empieza por «"
-                        + model.split("[ ,!。！？、]")[0]
-                        + "». Prueba a escuchar más despacio.");
-    }
-
-    String clue() {
-        if (!dictation) return course.clue(number());
-        return course.id.equals("ja")
-                ? "El primer carácter es «" + unit().example().substring(0, 1) + "»."
-                : task().hint();
-    }
-
-    boolean last() {
-        return position + 1 == order.size();
-    }
-
-    void help(Progress progress) {
-        assisted = true;
-        if (!dictation) progress.miss(course, number());
-    }
-
-    boolean answer(String input, Progress progress) {
-        if (correct || input.trim().isEmpty()) return false;
-        attempts++;
-        if (!(dictation
-                ? course.matchesExample(unitIndex(), input)
-                : course.accepts(number(), input))) {
-            help(progress);
-            return false;
+        if (part == 2) written(l);
+        else choice(l);
+        if (p.count(l) == 3) {
+            LinearLayout end = ui.panel(content, ui.soft, 14);
+            ui.text(end, "Ficha completada", 18, ui.pine, 0);
+            int correct = (p.first(l, 0) == 1 ? 1 : 0) + (p.first(l, 1) == 1 ? 1 : 0);
+            ui.text(end, correct + " de 2 aciertos al primer intento y un caso autoevaluado.", 14, ui.ink, 4);
+            ui.next(l);
+        } else if (p.status(l, part) == 1) {
+            ui.primary(content, "Siguiente actividad", R.drawable.ic_right, () -> {
+                begin();
+                ui.show(BOARD);
+            });
         }
-        correct = true;
-        if (practice && position < originalCount) {
-            if (assisted) order.add(number());
-            else score++;
+        ui.second(content, "Volver a la explicación", R.drawable.ic_back, () -> ui.show(LESSON));
+        ui.second(content, "Preguntar al tutor", R.drawable.ic_chat, () -> ui.coach.discuss(l, BOARD, ""));
+    }
+
+    private void choice(Lesson l) {
+        Progress p = ui.progress;
+        boolean concept = part == 0;
+        String prompt = concept ? l.question() : "¿Cuál de estas evidencias se relaciona más directamente con este punto?";
+        Lesson other = ui.course.alternative(l);
+        String right = concept ? l.right() : l.evidence();
+        String wrong = concept ? l.wrong() : other.evidence();
+        int status = retry ? 0 : p.status(l, part);
+        LinearLayout panel = ui.panel(ui.content, ui.card, 13);
+        ui.text(panel, prompt, 18, ui.ink, 0);
+        String a = firstRight ? right : wrong;
+        String b = firstRight ? wrong : right;
+        ui.coach.listenButton(panel, prompt + " Opción uno. " + a + ". Opción dos. " + b + ".");
+        if (status == 0) {
+            option(panel, a, firstRight);
+            option(panel, b, !firstRight);
+            return;
         }
-        if (!dictation && progress.correct(course, number(), practice, !assisted)) earned += 10;
-        return true;
+        boolean ok = status > 0;
+        ui.text(panel, ok ? "Correcto" : "Revisa la respuesta", 17, ok ? ui.pine : ui.terra, 12);
+        ui.text(panel, "Tu elección", 13, ui.muted, 9);
+        ui.text(panel, ok ? right : wrong, 15, ui.ink, 3);
+        if (!ok) {
+            ui.text(panel, "Respuesta esperada", 13, ui.pine, 11);
+            ui.text(panel, right, 15, ui.ink, 4);
+        }
+        String why = concept ? l.explanation() : "Buscamos evidencia de cómo se aplica este punto. "
+            + l.example() + " La otra opción corresponde a " + other.ref() + ", " + other.title() + ".";
+        ui.text(panel, "Por qué", 13, ui.pine, 11);
+        ui.text(panel, why, 15, ui.ink, 4);
+        ui.text(panel, "Intentos: " + p.attempts(l, part) + "   ·   Primer intento "
+                + (p.first(l, part) == 1 ? "correcto" : "incorrecto"), 13, ui.muted, 10);
+        ui.coach.listenButton(panel, right + ". " + why);
+        ui.second(panel, "Volver a intentar", R.drawable.ic_train, () -> {
+            retry = true;
+            firstRight = random.nextBoolean();
+            ui.show(BOARD);
+        });
     }
 
-    void next() {
-        if (!correct || last()) return;
-        position++;
-        prepare();
+    private void option(LinearLayout panel, String text, boolean right) {
+        Button button = ui.second(panel, text, 0, () -> {
+            ui.progress.grade(ui.lesson, part, right);
+            retry = false;
+            ui.show(BOARD);
+            if (ui.progress.sounds) {
+                if (right) ui.chimes.play(523, 659, 784);
+                else ui.chimes.play(392, 330);
+            }
+        });
+        button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setSingleLine(false);
     }
 
-    private void prepare() {
-        draft = feedback = "";
-        attempts = 0;
-        assisted = correct = false;
-        options.clear();
-        if (!dictation && number() % 3 == 0 && position < originalCount) {
-            options.addAll(task().options());
-            Collections.shuffle(options);
+    private void written(Lesson l) {
+        LinearLayout box = ui.panel(ui.content, ui.card, 12);
+        ui.text(box, l.task(), 18, ui.ink, 0);
+        ui.coach.listenButton(box, l.task());
+        ui.text(box, "Explica qué observas, cómo actuarías y qué comprobarías. Usa datos ficticios.", 14, ui.muted, 7);
+        answer = ui.response(box, "Escribe o dicta tu respuesta", ui.progress.note(l), 1200);
+        ui.coach.controls(box, true);
+        Button compare = ui.primary(box, "Comparar con la guía", R.drawable.ic_ok, () -> {
+            if (answer.getText().toString().trim().isEmpty()) {
+                answer.setError("Primero escribe o dicta tu respuesta.");
+                return;
+            }
+            comparing = true;
+            ui.show(BOARD);
+            ui.scroll.post(() -> ui.scroll.smoothScrollTo(0, box.getHeight() / 2));
+        });
+        LinearLayout guide = ui.panel(ui.content, ui.soft, 12);
+        ui.text(guide, "Una posible respuesta", 18, ui.pine, 0);
+        ui.text(guide, l.solution(), 15, ui.ink, 7);
+        ui.coach.listenButton(guide, l.solution());
+        ui.text(guide, "Autoevaluación", 16, ui.pine, 12);
+        ui.text(guide, "¿Tu propuesta resuelve el caso y explica cómo verificarlo? Elige cómo te fue. Tu valoración se registra aparte de los aciertos.", 14, ui.ink, 5);
+        ui.primary(guide, "Lo pude resolver", R.drawable.ic_ok, () -> assess(l, true));
+        ui.add(guide, ui.button("Necesito reforzar", R.drawable.ic_hint, ui.card, ui.terra, () -> assess(l, false)), 8);
+        if (ui.coach.ai()) ui.second(guide, "Pedir revisión con IA", R.drawable.ic_chat,
+                () -> ui.coach.discuss(l, BOARD, "Evalúa mi respuesta al caso de " + l.ref()
+                        + ". Mi propuesta es la siguiente. " + ui.progress.note(l)));
+        else ui.text(guide, "Puedes activar la revisión con IA en Ajustes → Conexiones y claves.", 14, ui.muted, 10);
+        guide.setVisibility(comparing ? View.VISIBLE : View.GONE);
+        compare.setVisibility(comparing ? View.GONE : View.VISIBLE);
+        ui.changed(answer, value -> {
+            ui.progress.write(l, value);
+            comparing = false;
+            guide.setVisibility(View.GONE);
+            compare.setVisibility(View.VISIBLE);
+        });
+    }
+
+    void dictate(String value) {
+        if (part != 2 || answer == null) return;
+        String previous = answer.getText().toString().trim();
+        answer.setText(previous.isEmpty() ? value : previous + " " + value);
+        answer.setSelection(answer.length());
+    }
+
+    private void assess(Lesson l, boolean done) {
+        if (ui.progress.note(l).trim().isEmpty()) return;
+        ui.progress.grade(l, 2, done);
+        if (done && ui.progress.count(l) == 3) {
+            comparing = false;
+            switchTo(0);
+            ui.scroll.post(() -> ui.scroll.fullScroll(View.FOCUS_DOWN));
+        } else {
+            ui.show(BOARD);
+            ui.toast(done ? "Caso autoevaluado" : "Caso guardado para repasar");
         }
     }
 }

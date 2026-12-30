@@ -14,6 +14,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.speech.tts.UtteranceProgressListener;
 
 import org.json.JSONArray;
@@ -46,7 +47,7 @@ final class VoiceSession {
     private final Runnable timeLimit = this::send;
     private final Runnable meter = this::measure;
     private TextToSpeech tts;
-    private boolean initialized, ready;
+    private boolean initialized, ready, spanishSelected;
     private Runnable queued;
     private SpeechRecognizer recognizer;
     private MediaRecorder recorder;
@@ -125,6 +126,28 @@ final class VoiceSession {
                 });
     }
 
+    // Prefer an installed Colombian voice, then another high-quality installed Spanish voice.
+    private boolean spanish() {
+        if (spanishSelected) return true;
+        Voice best = null;
+        int score = Integer.MIN_VALUE;
+        java.util.Set<Voice> voices = tts.getVoices();
+        if (voices != null) for (Voice v : voices) {
+            if (!"es".equals(v.getLocale().getLanguage()) || v.isNetworkConnectionRequired()) continue;
+            if (v.getFeatures() != null &&
+                v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+            int quality = v.getQuality() + ("CO".equals(v.getLocale().getCountry()) ? 120 : 0);
+            if (quality > score) {
+                score = quality;
+                best = v;
+            }
+        }
+        spanishSelected = (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS)
+                || tts.setLanguage(Locale.forLanguageTag("es-CO")) >= 0
+                || tts.setLanguage(Locale.forLanguageTag("es")) >= 0;
+        return spanishSelected;
+    }
+
     private void readParts(String json, float speed) {
         try {
             JSONArray parts = new JSONArray(json);
@@ -135,8 +158,10 @@ final class VoiceSession {
             tts.setSpeechRate(speed);
             for (int i = 0; i < parts.length(); i++) {
                 JSONArray part = parts.getJSONArray(i);
-                Locale locale = Locale.forLanguageTag(part.optString(1, "es-CO"));
-                if (tts.setLanguage(locale) < 0) tts.setLanguage(Locale.getDefault());
+                if (!spanish()) {
+                    fail("Instala una voz en español en los ajustes de síntesis de Android.");
+                    return;
+                }
                 String id = token + ":" + (i == parts.length() - 1 ? "last" : i);
                 if (tts.speak(part.getString(0), TextToSpeech.QUEUE_ADD, null, id)
                         == TextToSpeech.ERROR) {
@@ -277,13 +302,13 @@ final class VoiceSession {
         submit(config, "Deepgram", tutor -> tutor.transcribe(audio), text -> finish("heard", text));
     }
 
-    void ask(Settings settings, List<String> history, String text, int id) {
+    void ask(Settings settings, List<String> history, String text, String sources, int id) {
         begin(id);
         List<String> prior = new ArrayList<>(history);
         submit(
                 settings,
                 "IA",
-                tutor -> tutor.answer(prior, text),
+                tutor -> tutor.answer(prior, text, sources),
                 answer -> finish("reply", answer));
     }
 
